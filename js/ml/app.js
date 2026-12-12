@@ -1048,10 +1048,7 @@
                 <strong class="ml-lp-cnt" id="overallProgLbl">${progNow.doneCount}/${progNow.total}</strong>
               </div>
             </div>
-            <div class="d2l-title-tick-row">
-              <button type="button" class="title-tick-btn" id="btnTickLesson" title="${isDone ? (isEn ? 'Completed (click to toggle)' : 'Đã hoàn thành (bấm để bỏ chọn)') : (isEn ? 'Mark completed' : 'Đánh dấu hoàn thành')}">${renderTickSvg(isDone)}</button>
-              <h1 class="lesson-part-name">${esc(lesson.num)} ${esc(noAmp(L(lesson.title, lesson.titleEn)))}</h1>
-            </div>
+            <h1 class="lesson-part-name">${esc(lesson.num)} ${esc(noAmp(L(lesson.title, lesson.titleEn)))}</h1>
           </header>
 
           ${sectionsHtml}
@@ -1080,17 +1077,15 @@
     window.MLVisualizers.mountAll(app);
     if (window.MLVizV2) window.MLVizV2.mountAll(app);
 
-    // Đồng bộ chuyển đổi 4 Framework (PyTorch | TensorFlow | JAX | MXNet) toàn bài và đồng bộ Slides / Run notebook
+    // Đồng bộ chuyển đổi 4 Framework (PyTorch | TensorFlow | JAX | MXNet) toàn bài và đồng bộ Slides / Run notebook 100% nội bộ (không redirect sang d2l.ai)
     const exp = window.MLExporters;
-    let curD2LRes = null;
-    const refreshD2LResources = fw => {
-      curD2LRes = window.MLD2LResources?.getForLesson ? window.MLD2LResources.getForLesson(lesson.id, fw, getLang()) : null;
+    const syncFrameworkLabels = fw => {
       const slLbl = document.getElementById('lblSlideFw');
       const nbLbl = document.getElementById('lblNbFw');
-      if (slLbl) slLbl.textContent = curD2LRes?.slideFw || fw;
-      if (nbLbl) nbLbl.textContent = curD2LRes?.nbFw || fw;
+      if (slLbl) slLbl.textContent = fw;
+      if (nbLbl) nbLbl.textContent = fw;
     };
-    refreshD2LResources(activeFw);
+    syncFrameworkLabels(activeFw);
 
     app.querySelectorAll('[data-fw-pick]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1103,39 +1098,31 @@
           grp.querySelectorAll('[data-fw-pick]').forEach(b => b.classList.toggle('active', b.dataset.fwPick === fw));
           grp.querySelectorAll('[data-fw-pane]').forEach(p => p.classList.toggle('active', p.dataset.fwPane === fw));
         });
-        refreshD2LResources(fw);
+        syncFrameworkLabels(fw);
       });
     });
 
-    // Slides & Notebook handlers: truy cập đúng cơ sở dữ liệu D2L theo Framework đang chọn (PyTorch / TensorFlow / JAX / MXNet) và ngôn ngữ (VI / EN)
-    const openExt = url => window.open(url, '_blank', 'noopener,noreferrer');
+    // Slides & Notebook handlers: hiển thị & xuất 100% trực tiếp trong trang web theo Framework đang chọn (PyTorch / TensorFlow / JAX / MXNet) và ngôn ngữ (VI / EN)
     document.getElementById('btnSlideHtml')?.addEventListener('click', () => {
-      if (curD2LRes?.html) openExt(curD2LRes.html);
-      else if (exp) exp.openHtmlSlides(lesson, activeFw, getLang());
+      if (exp) exp.openHtmlSlides(lesson, activeFw, getLang());
     });
     document.getElementById('btnSlidePdf')?.addEventListener('click', () => {
-      if (curD2LRes?.pdf) openExt(curD2LRes.pdf);
-      else if (exp) exp.openBeamerPdf(lesson, activeFw, getLang());
+      if (exp) exp.openBeamerPdf(lesson, activeFw, getLang());
     });
     document.getElementById('btnSlidePptx')?.addEventListener('click', () => {
-      if (curD2LRes?.pptx) openExt(curD2LRes.pptx);
-      else if (exp) exp.downloadPptx(lesson, activeFw, getLang());
+      if (exp) exp.downloadPptx(lesson, activeFw, getLang());
     });
     document.getElementById('btnSlideTex')?.addEventListener('click', () => {
-      if (curD2LRes?.latex) openExt(curD2LRes.latex);
-      else if (exp) exp.downloadLatex(lesson, activeFw, getLang());
+      if (exp) exp.downloadLatex(lesson, activeFw, getLang());
     });
     document.getElementById('btnDownloadNb')?.addEventListener('click', () => {
-      if (curD2LRes?.download) openExt(curD2LRes.download);
-      else if (exp) exp.downloadNotebook(lesson, activeFw, getLang());
+      if (exp) exp.downloadNotebook(lesson, activeFw, getLang());
     });
     document.getElementById('btnOpenColab')?.addEventListener('click', () => {
-      if (curD2LRes?.colab) openExt(curD2LRes.colab);
-      else if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'colab');
+      if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'colab');
     });
     document.getElementById('btnOpenKaggle')?.addEventListener('click', () => {
-      if (curD2LRes?.kaggle) openExt(curD2LRes.kaggle);
-      else if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'kaggle');
+      if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'kaggle');
     });
 
     const shell = document.getElementById('lessonShell');
@@ -1175,7 +1162,7 @@
       openNotesDrawer(lesson);
     });
 
-    // Đồng bộ trạng thái Hoàn thành bằng dấu tick tròn xanh (cột trái, đầu bài & tự động khi kéo hết trang)
+    // Đồng bộ trạng thái Hoàn thành: chỉ hiện dấu tick tròn xanh ở mục lục bên trái + thanh Mục đã học
     let manuallyUnmarkedThisVisit = false;
     const syncDoneUI = (completed, targetId = lesson.id) => {
       const stats = getProgressStats();
@@ -1183,19 +1170,10 @@
       const fill = document.getElementById('overallProgFill');
       if (lbl) lbl.textContent = `${stats.doneCount}/${stats.total}`;
       if (fill) fill.style.width = `${stats.pct}%`;
-      if (targetId === lesson.id) {
-        const titleBtn = document.getElementById('btnTickLesson');
-        if (titleBtn) titleBtn.innerHTML = renderTickSvg(completed);
-      }
       const sideBtn = app.querySelector(`[data-side-tick="${targetId}"]`);
       if (sideBtn) sideBtn.innerHTML = renderTickSvg(completed);
     };
 
-    document.getElementById('btnTickLesson')?.addEventListener('click', () => {
-      const nowDone = toggleDone(lesson.id);
-      manuallyUnmarkedThisVisit = !nowDone;
-      syncDoneUI(nowDone, lesson.id);
-    });
     app.querySelectorAll('[data-side-tick]').forEach(btn => {
       btn.addEventListener('click', e => {
         e.preventDefault();
@@ -1207,7 +1185,8 @@
       });
     });
 
-    // Scroll-spy cho mục lục bên phải + Tự động thu gọn Table of Contents khi lăn chuột + Tự động hoàn thành khi kéo hết trang
+    // Scroll-spy + Lăn xuống (hoặc dừng sau khi lăn xuống) ẩn toàn bộ cột phải (chỉ còn Table of contents ▾);
+    // lăn lên (hoặc dừng sau khi lăn lên) hiện lại đầy đủ + Tự động đánh dấu hoàn thành khi lăn đến cuối trang (lăn lên không đảo ngược)
     const tocLinks = [...app.querySelectorAll('#d2lTocNav [data-scroll]')];
     const targets = tocLinks.map(a => ({ a, el: document.getElementById(a.dataset.scroll) })).filter(x => x.el);
     const articleEl = app.querySelector('.d2l-article');
@@ -1215,6 +1194,8 @@
     const btnTocDrop = document.getElementById('btnTocDrop');
     let tocManualOpen = false;
     let hasUserScrolled = false;
+    let lastScrollY = window.scrollY;
+    let scrollDirAcc = 0;
     let lastSaveTs = 0;
 
     btnTocDrop?.addEventListener('click', () => {
@@ -1224,19 +1205,36 @@
     });
 
     const onScroll = () => {
-      if (window.scrollY > 24) hasUserScrolled = true;
+      const curY = Math.max(0, window.scrollY || 0);
+      const dy = curY - lastScrollY;
+      lastScrollY = curY;
+      if (curY > 24) hasUserScrolled = true;
+
       if (tocWrap) {
-        if (window.scrollY > 180) {
-          if (!tocWrap.classList.contains('is-scrolled')) {
-            tocWrap.classList.add('is-scrolled');
-            tocManualOpen = false;
-            tocWrap.classList.remove('is-open');
-            btnTocDrop?.setAttribute('aria-expanded', 'false');
-          }
-        } else if (window.scrollY < 80) {
+        if (curY <= 24) {
+          scrollDirAcc = 0;
           tocWrap.classList.remove('is-scrolled', 'is-open');
           tocManualOpen = false;
           btnTocDrop?.setAttribute('aria-expanded', 'false');
+        } else if (dy !== 0) {
+          if ((dy > 0 && scrollDirAcc < 0) || (dy < 0 && scrollDirAcc > 0)) scrollDirAcc = 0;
+          scrollDirAcc += dy;
+          if (scrollDirAcc >= 10 && curY > 40) {
+            scrollDirAcc = 0;
+            if (!tocWrap.classList.contains('is-scrolled')) {
+              tocWrap.classList.add('is-scrolled');
+              tocManualOpen = false;
+              tocWrap.classList.remove('is-open');
+              btnTocDrop?.setAttribute('aria-expanded', 'false');
+            }
+          } else if (scrollDirAcc <= -10) {
+            scrollDirAcc = 0;
+            if (tocWrap.classList.contains('is-scrolled')) {
+              tocWrap.classList.remove('is-scrolled', 'is-open');
+              tocManualOpen = false;
+              btnTocDrop?.setAttribute('aria-expanded', 'false');
+            }
+          }
         }
       }
       if (targets.length) {
@@ -1251,28 +1249,19 @@
         const scrollable = Math.max(1, r.height - window.innerHeight * 0.65);
         const passed = Math.max(0, -r.top + window.innerHeight * 0.35);
         const readPct = Math.min(100, Math.max(0, Math.round((passed / scrollable) * 100)));
-        const rFill = document.getElementById('readPctFill');
-        const rLbl = document.getElementById('readPctLbl');
-        if (rFill) rFill.style.width = `${readPct}%`;
-        if (rLbl) rLbl.textContent = `${readPct}%`;
         const now = Date.now();
         if (window.MLStore && now - lastSaveTs > 700) {
           lastSaveTs = now;
-          window.MLStore.saveLastRead(lesson.id, window.scrollY, readPct);
+          window.MLStore.saveLastRead(lesson.id, curY, readPct);
         }
 
         const reachedBottom = (r.bottom <= window.innerHeight + 60) ||
-          (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40);
+          (curY + window.innerHeight >= document.documentElement.scrollHeight - 40);
         if (hasUserScrolled && reachedBottom && !manuallyUnmarkedThisVisit && !getDoneSet().has(lesson.id)) {
           if (markDone(lesson.id)) {
             syncDoneUI(true);
             showProgressToast(
-              isEn ? `✓ Completed ${lesson.num} (reached end of page)` : `✓ Đã hoàn thành bài ${lesson.num} (đã đọc hết trang)`,
-              () => {
-                manuallyUnmarkedThisVisit = true;
-                unmarkDone(lesson.id);
-                syncDoneUI(false);
-              }
+              isEn ? `✓ Completed ${lesson.num} (reached end of page)` : `✓ Đã hoàn thành bài ${lesson.num} (đã đọc hết trang)`
             );
           }
         }
@@ -1316,10 +1305,7 @@
       <div class="ml-wrap">
         <div class="home-top-bar" style="margin-bottom:18px">
           <div class="home-top-title">
-            <div class="d2l-title-tick-row" style="margin-bottom:2px">
-              <span class="title-tick-btn" style="cursor:default">${renderTickSvg(true)}</span>
-              <h1 style="margin:0">Đề Cương · ${esc(sy.code)} ${esc(sy.name)}</h1>
-            </div>
+            <h1 style="margin:0 0 2px">Đề Cương · ${esc(sy.code)} ${esc(sy.name)}</h1>
             <span>${esc(sy.school)}</span>
           </div>
           <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
