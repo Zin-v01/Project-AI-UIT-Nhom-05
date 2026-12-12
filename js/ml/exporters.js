@@ -34,41 +34,54 @@
     return lesson.sections || [];
   }
 
+  function getLessonFrameworks(lesson, lang) {
+    const secs = getExportSections(lesson, lang);
+    const seen = [];
+    const scan = blocks => (blocks || []).forEach(b => {
+      if (b.type === 'tabset') {
+        (b.tabs || []).forEach(t => {
+          if (t.framework && !seen.includes(t.framework)) seen.push(t.framework);
+        });
+      }
+    });
+    secs.forEach(s => { scan(s.blocks); (s.subsections || []).forEach(ss => scan(ss.blocks)); });
+    return seen;
+  }
+
   function collectLessonSlides(lesson, framework = 'PyTorch', lang = 'vi') {
     const isEn = lang === 'en';
     const slides = [];
     const secs = getExportSections(lesson, lang);
     const visibleSecs = secs.filter(s => !s.num.endsWith('.0'));
+    const cleanT = s => String(s || '').replace(/\s*&\s*/g, isEn ? ' and ' : ' và ');
     slides.push({
       kind: 'cover',
-      badge: `ML Study · CS114 · ${isEn ? 'English' : 'Tiếng Việt'}`,
-      title: `${lesson.num} ${pickLang(lang, lesson.title, lesson.titleEn)}`,
-      bullets: visibleSecs.slice(0, 8).map(s => `${s.num} ${pickLang(lang, s.title, s.titleEn)}`)
+      badge: `ML Study · ${framework} · ${isEn ? 'English' : 'Tiếng Việt'}`,
+      title: `${lesson.num} ${cleanT(pickLang(lang, lesson.title, lesson.titleEn))}`,
+      bullets: visibleSecs.slice(0, 8).map(s => `${s.num} ${cleanT(pickLang(lang, s.title, s.titleEn))}`)
     });
 
     const pushSec = (num, title, blocks) => {
       const paras = [], math = [], codes = [], svgs = [], imgs = [];
-      (blocks || []).forEach(b => {
+      const ingest = list => (list || []).forEach(b => {
         if (b.type === 'p' && paras.length < 3) paras.push(pickLang(lang, b.text, b.textEn));
-        if (b.type === 'ul' || b.type === 'ol') (b.items || []).slice(0, 4).forEach(x => paras.push('• ' + x));
-        if (b.type === 'callout') paras.push(`${pickLang(lang, b.title, b.titleEn)}: ${pickLang(lang, b.text, b.textEn)}`);
-        if (b.type === 'math' && math.length < 2) math.push(b);
-        if (b.type === 'svg' && svgs.length < 1) svgs.push({ id: b.id, cap: pickLang(lang, b.caption, b.captionEn) });
-        if (b.type === 'img' && imgs.length < 1) imgs.push({ src: b.src, cap: b.caption || '' });
-        if (b.type === 'code' && codes.length < 1) codes.push({ fw: b.framework || framework, code: b.code });
-        if (b.type === 'tabset' && codes.length < 1) {
+        else if ((b.type === 'ul' || b.type === 'ol') && paras.length < 4) (pickLang(lang, b.items, b.itemsEn) || []).slice(0, 4).forEach(x => paras.push('• ' + x));
+        else if (b.type === 'callout' && paras.length < 3) paras.push(`${pickLang(lang, b.title, b.titleEn)}: ${pickLang(lang, b.text, b.textEn)}`);
+        else if (b.type === 'math' && math.length < 2) math.push(b);
+        else if (b.type === 'svg' && svgs.length < 1) svgs.push({ id: b.id, cap: pickLang(lang, b.caption, b.captionEn) });
+        else if (b.type === 'img' && imgs.length < 1) imgs.push({ src: b.src, cap: pickLang(lang, b.caption, b.captionEn) || '' });
+        else if (b.type === 'code' && codes.length < 1) codes.push({ fw: b.framework || framework, code: b.code });
+        else if (b.type === 'tabset') {
           const t = (b.tabs || []).find(x => x.framework.toLowerCase() === framework.toLowerCase()) || (b.tabs || [])[0];
           if (t) {
-            if (t.code) codes.push({ fw: t.framework, code: t.code });
-            else if (Array.isArray(t.blocks)) {
-              const cb = t.blocks.find(x => x.type === 'code');
-              if (cb) codes.push({ fw: t.framework, code: cb.code });
-            }
+            if (Array.isArray(t.blocks)) ingest(t.blocks);
+            else if (t.code && codes.length < 1) codes.push({ fw: t.framework, code: t.code });
           }
         }
       });
+      ingest(blocks);
       if (paras.length || math.length || codes.length || svgs.length || imgs.length) {
-        slides.push({ kind: 'content', num, title, paras, math, codes, svgs, imgs });
+        slides.push({ kind: 'content', num, title: cleanT(title), paras, math, codes, svgs, imgs });
       }
     };
 
@@ -79,10 +92,12 @@
     return slides;
   }
 
-  /* ===================== 1. HTML SLIDES (100% PHONG CÁCH D2L REVEAL.JS) ===================== */
+  /* ===================== 1. HTML SLIDES (100% PHONG CÁCH D2L REVEAL.JS · NỘI BỘ) ===================== */
   function openHtmlSlides(lesson, framework = 'PyTorch', lang = 'vi') {
     const isEn = lang === 'en';
-    const slides = collectLessonSlides(lesson, framework, lang);
+    let curFw = framework || 'PyTorch';
+    const availFws = getLessonFrameworks(lesson, lang);
+    let slides = collectLessonSlides(lesson, curFw, lang);
     const cleanTitle = pickLang(lang, lesson.title, lesson.titleEn).replace(/\s*&\s*/g, isEn ? ' and ' : ' và ');
     const renderInlineMath = txt => String(txt || '').replace(/\$([^$]+)\$/g, (_, t) => {
       if (window.katex) { try { return window.katex.renderToString(t, { displayMode: false, throwOnError: false }); } catch {} }
@@ -91,6 +106,8 @@
 
     let idx = 0;
     let showOverview = false;
+    let showMenu = false;
+    let drawMode = false;
     let modal = document.getElementById('d2lSlidesModal');
     if (modal) modal.remove();
     modal = document.createElement('div');
@@ -98,7 +115,38 @@
     modal.className = 'd2l-slides-overlay d2l-reveal-mode';
     document.body.appendChild(modal);
 
+    const mountDrawCanvas = () => {
+      const can = modal.querySelector('#d2lRvDrawCanvas');
+      if (!can) return;
+      const rect = can.parentElement.getBoundingClientRect();
+      can.width = Math.max(300, Math.round(rect.width));
+      can.height = Math.max(200, Math.round(rect.height));
+      const ctx = can.getContext('2d');
+      ctx.strokeStyle = '#0d85e6';
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      let drawing = false;
+      const getPos = e => {
+        const r = can.getBoundingClientRect();
+        return [e.clientX - r.left, e.clientY - r.top];
+      };
+      can.onpointerdown = e => {
+        if (!drawMode) return;
+        drawing = true;
+        const [x, y] = getPos(e);
+        ctx.beginPath(); ctx.moveTo(x, y);
+      };
+      can.onpointermove = e => {
+        if (!drawing || !drawMode) return;
+        const [x, y] = getPos(e);
+        ctx.lineTo(x, y); ctx.stroke();
+      };
+      can.onpointerup = can.onpointerleave = () => { drawing = false; };
+    };
+
     const renderSlide = () => {
+      slides = collectLessonSlides(lesson, curFw, lang);
+      if (idx >= slides.length) idx = Math.max(0, slides.length - 1);
       const sl = slides[idx];
       const pct = Math.round(((idx + 1) / slides.length) * 100);
       let bodyHtml = '';
@@ -118,7 +166,7 @@
           <div class="d2l-rv-cover">
             <h1 class="d2l-rv-title">${esc(cleanTitle)}</h1>
             <div class="d2l-rv-kicker">ML STUDY · §${esc(lesson.num)}</div>
-            <p class="d2l-rv-sub">${esc(isEn ? `Machine Learning (${framework})` : `Máy Học (${framework})`)}</p>
+            <p class="d2l-rv-sub">${esc(isEn ? `Machine Learning (${curFw})` : `Máy Học (${curFw})`)}</p>
             ${topicsLine ? `<p class="d2l-rv-topics">${esc(topicsLine)}</p>` : ''}
           </div>`;
       } else {
@@ -136,6 +184,20 @@
           </div>`;
       }
 
+      const menuDrawerHtml = showMenu ? `
+        <aside class="d2l-rv-drawer">
+          <div class="d2l-rv-drawer-head">
+            <strong>${isEn ? 'Slides Outline' : 'Danh sách Slide'}</strong>
+            <button type="button" class="d2l-rv-ic" data-sl-menu>✕</button>
+          </div>
+          <div class="d2l-rv-drawer-list">
+            ${slides.map((s, si) => `
+              <button type="button" class="d2l-rv-drawer-item ${si === idx ? 'active' : ''}" data-sl-jump="${si}">
+                <span>${si + 1}.</span> ${esc(s.kind === 'cover' ? cleanTitle : `${s.num} ${s.title}`)}
+              </button>`).join('')}
+          </div>
+        </aside>` : '';
+
       modal.innerHTML = `
         <div class="d2l-rv-shell">
           <header class="d2l-rv-topbar">
@@ -144,20 +206,31 @@
               <span><strong>ML STUDY</strong><small>MACHINE LEARNING</small></span>
             </div>
             <div class="d2l-rv-navlinks">
+              ${availFws.length > 1 ? `
+                <select class="d2l-rv-fwsel" id="rvFwSelect" aria-label="Framework">
+                  ${availFws.map(f => `<option value="${esc(f)}" ${f.toLowerCase() === curFw.toLowerCase() ? 'selected' : ''}>${esc(f)}</option>`).join('')}
+                </select>` : ''}
               <button type="button" class="d2l-rv-link" data-sl-close>${isEn ? 'Book Chapter' : 'Bài học'}</button>
               <button type="button" class="d2l-rv-link" data-sl-overview>${isEn ? 'Slides' : 'Tổng quan'}</button>
               <button type="button" class="d2l-rv-link" data-sl-pdf>PDF</button>
               <button type="button" class="d2l-rv-link" data-sl-pptx>PowerPoint</button>
+              <button type="button" class="d2l-rv-link" data-sl-tex>LaTeX</button>
               <button type="button" class="d2l-rv-fs" data-sl-fs>⛶ ${isEn ? 'Fullscreen' : 'Toàn màn hình'}</button>
             </div>
           </header>
-          <div class="d2l-rv-stage">${bodyHtml}</div>
+          <div class="d2l-rv-stage">
+            ${menuDrawerHtml}
+            ${bodyHtml}
+            ${drawMode ? '<canvas id="d2lRvDrawCanvas" class="d2l-rv-draw-canvas"></canvas>' : ''}
+          </div>
           <footer class="d2l-rv-foot">
             <div class="d2l-rv-icons">
-              <button type="button" class="d2l-rv-ic" data-sl-overview title="${isEn ? 'Slide menu' : 'Danh sách slide'}">☰</button>
+              <button type="button" class="d2l-rv-ic ${showMenu ? 'active' : ''}" data-sl-menu title="${isEn ? 'Slide menu' : 'Mục lục slide'}">☰</button>
+              <button type="button" class="d2l-rv-ic ${showOverview ? 'active' : ''}" data-sl-overview title="${isEn ? 'Overview grid (O)' : 'Tổng quan lưới (O)'}">▦</button>
+              <button type="button" class="d2l-rv-ic ${drawMode ? 'active' : ''}" data-sl-draw title="${isEn ? 'Annotate / Pen' : 'Bút ghi chú trên slide'}">✎</button>
               <button type="button" class="d2l-rv-ic" data-sl-prev ${idx === 0 ? 'disabled' : ''} title="${isEn ? 'Previous slide' : 'Slide trước'}">‹</button>
               <button type="button" class="d2l-rv-ic" data-sl-next ${idx === slides.length - 1 ? 'disabled' : ''} title="${isEn ? 'Next slide' : 'Slide tiếp'}">›</button>
-              <button type="button" class="d2l-rv-ic" data-sl-fs title="${isEn ? 'Fullscreen' : 'Toàn màn hình'}">⛶</button>
+              <button type="button" class="d2l-rv-ic" data-sl-fs title="${isEn ? 'Fullscreen (F)' : 'Toàn màn hình (F)'}">⛶</button>
             </div>
             <div class="d2l-rv-counter">${idx + 1} / ${slides.length}</div>
           </footer>
@@ -165,22 +238,32 @@
         </div>`;
 
       modal.querySelectorAll('[data-sl-close]').forEach(b => b.addEventListener('click', close));
-      modal.querySelectorAll('[data-sl-overview]').forEach(b => b.addEventListener('click', () => { showOverview = !showOverview; renderSlide(); }));
-      modal.querySelectorAll('[data-sl-jump]').forEach(b => b.addEventListener('click', () => { idx = Number(b.dataset.slJump); showOverview = false; renderSlide(); }));
-      modal.querySelector('[data-sl-pdf]')?.addEventListener('click', () => openBeamerPdf(lesson, framework, lang));
-      modal.querySelector('[data-sl-pptx]')?.addEventListener('click', () => downloadPptx(lesson, framework, lang));
+      modal.querySelectorAll('[data-sl-menu]').forEach(b => b.addEventListener('click', () => { showMenu = !showMenu; renderSlide(); }));
+      modal.querySelectorAll('[data-sl-overview]').forEach(b => b.addEventListener('click', () => { showOverview = !showOverview; showMenu = false; drawMode = false; renderSlide(); }));
+      modal.querySelector('[data-sl-draw]')?.addEventListener('click', () => { drawMode = !drawMode; showOverview = false; renderSlide(); });
+      modal.querySelectorAll('[data-sl-jump]').forEach(b => b.addEventListener('click', () => { idx = Number(b.dataset.slJump); showOverview = false; showMenu = false; renderSlide(); }));
+      modal.querySelector('#rvFwSelect')?.addEventListener('change', e => { curFw = e.target.value; renderSlide(); });
+      modal.querySelector('[data-sl-pdf]')?.addEventListener('click', () => openBeamerPdf(lesson, curFw, lang));
+      modal.querySelector('[data-sl-pptx]')?.addEventListener('click', () => downloadPptx(lesson, curFw, lang));
+      modal.querySelector('[data-sl-tex]')?.addEventListener('click', () => downloadLatex(lesson, curFw, lang));
       modal.querySelector('[data-sl-prev]')?.addEventListener('click', () => { if (idx > 0) { idx--; showOverview = false; renderSlide(); } });
       modal.querySelector('[data-sl-next]')?.addEventListener('click', () => { if (idx < slides.length - 1) { idx++; showOverview = false; renderSlide(); } });
       modal.querySelectorAll('[data-sl-fs]').forEach(b => b.addEventListener('click', () => {
         if (!document.fullscreenElement) modal.requestFullscreen?.().catch(() => {});
         else document.exitFullscreen?.().catch(() => {});
       }));
+      if (drawMode) setTimeout(mountDrawCanvas, 15);
     };
 
     const onKey = e => {
       if (e.key === 'Escape') close();
       else if (e.key === 'ArrowRight' || e.key === ' ') { if (idx < slides.length - 1) { e.preventDefault(); idx++; showOverview = false; renderSlide(); } }
       else if (e.key === 'ArrowLeft') { if (idx > 0) { idx--; showOverview = false; renderSlide(); } }
+      else if (e.key.toLowerCase() === 'o') { showOverview = !showOverview; renderSlide(); }
+      else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) modal.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      }
     };
     const close = () => {
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
@@ -191,30 +274,42 @@
     renderSlide();
   }
 
-  /* ===================== 2. PDF BEAMER SLIDES (D2L STYLE · VI / EN) ===================== */
+  /* ===================== 2. PDF BEAMER SLIDES (HIỆN TRỰC TIẾP TRONG TRANG WEB · VI / EN) ===================== */
   function openBeamerPdf(lesson, framework = 'PyTorch', lang = 'vi') {
     const isEn = lang === 'en';
-    const slides = collectLessonSlides(lesson, framework, lang);
+    const availableFws = getLessonFrameworks(lesson, lang);
+    let curFw = availableFws.find(f => f.toLowerCase() === String(framework || '').toLowerCase()) || framework || 'PyTorch';
     const titleStr = `${lesson.num} ${pickLang(lang, lesson.title, lesson.titleEn)}`;
     const baseHref = location.href.split('#')[0].replace(/[^/]*$/, '');
     const renderMath = (t, disp) => {
       if (window.katex) { try { return window.katex.renderToString(t, { displayMode: disp, throwOnError: false }); } catch {} }
       return `<code>${esc(t)}</code>`;
     };
-    const fmtInline = txt => String(txt || '').replace(/\$([^$]+)\$/g, (_, t) => renderMath(t, false)).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    const fmtInline = txt => String(txt || '')
+      .replace(/\$([^$]+)\$/g, (_, t) => renderMath(t, false))
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>');
 
-    const pagesHtml = slides.map((sl, i) => {
+    document.getElementById('d2lPdfModal')?.remove();
+    const modal = document.createElement('div');
+    modal.id = 'd2lPdfModal';
+    modal.className = 'd2l-pdf-overlay';
+    document.body.appendChild(modal);
+
+    const buildPagesHtml = (slides, absoluteImg) => slides.map((sl, i) => {
       if (sl.kind === 'cover') {
         return `
           <section class="bm-slide bm-cover">
             <div class="bm-banner"><h1>${esc(sl.title)}</h1><p>${esc(sl.badge)}</p></div>
             <ul class="bm-outline">${sl.bullets.map(b => `<li>${esc(b)}</li>`).join('')}</ul>
-            <footer class="bm-foot"><span>ML Study · D2L &amp; CS114</span><span>${i + 1} / ${slides.length}</span></footer>
+            <footer class="bm-foot"><span>ML Study · CS114 (${esc(curFw)})</span><span>${i + 1} / ${slides.length}</span></footer>
           </section>`;
       }
       const mathHtml = sl.math.map(m => `<div class="bm-math">${renderMath(m.tex, true)}</div>`).join('');
       const svgHtml = sl.svgs.map(s => getSvg(s.id) ? `<div class="bm-svg">${getSvg(s.id)}</div>` : '').join('');
-      const imgHtml = !svgHtml && sl.imgs.length ? `<div class="bm-img"><img src="${esc(baseHref + sl.imgs[0].src)}" alt=""></div>` : '';
+      const imgPrefix = absoluteImg ? baseHref : '';
+      const imgHtml = !svgHtml && sl.imgs.length ? `<div class="bm-img"><img src="${esc(imgPrefix + sl.imgs[0].src)}" alt=""></div>` : '';
       const codeHtml = sl.codes.map(c => `<pre class="bm-code">${esc(c.code)}</pre>`).join('');
       return `
         <section class="bm-slide">
@@ -223,44 +318,92 @@
             <div>${sl.paras.map(p => `<p>${fmtInline(p)}</p>`).join('')}${mathHtml}</div>
             ${(svgHtml || imgHtml || codeHtml) ? `<div>${svgHtml}${imgHtml}${codeHtml}</div>` : ''}
           </div>
-          <footer class="bm-foot"><span>${esc(titleStr)} · ${esc(framework)}</span><span>${i + 1} / ${slides.length}</span></footer>
+          <footer class="bm-foot"><span>${esc(titleStr)} · ${esc(curFw)}</span><span>${i + 1} / ${slides.length}</span></footer>
         </section>`;
     }).join('');
 
-    const htmlDoc = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>${esc(titleStr)} – Slides PDF</title>
-      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-      <style>
-        *{box-sizing:border-box} body{margin:0;background:#e2e8f0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
-        .bm-toolbar{position:sticky;top:0;z-index:20;background:#0d85e6;color:#fff;padding:10px 22px;display:flex;justify-content:space-between;align-items:center}
-        .bm-toolbar button{background:#fff;color:#0d5f9e;border:none;border-radius:6px;padding:7px 14px;font-weight:700;cursor:pointer}
-        .bm-deck{padding:20px;display:flex;flex-direction:column;gap:20px;align-items:center}
-        .bm-slide{width:960px;height:540px;background:#fff;border-radius:8px;box-shadow:0 8px 24px rgba(15,23,42,.15);display:flex;flex-direction:column;overflow:hidden;page-break-after:always}
-        .bm-banner{background:linear-gradient(135deg,#0d85e6,#09589e);color:#fff;padding:38px 44px;margin:34px 44px 18px;border-radius:10px}
-        .bm-banner h1{margin:0 0 8px;font-size:28px} .bm-banner p{margin:0;opacity:.9;font-size:15px}
-        .bm-outline{margin:0 54px;columns:2;font-size:15px;line-height:1.8;color:#334155}
-        .bm-head{background:#0d85e6;color:#fff;padding:14px 28px;font-size:20px;font-weight:700}
-        .bm-head span{opacity:.85;margin-right:6px}
-        .bm-body{flex:1;padding:22px 30px;font-size:14.5px;line-height:1.6;overflow:hidden;display:grid;grid-template-columns:1fr;gap:20px}
-        .bm-body.two-col{grid-template-columns:1fr 1fr}
-        .bm-body p{margin:0 0 10px} .bm-math{margin:8px 0;text-align:center}
-        .bm-svg svg{max-width:100%;max-height:240px;display:block;margin:0 auto}
-        .bm-img img{max-width:100%;max-height:240px;display:block;margin:0 auto;border-radius:6px}
-        .bm-code{background:#1a1b26;color:#e2e8f0;padding:12px;border-radius:7px;font-size:11.5px;line-height:1.45;overflow:hidden;white-space:pre-wrap}
-        .bm-foot{margin-top:auto;padding:8px 26px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:12px;color:#475569;display:flex;justify-content:space-between}
-        @page{size:landscape;margin:0}
-        @media print{.bm-toolbar{display:none} body{background:#fff} .bm-deck{padding:0;gap:0} .bm-slide{width:100vw;height:100vh;box-shadow:none;border-radius:0}}
-      </style></head><body>
-      <div class="bm-toolbar">
-        <strong>${esc(titleStr)} · Beamer PDF (${isEn ? 'English' : 'Tiếng Việt'})</strong>
-        <button onclick="window.print()">🖨 ${isEn ? 'Print / Save as PDF' : 'In / Lưu thành PDF'}</button>
-      </div>
-      <div class="bm-deck">${pagesHtml}</div>
-    </body></html>`;
+    const printBeamer = slides => {
+      const htmlDoc = `<!DOCTYPE html><html lang="${lang}"><head><meta charset="UTF-8"><title>${esc(titleStr)} – Slides PDF (${esc(curFw)})</title>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+        <style>
+          *{box-sizing:border-box} body{margin:0;background:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#0f172a}
+          .bm-deck{display:flex;flex-direction:column;gap:0;align-items:center}
+          .bm-slide{width:100vw;height:100vh;background:#fff;display:flex;flex-direction:column;overflow:hidden;page-break-after:always}
+          .bm-banner{background:linear-gradient(135deg,#0d85e6,#09589e);color:#fff;padding:38px 44px;margin:34px 44px 18px;border-radius:10px}
+          .bm-banner h1{margin:0 0 8px;font-size:28px} .bm-banner p{margin:0;opacity:.9;font-size:15px}
+          .bm-outline{margin:0 54px;columns:2;font-size:15px;line-height:1.8;color:#334155}
+          .bm-head{background:#0d85e6;color:#fff;padding:14px 28px;font-size:20px;font-weight:700}
+          .bm-head span{opacity:.85;margin-right:6px}
+          .bm-body{flex:1;padding:22px 30px;font-size:14.5px;line-height:1.6;overflow:hidden;display:grid;grid-template-columns:1fr;gap:20px}
+          .bm-body.two-col{grid-template-columns:1fr 1fr}
+          .bm-body p{margin:0 0 10px} .bm-math{margin:8px 0;text-align:center}
+          .bm-svg svg{max-width:100%;max-height:240px;display:block;margin:0 auto}
+          .bm-img img{max-width:100%;max-height:240px;display:block;margin:0 auto;border-radius:6px}
+          .bm-code{background:#1a1b26;color:#e2e8f0;padding:12px;border-radius:7px;font-size:11.5px;line-height:1.45;overflow:hidden;white-space:pre-wrap}
+          .bm-foot{margin-top:auto;padding:8px 26px;background:#f1f5f9;border-top:1px solid #e2e8f0;font-size:12px;color:#475569;display:flex;justify-content:space-between}
+          @page{size:landscape;margin:0}
+        </style></head><body><div class="bm-deck">${buildPagesHtml(slides, true)}</div></body></html>`;
+      const oldFr = document.getElementById('d2lPdfPrintFrame');
+      if (oldFr) oldFr.remove();
+      const fr = document.createElement('iframe');
+      fr.id = 'd2lPdfPrintFrame';
+      fr.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(fr);
+      const doc = fr.contentWindow.document;
+      doc.open(); doc.write(htmlDoc); doc.close();
+      setTimeout(() => {
+        try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch {}
+      }, 350);
+    };
 
-    const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener');
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    const renderModal = () => {
+      const slides = collectLessonSlides(lesson, curFw, lang);
+      const fwSelectHtml = availableFws.length > 1 ? `
+        <select class="d2l-rv-fwsel" id="pdfFwSelect" title="Framework">
+          ${availableFws.map(f => `<option value="${esc(f)}" ${f.toLowerCase() === curFw.toLowerCase() ? 'selected' : ''}>${esc(f)}</option>`).join('')}
+        </select>` : '';
+
+      modal.innerHTML = `
+        <div class="d2l-pdf-shell">
+          <header class="d2l-rv-topbar">
+            <div class="d2l-rv-brand" data-pdf-close title="${isEn ? 'Back to lesson' : 'Quay lại bài học'}">
+              <span class="d2l-rv-logo">ML</span>
+              <span><strong>ML STUDY</strong><small>BEAMER PDF · ${esc(curFw.toUpperCase())}</small></span>
+            </div>
+            <div class="d2l-rv-navlinks">
+              ${fwSelectHtml}
+              <button type="button" class="d2l-rv-link" data-pdf-html>HTML Slides</button>
+              <button type="button" class="d2l-rv-link" data-pdf-pptx>PowerPoint</button>
+              <button type="button" class="d2l-rv-link" data-pdf-tex>LaTeX</button>
+              <button type="button" class="d2l-rv-fs" data-pdf-print>🖨 ${isEn ? 'Print / Save PDF' : 'In / Lưu PDF'}</button>
+              <button type="button" class="d2l-rv-fs" data-pdf-close>✕ ${isEn ? 'Close' : 'Đóng'}</button>
+            </div>
+          </header>
+          <div class="d2l-pdf-scroll">
+            <div class="d2l-pdf-meta">${esc(titleStr)} · ${slides.length} ${isEn ? 'slides' : 'trang slide'} (${esc(curFw)} · ${isEn ? 'English' : 'Tiếng Việt'})</div>
+            <div class="d2l-pdf-deck">${buildPagesHtml(slides, false)}</div>
+          </div>
+        </div>
+      `;
+
+      modal.querySelectorAll('[data-pdf-close]').forEach(b => b.addEventListener('click', close));
+      modal.querySelector('[data-pdf-print]')?.addEventListener('click', () => printBeamer(slides));
+      modal.querySelector('[data-pdf-html]')?.addEventListener('click', () => { close(); openHtmlSlides(lesson, curFw, lang); });
+      modal.querySelector('[data-pdf-pptx]')?.addEventListener('click', () => downloadPptx(lesson, curFw, lang));
+      modal.querySelector('[data-pdf-tex]')?.addEventListener('click', () => downloadLatex(lesson, curFw, lang));
+      modal.querySelector('#pdfFwSelect')?.addEventListener('change', e => {
+        curFw = e.target.value;
+        renderModal();
+      });
+    };
+
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      modal.remove();
+    };
+    document.addEventListener('keydown', onKey);
+    renderModal();
   }
 
   /* ===================== 3. REAL POWERPOINT (.PPTX OOXML) GENERATOR ===================== */
@@ -470,7 +613,7 @@
     );
 
     const blob = buildZipBlob(files, 'application/vnd.openxmlformats-officedocument.presentationml.presentation');
-    triggerDownload(blob, `${lesson.num}_${lesson.id}_${lang}.pptx`);
+    triggerDownload(blob, `${lesson.num}_${lesson.id}_${framework.toLowerCase()}_${lang}.pptx`);
   }
 
   /* ===================== 4. LATEX BEAMER (.TEX) SONG NGỮ ===================== */
@@ -495,7 +638,7 @@
       lines.push('\\end{frame}');
     });
     lines.push('\\end{document}');
-    triggerDownload(new Blob([lines.join('\n')], { type: 'application/x-tex;charset=utf-8' }), `${lesson.num}_${lesson.id}_${lang}.tex`);
+    triggerDownload(new Blob([lines.join('\n')], { type: 'application/x-tex;charset=utf-8' }), `${lesson.num}_${lesson.id}_${framework.toLowerCase()}_${lang}.tex`);
   }
 
   /* ===================== 5. JUPYTER NOTEBOOK (.IPYNB) SONG NGỮ ===================== */
