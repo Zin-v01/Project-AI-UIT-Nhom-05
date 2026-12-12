@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="ML Study – Hệ thống học tập môn Machine Learning (CS114) với Jupyter Notebook trực tuyến, công thức LaTeX và mô phỏng trực quan.">
+  <meta name="theme-color" content="#0d85e6">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230284c7'/><text x='16' y='21' text-anchor='middle' font-size='14' font-weight='bold' font-family='sans-serif' fill='white'>ML</text></svg>">
+  <title>ML Study – Machine Learning and Deep Learning (CS114)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/ml.css?v=20261212h">
+  <script>
+    (function(){try{var t=localStorage.getItem('ml_study_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+  </script>
+</head>
+<body>
+  <header class="ml-header d2l-navbar">
+    <div class="ml-header-inner">
+      <a class="ml-brand" href="#/">
+        <span class="ml-logo">ML</span>
+        <span class="ml-brand-text">
+          <strong>ML STUDY</strong>
+          <small>Machine Learning · CS114</small>
+        </span>
+      </a>
+
+      <nav class="ml-nav" aria-label="Điều hướng chính">
+        <a href="#/" data-nav="home" data-i18n="nav_home">Trang chủ</a>
+        <a href="#/lessons" data-nav="lessons" data-i18n="nav_lessons">Bài học</a>
+        <a href="#/syllabus" data-nav="syllabus" data-i18n="nav_syllabus">Đề Cương</a>
+      </nav>
+
+      <form class="ml-search" id="mlSearchForm" autocomplete="off">
+        <span class="ml-search-ic" aria-hidden="true">⌕</span>
+        <input id="mlSearchInput" type="search" placeholder="Tìm Tensor, PyTorch, Linear Regression, CNN, Attention...">
+        <button type="button" class="ml-kbd-btn" id="btnOpenCmd" title="Mở bảng tra cứu nhanh (Ctrl+K hoặc /)">Ctrl K</button>
+        <div class="ml-suggest" id="mlSuggest"></div>
+      </form>
+
+      <div class="d2l-nav-tools">
+        <button type="button" class="d2l-nav-tool-btn" id="btnSyncModal" title="Sao lưu và Đồng bộ dữ liệu học tập" aria-label="Sao lưu và đồng bộ">
+          <span class="d2l-tool-ic" id="lblSyncIcon">☁</span>
+        </button>
+        <button type="button" class="d2l-nav-tool-btn" id="btnLangToggle" title="Chuyển đổi Tiếng Việt / English" aria-label="Đổi ngôn ngữ">
+          <span class="d2l-tool-ic">🌐</span><span id="lblLangCode">VI</span>
+        </button>
+        <button type="button" class="d2l-nav-tool-btn" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi giao diện Sáng Tối">
+          <span id="lblThemeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="mlApp"></main>
+
+  <!-- Lightbox phóng to hình ảnh sách -->
+  <div class="ml-lightbox" id="mlLightbox" aria-hidden="true">
+    <button type="button" class="ml-lb-close" id="mlLbClose" aria-label="Đóng">✕</button>
+    <img id="mlLbImg" src="" alt="">
+    <div class="ml-lb-cap" id="mlLbCap"></div>
+  </div>
+
+  <footer class="ml-footer" id="mlFooter">
+    <div class="ml-footer-grid">
+      <div class="ml-foot-brand">
+        <a class="ml-foot-logo-row" href="#/">
+          <span class="ml-foot-mark">ML</span>
+          <span>
+            <strong>ML STUDY</strong>
+            <small data-i18n="foot_sub">Máy Học (Machine Learning · CS114)</small>
+          </span>
+        </a>
+        <p class="ml-foot-desc" data-i18n="foot_desc">
+          Đồ án môn Trí tuệ nhân tạo (CS106.G11.CN2.TTNT) xây dựng hệ thống học tập tương tác song ngữ Việt–Anh cho môn Máy Học (Machine Learning), tích hợp công thức KaTeX, hình vẽ trực quan, mã nguồn PyTorch và công cụ xuất Slides/Notebook.
+        </p>
+        <div class="ml-foot-badges">
+          <span>Máy Học · CS114</span>
+          <span>Trí tuệ nhân tạo</span>
+          <span>Nhóm 05</span>
+          <span>PyTorch · KaTeX</span>
+        </div>
+      </div>
+
+      <div class="ml-foot-col">
+        <h4 data-i18n="foot_nav_title">Điều hướng</h4>
+        <a href="#/" data-i18n="nav_home">Trang chủ</a>
+        <a href="#/lessons" data-i18n="nav_lessons">Bài học</a>
+        <a href="#/syllabus" data-i18n="nav_syllabus">Đề Cương và Trắc nghiệm</a>
+        <a href="#/lesson/d2l-0-4" data-i18n="foot_notation">Ký hiệu toán học</a>
+        <a href="#/lesson/bai-20-1" data-i18n="foot_refs">Tài liệu tham khảo</a>
+      </div>
+
+      <div class="ml-foot-col ml-foot-team">
+        <h4 data-i18n="foot_team_title">Nhóm 05 · Đồ án TTNT</h4>
+        <div class="ml-foot-advisor">
+          <span data-i18n="foot_advisor_lbl">GVHD:</span>
+          <strong>PGS.TS. Nguyễn Đình Hiển</strong>
+        </div>
+        <ul class="ml-foot-members">
+          <li><span>Đồng Phú Vinh</span><small>26210109 · <em data-i18n="foot_leader">Nhóm trưởng</em></small></li>
+          <li><span>Lê Hoàng Lâm</span><small>26210042</small></li>
+          <li><span>Nguyễn Thanh Toàn</span><small>26210091</small></li>
+        </ul>
+        <div class="ml-foot-class">CS106.G11.CN2.TTNT</div>
+      </div>
+
+      <div class="ml-foot-col">
+        <h4 data-i18n="foot_tools_title">Tiện ích học tập</h4>
+        <button type="button" class="ml-foot-action" data-foot-cmd data-i18n="foot_cmd">Tra cứu nhanh (Ctrl + K)</button>
+        <button type="button" class="ml-foot-action" data-foot-sync data-i18n="foot_sync">Sao lưu và Đồng bộ dữ liệu</button>
+        <button type="button" class="ml-foot-action" data-foot-lang data-i18n="foot_lang">Chuyển ngôn ngữ (VI / EN)</button>
+        <button type="button" class="ml-foot-action" data-foot-theme data-i18n="foot_theme">Chế độ Sáng / Tối</button>
+      </div>
+    </div>
+
+    <div class="ml-footer-bottom">
+      <div class="ml-footer-bottom-inner">
+        <span>© 2026 <strong>ML Study</strong> · <span data-i18n="foot_copy">Đồ án môn Trí tuệ nhân tạo · Nhóm 05 · GVHD: PGS.TS. Nguyễn Đình Hiển</span></span>
+        <span class="ml-foot-right">
+          <span data-i18n="foot_credit">Môn học: Máy Học (Machine Learning) · Song ngữ VI / EN</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- KaTeX (hiển thị & sao chép công thức LaTeX) -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" crossorigin="anonymous"></script>
+
+  <!-- Tô màu cú pháp Python -->
+  <script src="js/syntax.js"></script>
+
+  <!-- Dữ liệu đầy đủ sách + CS114 + D2L PyTorch (VI/EN) + Xuất Slides/Notebook nội bộ -->
+  <script src="js/ml/syllabus.js?v=20261212h"></script>
+  <script src="js/ml/book-part1.js?v=20261211g"></script>
+  <script src="js/ml/book-part2.js?v=20261211g"></script>
+  <script src="js/ml/book-part3.js?v=20261211g"></script>
+  <script src="js/ml/book-part4.js?v=20261211g"></script>
+  <script src="js/ml/cs114-extra.js?v=20261212h"></script>
+  <script src="js/ml/d2l-diagrams.js?v=20261211g"></script>
+  <script src="js/ml/d2l-content.js?v=20261212h"></script>
+  <script src="js/ml/d2l-advanced.js?v=20261212h"></script>
+  <script src="js/ml/d2l-basics-adv-extra.js?v=20261212h"></script>
+  <script src="js/ml/d2l-llm-img.js?v=20261212h"></script>
+  <script src="js/ml/d2l-math.js?v=20261212h"></script>
+  <script src="js/ml/d2l-tools-attic.js?v=20261212h"></script>
+  <script src="js/ml/ml-extra-knowledge.js?v=20261212h"></script>
+  <script src="data/d2l-full/manifest.js?v=20261212h"></script>
+  <script src="data/search-index.js?v=20261212b"></script>
+  <script src="data/d2l-resources.js?v=20261212h"></script>
+  <script src="js/ml/cloud-sync.js?v=20261212b"></script>
+  <script src="js/ml/viz-v2.js?v=20261212h"></script>
+  <script src="js/ml/exporters.js?v=20261212h"></script>
+  <script src="js/ml/knowledge.js?v=20261212h"></script>
+  <script src="js/ml/references.js?v=20261212b"></script>
+  <script src="js/ml/animator.js?v=20261212b"></script>
+  <script src="js/ml/jupyter.js?v=20261212h"></script>
+  <script src="js/ml/visualizers.js?v=20261212h"></script>
+  <script src="js/ml/app.js?v=20261212h"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
+    }
+  </script>
+</body>
+</html>

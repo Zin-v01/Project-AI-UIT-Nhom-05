@@ -1,0 +1,11 @@
+# Tài liệu PDF/PPTX nặng (~210MB) giữ cục bộ, không đẩy lên Git
+HocLieu/
+Sample/
+.nojekyll
+netlify.toml
+vercel.json
+_site/
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

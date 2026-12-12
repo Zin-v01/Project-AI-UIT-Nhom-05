@@ -1,0 +1,16 @@
+{
+  "name": "ML Study – Machine Learning & Deep Learning",
+  "short_name": "ML Study",
+  "description": "Hệ thống học tập Machine Learning & Deep Learning song ngữ Việt–Anh với KaTeX, PyTorch và Minh họa thuật toán tương tác.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d85e6",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='36' fill='%230d85e6'/><text x='96' y='124' text-anchor='middle' font-size='84' font-weight='800' font-family='sans-serif' fill='white'>ML</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    }
+  ]
+}
