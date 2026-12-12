@@ -1,8 +1,8 @@
 /* =========================================================================
  * NGUỒN TRI THỨC BỔ SUNG (STANFORD CS229 · MML BOOK · CS114 UIT)
- * - 27.14 K-Nearest Neighbors (KNN) & Độ đo khoảng cách
- * - 27.15 Cây quyết định (Decision Tree), Entropy, Information Gain & Gini
- * - 27.16 Học kết hợp (Ensemble): Random Forest, Gradient Boosting & XGBoost
+ * - 27.14 K-Nearest Neighbors (KNN) và Độ đo khoảng cách
+ * - 27.15 Cây quyết định (Decision Tree), Entropy, Information Gain và Gini
+ * - 27.16 Học kết hợp (Ensemble): Random Forest, Gradient Boosting và XGBoost
  * - Ngân hàng Câu hỏi Trắc nghiệm Tự chấm (ML.quizzes) theo từng chuyên đề
  * ========================================================================= */
 (function () {
@@ -124,7 +124,7 @@ print("XGBoost optimal leaf weight w*:", w_star, "| Leaf score:", gain_term)`,
   const existing = new Set((ML.lessons || []).map(l => l.id));
   EXTRA_CS_LESSONS.forEach(l => { if (!existing.has(l.id)) ML.lessons.push(l); });
 
-  /* ===================== NGÂN HÀNG TRẮC NGHIỆM TỰ CHẤM (CS114 & D2L) ===================== */
+  /* ===================== NGÂN HÀNG TRẮC NGHIỆM TỰ CHẤM (CS114 và D2L) ===================== */
   ML.quizzes = [
     {
       id: 'quiz-basics',
@@ -152,8 +152,8 @@ print("XGBoost optimal leaf weight w*:", w_star, "| Leaf score:", gain_term)`,
         {
           q: 'Trong bài toán phát hiện gian lận ngân hàng (chỉ 0.5% giao dịch là gian lận), thước đo nào đáng tin cậy nhất?',
           qEn: 'For imbalanced fraud detection (0.5% positive rate), which evaluation metric is most informative?',
-          options: ['Accuracy thuần', 'Precision, Recall, F1 & PR-AUC', 'MSE', 'R-squared'],
-          optionsEn: ['Raw Accuracy', 'Precision, Recall, F1 & PR-AUC', 'MSE', 'R-squared'],
+          options: ['Accuracy thuần', 'Precision, Recall, F1 và PR-AUC', 'MSE', 'R-squared'],
+          optionsEn: ['Raw Accuracy', 'Precision, Recall, F1 and PR-AUC', 'MSE', 'R-squared'],
           answer: 1,
           explain: 'Mô hình đoán toàn bộ "không gian lận" vẫn đạt 99.5% Accuracy nhưng Recall = 0; cần dùng Precision/Recall/F1 và PR-AUC.',
           explainEn: 'A majority-class predictor gets 99.5% accuracy with 0% recall; Precision/Recall/F1 and PR-AUC reveal true performance.'

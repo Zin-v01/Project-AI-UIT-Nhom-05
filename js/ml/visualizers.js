@@ -1,6 +1,6 @@
 /* =========================================================================
- * MINH HỌA TOÁN HỌC TÍNH TỪNG BƯỚC & CODE ĐỒNG BỘ TỪNG BƯỚC
- * - Áp dụng thống nhất cho TẤT CẢ phép toán & thuật toán trong khóa học:
+ * MINH HỌA TOÁN HỌC TÍNH TỪNG BƯỚC và CODE ĐỒNG BỘ TỪNG BƯỚC
+ * - Áp dụng thống nhất cho TẤT CẢ phép toán và thuật toán trong khóa học:
  *   Linear Model/Loss, Gradient Descent, Ma trận, L1 vs L2, Normal Equation,
  *   Logistic/Sigmoid/Chain Rule, SVM, K-Means/PCA, Neural Net XOR, Backprop,
  *   CNN (0–9), Activation/BatchNorm, RNN/LSTM, Attention/Transformer, GAN, Anomaly
@@ -158,7 +158,7 @@
       el._prevMacGlideTop = macBody._prevGlideTop;
     }
 
-    // Gắn sự kiện cho thanh điều khiển & thanh tiến trình VisuAlgo
+    // Gắn sự kiện cho thanh điều khiển và thanh tiến trình VisuAlgo
     const vaBar = el.querySelector('[data-va-bar]');
     if (window.MLAnimator && vaBar) {
       window.MLAnimator.bindPlayerBar(vaBar, {
@@ -194,7 +194,7 @@
   }
 
   /* =====================================================================
-   * 1. LINEAR REGRESSION: MODEL & LOSS FUNCTION MSE (MỤC 3.2)
+   * 1. LINEAR REGRESSION: MODEL và LOSS FUNCTION MSE (MỤC 3.2)
    * ===================================================================== */
   function mountLinearModelLoss(el) {
     const CODE = [
@@ -319,7 +319,7 @@
   }
 
   /* =====================================================================
-   * 3. PHÉP NHÂN MA TRẬN & ELEMENT-WISE (MỤC 3.4)
+   * 3. PHÉP NHÂN MA TRẬN và ELEMENT-WISE (MỤC 3.4)
    * ===================================================================== */
   function mountMatrixOps(el) {
     const CODE = [
@@ -717,7 +717,7 @@
       '    kernel -= lr * dL_dkernel                 # 5. Backprop cập nhật Filter'
     ];
     const STAGES = ['pixels', 'filter', 'pool', 'decide', 'learn'];
-    const stageLabels = ['1. Pixels', '2. Filter 3×3', '3. ReLU & Pool', '4. Softmax', '5. Learn'];
+    const stageLabels = ['1. Pixels', '2. Filter 3×3', '3. ReLU and Pool', '4. Softmax', '5. Learn'];
     const state = { step: -1, playing: false, timer: null, curDigit: '7', fIdx: 1, pos: 18, learnIdx: 2, slidePlaying: false, slideTimer: null };
 
     const getGrid = () => DIGITS[state.curDigit].map(row => row.split('').map(c => Math.round((Number(c) / 9) * 255)));
@@ -976,7 +976,7 @@
   }
 
   /* =====================================================================
-   * 10. ACTIVATION & BATCH NORMALIZATION (▶ Chạy / ⏸ Dừng + Chọn bước)
+   * 10. ACTIVATION và BATCH NORMALIZATION (▶ Chạy / ⏸ Dừng + Chọn bước)
    * ===================================================================== */
   function mountActivationLab(el) {
     const CODE = [
@@ -984,7 +984,7 @@
       '    mu = np.mean(x_batch)                  # 1. Trung bình mini-batch',
       '    var = np.var(x_batch)                  # 2. Phương sai mini-batch',
       '    x_hat = (x_batch - mu) / np.sqrt(var + 1e-5)',
-      '    z = gamma * x_hat + beta               # 3. Scale & Shift BatchNorm',
+      '    z = gamma * x_hat + beta               # 3. Scale and Shift BatchNorm',
       '    return np.maximum(0, z)                # 4. Activation ReLU'
     ];
     const state = { step: -1, playing: false, timer: null, x: 2.0, L: 20 };
@@ -1041,7 +1041,7 @@
   }
 
   /* =====================================================================
-   * 11. SVM – MARGIN & HINGE LOSS (▶ Chạy / ⏸ Dừng + Chọn bước)
+   * 11. SVM – MARGIN và HINGE LOSS (▶ Chạy / ⏸ Dừng + Chọn bước)
    * ===================================================================== */
   function mountSVMWorked(el) {
     const CODE = [
@@ -1049,7 +1049,7 @@
       '    norm_w = np.linalg.norm(w)              # 1. Tính chuẩn ||w||₂',
       '    margin = 2.0 / norm_w                   #    Độ rộng lề = 2 / ||w||₂',
       '    score  = y * (np.dot(w, x) + b)         # 2. Kiểm tra ràng buộc lề',
-      '    hinge  = max(0.0, 1.0 - score)          # 3. Hinge Loss & Hàm mục tiêu',
+      '    hinge  = max(0.0, 1.0 - score)          # 3. Hinge Loss và Hàm mục tiêu',
       '    obj    = 0.5 * (norm_w ** 2) + C * hinge'
     ];
     const state = { step: -1, playing: false, timer: null, w1: 0.6, w2: 0.8, b: -1.0, x1: 2.0, x2: 1.0, y: 1, C: 1.0 };
@@ -1090,7 +1090,7 @@
   }
 
   /* =====================================================================
-   * 12. K-MEANS & PCA (▶ Chạy / ⏸ Dừng + Chọn bước)
+   * 12. K-MEANS và PCA (▶ Chạy / ⏸ Dừng + Chọn bước)
    * ===================================================================== */
   function mountKMeansPCA(el) {
     const CODE = [
@@ -1143,7 +1143,7 @@
   }
 
   /* =====================================================================
-   * 13. RNN & LSTM (▶ Chạy / ⏸ Dừng + Chọn bước thời gian t=1,2,3)
+   * 13. RNN và LSTM (▶ Chạy / ⏸ Dừng + Chọn bước thời gian t=1,2,3)
    * ===================================================================== */
   function mountRNNLSTM(el) {
     const CODE = [
@@ -1186,7 +1186,7 @@
   }
 
   /* =====================================================================
-   * 14. ATTENTION & TRANSFORMER (▶ Chạy / ⏸ Dừng + Chọn bước)
+   * 14. ATTENTION và TRANSFORMER (▶ Chạy / ⏸ Dừng + Chọn bước)
    * ===================================================================== */
   function mountAttentionWorked(el) {
     const CODE = [
@@ -1265,7 +1265,7 @@
   }
 
   /* =====================================================================
-   * 16. RECOMMENDATION & ANOMALY DETECTION (▶ Chạy / ⏸ Dừng + Chọn bước)
+   * 16. RECOMMENDATION và ANOMALY DETECTION (▶ Chạy / ⏸ Dừng + Chọn bước)
    * ===================================================================== */
   function mountRecSysAnomaly(el) {
     const CODE = [

@@ -1,6 +1,6 @@
 /* =========================================================================
  * ML STUDY – BỐ CỤC HỌC TẬP HIỆN ĐẠI (D2L.ai · DeepLearning.AI · F8)
- * - Giao diện gọn nhẹ, tập trung nội dung sách đầy đủ, KaTeX, Jupyter & CNN Lab
+ * - Giao diện gọn nhẹ, tập trung nội dung sách đầy đủ, KaTeX, Jupyter và CNN Lab
  * ========================================================================= */
 :root {
   --bg: #ffffff;
@@ -172,15 +172,15 @@ code {
 .ml-nav a:hover { background: var(--bg-soft); color: var(--text); }
 .ml-nav a.active { background: var(--accent-soft); color: var(--accent-hover); }
 
-/* ===================== MAIN & FOOTER ===================== */
+/* ===================== MAIN and FOOTER ===================== */
 #mlApp { min-height: calc(100vh - 118px); }
 .ml-wrap { max-width: 1380px; margin: 0 auto; padding: 24px 24px 60px; }
 .ml-footer {
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
+  border-top: none;
+  background: #ffffff;
   color: #475569;
   font-size: 0.85rem;
-  margin-top: 32px;
+  margin-top: 0;
 }
 .ml-footer-grid {
   max-width: 1180px;
@@ -336,7 +336,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
   .ml-footer-grid { grid-template-columns: 1fr; gap: 22px; }
 }
 
-/* ===================== BUTTONS & TAGS ===================== */
+/* ===================== BUTTONS and TAGS ===================== */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -455,7 +455,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .rail-cnt { font-size: 0.74rem; color: var(--muted); }
 .rail-divider { height: 1px; background: var(--border); margin: 10px 0; }
 
-/* Nhóm Chương & Thẻ Phần (tên Phần màu xanh nhạt giống Ảnh 4) */
+/* Nhóm Chương và Thẻ Phần (tên Phần màu xanh nhạt giống Ảnh 4) */
 .group-block { margin-bottom: 26px; }
 .group-head {
   display: flex;
@@ -869,7 +869,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .tk-com { color: #008000; font-style: italic; }
 .tk-num { color: #098658; }
 
-/* ===================== MINH HỌA TOÁN HỌC & CNN TƯƠNG TÁC ===================== */
+/* ===================== MINH HỌA TOÁN HỌC và CNN TƯƠNG TÁC ===================== */
 .viz-card {
   margin: 20px 0 24px;
   border: 1.5px solid #bae6fd;
@@ -1437,7 +1437,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
   }
 }
 
-/* Liên kết ngoài (GitHub / Web) & Trích dẫn tài liệu tham khảo [1]..[28] */
+/* Liên kết ngoài (GitHub / Web) và Trích dẫn tài liệu tham khảo [1]..[28] */
 .ext-link {
   color: var(--accent);
   font-weight: 600;
@@ -1467,7 +1467,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
   color: #fff;
 }
 
-/* Thanh điều khiển ▶ Chạy / ⏸ Dừng & chọn bước tùy ý cho tất cả Minh họa */
+/* Thanh điều khiển ▶ Chạy / ⏸ Dừng và chọn bước tùy ý cho tất cả Minh họa */
 .viz-player {
   display: flex;
   align-items: center;
@@ -1553,7 +1553,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
   background: #f8fafc;
 }
 
-/* Liên kết nhảy nội bộ đến Hình X.Y & hiệu ứng nhấn sáng hình */
+/* Liên kết nhảy nội bộ đến Hình X.Y và hiệu ứng nhấn sáng hình */
 .fig-ref {
   color: var(--accent);
   font-weight: 600;
@@ -1612,7 +1612,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 }
 .jp-step-desc:empty { display: none; }
 
-/* Đảm bảo khối Minh họa, Công thức & Code luôn vừa khít cửa sổ, không bị khuất */
+/* Đảm bảo khối Minh họa, Công thức và Code luôn vừa khít cửa sổ, không bị khuất */
 .viz-card, .jp-cell, .mac-win, .math-card {
   max-width: 100%;
   min-width: 0;
@@ -1773,7 +1773,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
   font-family: ui-monospace, monospace;
 }
 
-/* Dictionary & Variable tiles */
+/* Dictionary and Variable tiles */
 .anim-dict-row, .anim-var-stage {
   display: flex;
   gap: 8px;
@@ -1866,7 +1866,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .anim-pulse { animation: pulseNode 1.2s ease-in-out infinite; }
 @keyframes pulseNode { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
 
-/* Thanh điều khiển & tiến trình màu cam kiểu VisuAlgo (Ảnh 2) */
+/* Thanh điều khiển và tiến trình màu cam kiểu VisuAlgo (Ảnh 2) */
 .viz-player-wrap {
   display: flex;
   flex-direction: column;
@@ -1965,7 +1965,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 
 /* =========================================================================
  * NÂNG CẤP GIAO DIỆN 4 NỀN TẢNG:
- *  1. D2L.ai (Navbar xanh #0D85E6, 3 cột Quarto, Tab PyTorch, Slides & Notebook)
+ *  1. D2L.ai (Navbar xanh #0D85E6, 3 cột Quarto, Tab PyTorch, Slides và Notebook)
  *  2. AISimuLab (Phòng mô phỏng 2 cột, KPI pastel, Canvas tương tác)
  *  3. ML Hive (Giao diện tính toán, Active Neuron Math, Thẻ so sánh đa mô hình)
  *  4. Google PAIR (Explorables editorial trắng sạch, nút kích hoạt nội tuyến ▶)
@@ -2142,7 +2142,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .d2l-tab-pane.active { display: block; }
 .d2l-tab-pane .jp-cell { margin: 0; border: none; border-radius: 0; box-shadow: none; }
 
-/* D2L Callout / Tip / Warning / Summary Boxes & Exercises */
+/* D2L Callout / Tip / Warning / Summary Boxes and Exercises */
 .d2l-callout {
   margin: 14px 0 18px;
   padding: 13px 16px;
@@ -2384,7 +2384,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .d2l-eq-row:hover .d2l-eq-copy, .d2l-eq-copy:focus { opacity: 1; }
 .d2l-eq-copy:hover { border-color: #0d85e6; color: #0d85e6; background: #fff; }
 
-/* 2. Hình vẽ minh họa sạch không đóng khung thô (giống Ảnh 1 & Ảnh 3) */
+/* 2. Hình vẽ minh họa sạch không đóng khung thô (giống Ảnh 1 và Ảnh 3) */
 .d2l-fig-clean {
   margin: 20px 0 24px;
   text-align: center;
@@ -2492,7 +2492,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .d2l-pop-mini-fig { margin-top: 8px; border-top: 1px solid #f1f5f9; padding-top: 6px; }
 .d2l-pop-mini-fig svg, .d2l-pop-mini-fig img { max-height: 110px; max-width: 100%; display: block; margin: 0 auto; }
 
-/* 4. Slides · PyTorch & Run notebook · PyTorch Y HỆT D2L.AI */
+/* 4. Slides · PyTorch và Run notebook · PyTorch Y HỆT D2L.AI */
 .d2l-notebook-launcher {
   margin-top: 1rem;
   padding-top: 0.75rem;
@@ -2549,7 +2549,7 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 }
 .d2l-nb-run-local:hover { border-color: #0d85e6; color: #0d85e6; background: #f0f9ff; }
 
-/* 5. Khối Mô phỏng (AISimuLab) & Tính toán (ML Hive) nhúng trực tiếp trong bài học */
+/* 5. Khối Mô phỏng (AISimuLab) và Tính toán (ML Hive) nhúng trực tiếp trong bài học */
 .d2l-embed-block { margin: 20px 0 26px; }
 .embed-lab-card, .embed-calc-card {
   background: #f8fafc;
@@ -2612,10 +2612,10 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 
 
 /* =========================================================================
- * CÂY MỤC LỤC D2L 3 TẦNG (ẢNH 1), NÚT NGÔN NGỮ VI/EN & CHẾ ĐỘ SÁNG/TỐI
+ * CÂY MỤC LỤC D2L 3 TẦNG (ẢNH 1), NÚT NGÔN NGỮ VI/EN và CHẾ ĐỘ SÁNG/TỐI
  * ========================================================================= */
 
-/* Nút đổi ngôn ngữ (VI/EN) & Chế độ Sáng/Tối trên thanh Navbar xanh D2L */
+/* Nút đổi ngôn ngữ (VI/EN) và Chế độ Sáng/Tối trên thanh Navbar xanh D2L */
 .d2l-nav-tools {
   display: flex;
   align-items: center;
@@ -3547,7 +3547,7 @@ html[data-theme="dark"] .rf-feat-card:hover { background: #1c232e; border-color:
   margin-left: 6px;
 }
 
-/* Nút check nhanh & lọc trạng thái trong Danh mục bài học (#/lessons) */
+/* Nút check nhanh và lọc trạng thái trong Danh mục bài học (#/lessons) */
 .done-chk-btn {
   width: 20px;
   height: 20px;
@@ -3585,7 +3585,7 @@ html[data-theme="dark"] .rf-feat-card:hover { background: #1c232e; border-color:
 .sf-btn.sf-reset { color: #b91c1c; border-color: #fecaca; }
 .sf-btn.sf-reset:hover { background: #fef2f2; }
 
-/* Hộp tiến độ gọn ở thanh lề phải & nút hoàn thành ở chân bài học */
+/* Hộp tiến độ gọn ở thanh lề phải và nút hoàn thành ở chân bài học */
 .d2l-prog-head-row, .d2l-read-row {
   display: flex;
   justify-content: space-between;
@@ -3741,7 +3741,7 @@ html[data-theme="dark"] .d2l-done-btn.is-done, html[data-theme="dark"] .tag-gree
   flex-shrink: 0;
 }
 
-/* Nút Lưu bài & Ghi chú ở thanh phải bài học */
+/* Nút Lưu bài và Ghi chú ở thanh phải bài học */
 .d2l-study-tools {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -4035,7 +4035,7 @@ html[data-theme="dark"] .d2l-done-btn.is-done, html[data-theme="dark"] .tag-gree
 .v2-hub-item small { font-size: 0.76rem; color: #64748b; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .v2-hub-stage { min-width: 0; }
 
-/* ---------- CTRL+K COMMAND PALETTE & CLOUD SYNC MODAL ---------- */
+/* ---------- CTRL+K COMMAND PALETTE AND CLOUD SYNC MODAL ---------- */
 .cmd-overlay {
   position: fixed;
   inset: 0;
@@ -4290,10 +4290,14 @@ html[data-theme="dark"] .d2l-done-btn.is-done, html[data-theme="dark"] .tag-gree
 @media (max-width: 680px) {
   .sync-stats { grid-template-columns: repeat(2, 1fr); }
   .ml-kbd-btn { display: none; }
-  .d2l-navbar .ml-header-inner { padding: 8px 12px; gap: 8px; }
-  .d2l-navbar .ml-nav { margin-left: 0; gap: 2px; flex-wrap: wrap; }
+  .d2l-navbar .ml-header-inner { padding: 8px 12px; gap: 6px 10px; flex-wrap: wrap; }
+  .d2l-navbar .ml-brand { order: 1; }
+  .d2l-navbar .ml-brand-text small { display: none; }
+  .d2l-navbar .d2l-nav-tools { order: 2; margin-left: auto; }
+  .d2l-navbar .ml-nav { order: 3; margin-left: 0; gap: 2px; }
   .d2l-navbar .ml-nav a { padding: 5px 8px; font-size: 0.8rem; }
-  .d2l-navbar .ml-search { flex: 1 1 100%; max-width: none; }
+  .d2l-navbar .ml-search { order: 4; flex: 1 1 130px; max-width: none; }
+  .d2l-navbar .ml-search input { padding: 5px 0; font-size: 0.82rem; }
 }
 
 /* ---------- DARK MODE CHO CÁC MODULE v2 ---------- */
@@ -4363,7 +4367,7 @@ html[data-theme="dark"] .ml-sug-num.b-viz { background: #2d2008; border-color: #
 html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #1f6feb; color: #58a6ff; }
 
 /* =========================================================================
- * AUTO-COLLAPSE ENTIRE RIGHT SIDEBAR (VIDEO) + 4-FW TABSET (ẢNH 3) + TICK TRÒN XANH (ẢNH 1 & 2) + CODE SẠCH
+ * AUTO-COLLAPSE ENTIRE RIGHT SIDEBAR (VIDEO) + 4-FW TABSET (ẢNH 3) + TICK TRÒN XANH (ẢNH 1 và 2) + CODE SẠCH
  * ========================================================================= */
 .d2l-toc-drop-btn {
   display: none;
@@ -4398,7 +4402,7 @@ html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #
   box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
 }
 
-/* Thanh "Mục đã học" đầu bài & nút tick tròn xanh (Ảnh 1 & Ảnh 2) */
+/* Thanh "Mục đã học" đầu bài và nút tick tròn xanh (Ảnh 1 và Ảnh 2) */
 .d2l-head-top-row {
   display: flex;
   align-items: center;
@@ -4888,3 +4892,214 @@ html[data-theme="dark"] .d2l-tab-bar { border-color: #2b3441; }
 html[data-theme="dark"] .d2l-tab-btn { color: #9fb0c4; }
 html[data-theme="dark"] .d2l-tab-btn.active { background: #161b22; border-color: #2b3441; border-bottom-color: #161b22; color: #58a6ff; }
 html[data-theme="dark"] .d2l-tab-pane .jp-cell { border-color: #2b3441; }
+
+
+/* =========================================================================
+ * TRANG CHỦ MỚI (hm-*): hiện đại, đơn giản, dễ tiếp cận
+ * Tham khảo bố cục: DeepLearning.AI, fast.ai, Coursera, Khan Academy, Hugging Face Learn
+ * ========================================================================= */
+.hm-home {
+  --hm-accent: #0d85e6;
+  --hm-accent-dark: #0a6bbb;
+  --hm-ink: #0f172a;
+  --hm-text: #334155;
+  --hm-muted: #64748b;
+  --hm-line: #e5e7eb;
+  --hm-bg: #ffffff;
+  --hm-bg-alt: #f8fafc;
+  --hm-card: #ffffff;
+  color: var(--hm-text);
+  background: var(--hm-bg);
+}
+.hm-wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* Buttons */
+.hm-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 11px 20px; border-radius: 10px; font-weight: 600; font-size: 0.95rem;
+  text-decoration: none !important; border: 1px solid transparent;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.hm-btn:hover { transform: translateY(-1px); }
+.hm-btn-primary { background: var(--hm-accent); color: #fff !important; }
+.hm-btn-primary:hover { background: var(--hm-accent-dark); }
+.hm-btn-ghost { background: transparent; color: var(--hm-ink) !important; border-color: #cbd5e1; }
+.hm-btn-ghost:hover { border-color: var(--hm-accent); color: var(--hm-accent) !important; }
+.hm-btn-block { width: 100%; }
+.hm-btn-light { background: #fff; color: var(--hm-accent) !important; }
+.hm-btn-light:hover { background: #f1f5f9; }
+.hm-btn-outline-light { background: transparent; color: #fff !important; border-color: rgba(255,255,255,0.55); }
+.hm-btn-outline-light:hover { border-color: #fff; background: rgba(255,255,255,0.08); }
+
+/* Hero */
+.hm-hero {
+  padding: 64px 0 56px;
+  border-bottom: 1px solid var(--hm-line);
+  background:
+    radial-gradient(900px 360px at 85% -10%, rgba(13,133,230,0.08), transparent 70%),
+    var(--hm-bg);
+}
+.hm-hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.85fr); gap: 48px; align-items: center; }
+.hm-eyebrow {
+  display: inline-block; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--hm-accent); background: rgba(13,133,230,0.08); padding: 5px 11px; border-radius: 999px; margin-bottom: 18px;
+}
+.hm-hero h1 {
+  margin: 0 0 16px; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -0.025em;
+  color: var(--hm-ink); font-weight: 800;
+}
+.hm-sub { margin: 0 0 26px; font-size: 1.08rem; line-height: 1.65; color: var(--hm-muted); max-width: 620px; }
+.hm-cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+.hm-hero .hm-cta-row { margin-bottom: 30px; }
+
+.hm-search {
+  position: relative; display: flex; align-items: center; gap: 8px;
+  max-width: 620px; padding: 6px 6px 6px 14px;
+  background: var(--hm-card); border: 1px solid #cbd5e1; border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15,23,42,0.04);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.hm-search:focus-within { border-color: var(--hm-accent); box-shadow: 0 0 0 4px rgba(13,133,230,0.12); }
+.hm-search-ic { color: var(--hm-muted); display: inline-flex; }
+.hm-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  font-size: 0.98rem; color: var(--hm-ink); padding: 8px 4px;
+}
+.hm-search-btn {
+  border: none; background: var(--hm-ink); color: #fff; font-weight: 600; font-size: 0.88rem;
+  padding: 9px 16px; border-radius: 8px; cursor: pointer;
+}
+.hm-search-btn:hover { background: #1e293b; }
+.hm-search .rf-suggest { top: calc(100% + 6px); left: 0; right: 0; }
+.hm-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 0.86rem; }
+.hm-quick span { color: var(--hm-muted); }
+.hm-quick a {
+  color: var(--hm-text); text-decoration: none !important; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--hm-line); background: var(--hm-card);
+}
+.hm-quick a:hover { border-color: var(--hm-accent); color: var(--hm-accent); }
+
+/* Resume card */
+.hm-resume {
+  background: var(--hm-card); border: 1px solid var(--hm-line); border-radius: 16px; padding: 22px;
+  box-shadow: 0 10px 30px rgba(15,23,42,0.06);
+}
+.hm-resume-top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.hm-ring-bg { fill: none; stroke: #e5e7eb; stroke-width: 6; }
+.hm-ring-fg { fill: none; stroke: #6cc04a; stroke-width: 6; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px; transition: stroke-dashoffset 0.4s; }
+.hm-ring text { font-size: 13px; font-weight: 700; fill: var(--hm-ink); font-family: inherit; }
+.hm-resume-lbl { font-size: 0.8rem; color: var(--hm-muted); font-weight: 600; }
+.hm-resume-cnt { font-size: 0.95rem; color: var(--hm-text); }
+.hm-resume-cnt strong { font-size: 1.4rem; color: var(--hm-ink); }
+.hm-resume-next { padding: 14px; border-radius: 12px; background: var(--hm-bg-alt); border: 1px solid var(--hm-line); margin-bottom: 14px; }
+.hm-resume-kicker { display: block; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--hm-muted); margin-bottom: 6px; }
+.hm-resume-lesson { display: flex; gap: 8px; align-items: baseline; text-decoration: none !important; color: var(--hm-ink); }
+.hm-resume-lesson:hover .hm-resume-title { color: var(--hm-accent); }
+.hm-resume-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-weight: 700; color: var(--hm-accent); font-size: 0.9rem; }
+.hm-resume-title { font-weight: 700; font-size: 1rem; line-height: 1.35; }
+.hm-resume-part { display: block; margin-top: 4px; font-size: 0.8rem; color: var(--hm-muted); }
+.hm-facts { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--hm-line); display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+.hm-facts strong { display: block; font-size: 1.2rem; color: var(--hm-ink); }
+.hm-facts span { font-size: 0.78rem; color: var(--hm-muted); }
+
+/* Sections */
+.hm-section { padding: 64px 0; }
+.hm-section-alt { background: var(--hm-bg-alt); border-top: 1px solid var(--hm-line); border-bottom: 1px solid var(--hm-line); }
+.hm-sec-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+.hm-sec-head h2 { margin: 0 0 6px; font-size: 1.65rem; letter-spacing: -0.015em; color: var(--hm-ink); font-weight: 800; }
+.hm-sec-head p { margin: 0; color: var(--hm-muted); font-size: 0.98rem; }
+.hm-center { flex-direction: column; align-items: center; text-align: center; }
+.hm-more { color: var(--hm-accent); font-weight: 600; font-size: 0.92rem; text-decoration: none !important; }
+.hm-more:hover { text-decoration: underline !important; }
+
+/* Steps */
+.hm-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.hm-step { padding: 24px; border-radius: 14px; border: 1px solid var(--hm-line); background: var(--hm-card); }
+.hm-step-n {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(13,133,230,0.1); color: var(--hm-accent); font-weight: 800; margin-bottom: 14px;
+}
+.hm-step h3 { margin: 0 0 6px; font-size: 1.08rem; color: var(--hm-ink); }
+.hm-step p { margin: 0; font-size: 0.93rem; line-height: 1.6; color: var(--hm-muted); }
+
+/* Learning path */
+.hm-path { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hm-track {
+  display: flex; align-items: flex-start; gap: 16px; padding: 20px; border-radius: 14px;
+  background: var(--hm-card); border: 1px solid var(--hm-line); text-decoration: none !important; color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+.hm-track:hover { border-color: var(--hm-accent); box-shadow: 0 8px 22px rgba(15,23,42,0.07); transform: translateY(-2px); }
+.hm-track-n { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1.05rem; font-weight: 700; color: #94a3b8; min-width: 28px; padding-top: 2px; }
+.hm-track-body { flex: 1; min-width: 0; }
+.hm-track-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 0.78rem; color: var(--hm-muted); margin-bottom: 6px; }
+.hm-dot { width: 3px; height: 3px; border-radius: 50%; background: #94a3b8; }
+.hm-level { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: var(--hm-bg-alt); border: 1px solid var(--hm-line); font-weight: 600; }
+.hm-track h3 { margin: 0 0 6px; font-size: 1.06rem; color: var(--hm-ink); }
+.hm-track p { margin: 0 0 12px; font-size: 0.9rem; line-height: 1.55; color: var(--hm-muted); }
+.hm-track-prog { display: flex; align-items: center; gap: 10px; font-size: 0.76rem; color: var(--hm-muted); font-family: "JetBrains Mono", ui-monospace, monospace; }
+.hm-track-bar { flex: 1; height: 5px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
+.hm-track-bar > div { height: 100%; background: #6cc04a; border-radius: 999px; }
+.hm-track-arrow { color: #94a3b8; font-size: 1.1rem; padding-top: 2px; transition: color 0.15s, transform 0.15s; }
+.hm-track:hover .hm-track-arrow { color: var(--hm-accent); transform: translateX(3px); }
+
+/* Featured lessons */
+.hm-feat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.hm-feat {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 14px;
+  border: 1px solid var(--hm-line); background: var(--hm-card); text-decoration: none !important; color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.hm-feat:hover { border-color: var(--hm-accent); box-shadow: 0 8px 22px rgba(15,23,42,0.07); }
+.hm-feat-top { display: flex; justify-content: space-between; align-items: center; }
+.hm-feat-num { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.82rem; font-weight: 700; color: var(--hm-accent); }
+.hm-feat-done .ml-tick svg { width: 18px; height: 18px; display: block; }
+.hm-feat strong { font-size: 1rem; color: var(--hm-ink); line-height: 1.4; }
+.hm-feat-part { font-size: 0.82rem; color: var(--hm-muted); }
+
+/* Features */
+.hm-feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.hm-feature-ic {
+  display: inline-grid; place-items: center; min-width: 42px; height: 42px; padding: 0 8px; border-radius: 11px;
+  background: var(--hm-card); border: 1px solid var(--hm-line); color: var(--hm-accent);
+  font-weight: 800; font-size: 0.82rem; margin-bottom: 12px; font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.hm-feature h3 { margin: 0 0 6px; font-size: 1rem; color: var(--hm-ink); }
+.hm-feature p { margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--hm-muted); }
+
+/* CTA band */
+.hm-cta-band { background: linear-gradient(135deg, #0d85e6, #0a5fa8); color: #fff; padding: 48px 0; }
+.hm-cta-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+.hm-cta-band h2 { margin: 0 0 6px; font-size: 1.6rem; color: #fff; }
+.hm-cta-band p { margin: 0; color: rgba(255,255,255,0.86); }
+
+/* Responsive */
+@media (max-width: 980px) {
+  .hm-hero-grid { grid-template-columns: 1fr; gap: 32px; }
+  .hm-feat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  .hm-hero { padding: 40px 0 36px; }
+  .hm-section { padding: 44px 0; }
+  .hm-steps, .hm-path, .hm-feat-grid, .hm-feature-grid { grid-template-columns: 1fr; }
+  .hm-search-btn { display: none; }
+  .hm-level { margin-left: 0; }
+}
+
+/* Dark mode */
+html[data-theme="dark"] .hm-home {
+  --hm-ink: #e6edf3;
+  --hm-text: #c9d4e0;
+  --hm-muted: #9fb0c4;
+  --hm-line: #2b3441;
+  --hm-bg: #0d1117;
+  --hm-bg-alt: #111822;
+  --hm-card: #161b22;
+}
+html[data-theme="dark"] .hm-hero { background: radial-gradient(900px 360px at 85% -10%, rgba(88,166,255,0.10), transparent 70%), var(--hm-bg); }
+html[data-theme="dark"] .hm-btn-ghost { border-color: #364152; }
+html[data-theme="dark"] .hm-search { border-color: #364152; }
+html[data-theme="dark"] .hm-search-btn { background: #0d85e6; }
+html[data-theme="dark"] .hm-ring-bg, html[data-theme="dark"] .hm-track-bar { stroke: #2b3441; background: #2b3441; }
+html[data-theme="dark"] .hm-resume { box-shadow: none; }

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="css/ml.css?v=20261212j">
+  <link rel="stylesheet" href="css/ml.css?v=20261212l">
   <script>
     (function(){try{var t=localStorage.getItem('ml_study_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
   </script>
@@ -36,7 +36,7 @@
 
       <form class="ml-search" id="mlSearchForm" autocomplete="off">
         <span class="ml-search-ic" aria-hidden="true">⌕</span>
-        <input id="mlSearchInput" type="search" placeholder="Tìm Tensor, PyTorch, Linear Regression, CNN, Attention...">
+        <input id="mlSearchInput" type="search" placeholder="Tìm bài học...">
         <button type="button" class="ml-kbd-btn" id="btnOpenCmd" title="Mở bảng tra cứu nhanh (Ctrl+K hoặc /)">Ctrl K</button>
         <div class="ml-suggest" id="mlSuggest"></div>
       </form>
@@ -65,69 +65,17 @@
   </div>
 
   <footer class="ml-footer" id="mlFooter">
-    <div class="ml-footer-grid">
-      <div class="ml-foot-brand">
-        <a class="ml-foot-logo-row" href="#/">
-          <span class="ml-foot-mark">ML</span>
-          <span>
-            <strong>ML STUDY</strong>
-            <small data-i18n="foot_sub">Máy Học (Machine Learning · CS114)</small>
-          </span>
-        </a>
-        <p class="ml-foot-desc" data-i18n="foot_desc">
-          Đồ án môn Trí tuệ nhân tạo (CS106.G11.CN2.TTNT) xây dựng hệ thống học tập tương tác song ngữ Việt–Anh cho môn Máy Học (Machine Learning), tích hợp công thức KaTeX, hình vẽ trực quan, mã nguồn PyTorch và công cụ xuất Slides/Notebook.
-        </p>
-        <div class="ml-foot-badges">
-          <span>Máy Học · CS114</span>
-          <span>Trí tuệ nhân tạo</span>
-          <span>Nhóm 05</span>
-          <span>PyTorch · KaTeX</span>
-        </div>
-      </div>
-
-      <div class="ml-foot-col">
-        <h4 data-i18n="foot_nav_title">Điều hướng</h4>
-        <a href="#/" data-i18n="nav_home">Trang chủ</a>
-        <a href="#/lessons" data-i18n="nav_lessons">Bài học</a>
-        <a href="#/syllabus" data-i18n="nav_syllabus">Đề Cương và Trắc nghiệm</a>
-        <a href="#/lesson/d2l-0-4" data-i18n="foot_notation">Ký hiệu toán học</a>
-        <a href="#/lesson/bai-20-1" data-i18n="foot_refs">Tài liệu tham khảo</a>
-      </div>
-
-      <div class="ml-foot-col ml-foot-team">
-        <h4 data-i18n="foot_team_title">Nhóm 05 · Đồ án TTNT</h4>
-        <div class="ml-foot-advisor">
-          <span data-i18n="foot_advisor_lbl">GVHD:</span>
-          <strong>PGS.TS. Nguyễn Đình Hiển</strong>
-        </div>
-        <ul class="ml-foot-members">
-          <li><span>Đồng Phú Vinh</span><small>26210109 · <em data-i18n="foot_leader">Nhóm trưởng</em></small></li>
-          <li><span>Lê Hoàng Lâm</span><small>26210042</small></li>
-          <li><span>Nguyễn Thanh Toàn</span><small>26210091</small></li>
-        </ul>
-        <div class="ml-foot-class">CS106.G11.CN2.TTNT</div>
-      </div>
-
-      <div class="ml-foot-col">
-        <h4 data-i18n="foot_tools_title">Tiện ích học tập</h4>
-        <button type="button" class="ml-foot-action" data-foot-cmd data-i18n="foot_cmd">Tra cứu nhanh (Ctrl + K)</button>
-        <button type="button" class="ml-foot-action" data-foot-sync data-i18n="foot_sync">Sao lưu và Đồng bộ dữ liệu</button>
-        <button type="button" class="ml-foot-action" data-foot-lang data-i18n="foot_lang">Chuyển ngôn ngữ (VI / EN)</button>
-        <button type="button" class="ml-foot-action" data-foot-theme data-i18n="foot_theme">Chế độ Sáng / Tối</button>
-      </div>
-    </div>
-
     <div class="ml-footer-bottom">
       <div class="ml-footer-bottom-inner">
         <span>© 2026 <strong>ML Study</strong> · <span data-i18n="foot_copy">Đồ án môn Trí tuệ nhân tạo · Nhóm 05 · GVHD: PGS.TS. Nguyễn Đình Hiển</span></span>
         <span class="ml-foot-right">
-          <span data-i18n="foot_credit">Môn học: Máy Học (Machine Learning) · Song ngữ VI / EN</span>
+          <span data-i18n="foot_credit">Môn học: Máy Học (Machine Learning)</span>
         </span>
       </div>
     </div>
   </footer>
 
-  <!-- KaTeX (hiển thị & sao chép công thức LaTeX) -->
+  <!-- KaTeX (hiển thị và sao chép công thức LaTeX) -->
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/copy-tex.min.js" crossorigin="anonymous"></script>
 
@@ -154,13 +102,13 @@
   <script src="data/d2l-resources.js?v=20261212h"></script>
   <script src="js/ml/cloud-sync.js?v=20261212b"></script>
   <script src="js/ml/viz-v2.js?v=20261212h"></script>
-  <script src="js/ml/exporters.js?v=20261212j"></script>
+  <script src="js/ml/exporters.js?v=20261212m"></script>
   <script src="js/ml/knowledge.js?v=20261212h"></script>
   <script src="js/ml/references.js?v=20261212b"></script>
   <script src="js/ml/animator.js?v=20261212b"></script>
   <script src="js/ml/jupyter.js?v=20261212i"></script>
   <script src="js/ml/visualizers.js?v=20261212h"></script>
-  <script src="js/ml/app.js?v=20261212j"></script>
+  <script src="js/ml/app.js?v=20261212m"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
       window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });

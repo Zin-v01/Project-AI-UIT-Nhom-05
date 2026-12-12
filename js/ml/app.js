@@ -1,7 +1,7 @@
 /* =========================================================================
  * ML STUDY – ỨNG DỤNG SPA (BÀI HỌC ĐẦY ĐỦ · JUPYTER · KATEX · TRA CỨU 3 NGUYÊN TẮC)
  * Tuyến đường:
- *  #/                       : Lộ trình học theo Chương & Phần (hiển thị dọc chi tiết khi ít phần)
+ *  #/                       : Lộ trình học theo Chương và Phần (hiển thị dọc chi tiết khi ít phần)
  *  #/lesson/<id>[?sec=...]  : Chi tiết Phần/Bài học (đầy đủ sách, hình, Jupyter, KaTeX, Viz)
  *  #/syllabus[?doc=&page=]  : Đề Cương (Mục tiêu/Đánh giá thu gọn + Lịch trình + Quiz01 + PDF)
  *  #/search?q=...[&tab=...] : Tra cứu theo 3 nguyên tắc (Nội dung · Phân loại · Liên quan)
@@ -92,7 +92,7 @@
       foot_lang: isEn ? 'Switch Language (VI / EN)' : 'Chuyển ngôn ngữ (VI / EN)',
       foot_theme: isEn ? 'Light / Dark Mode' : 'Chế độ Sáng / Tối',
       foot_copy: isEn ? 'Artificial Intelligence Course Project · Group 05 · Advisor: Assoc. Prof. Dr. Nguyễn Đình Hiển' : 'Đồ án môn Trí tuệ nhân tạo · Nhóm 05 · GVHD: PGS.TS. Nguyễn Đình Hiển',
-      foot_credit: isEn ? 'Course: Machine Learning · Bilingual VI / EN' : 'Môn học: Máy Học (Machine Learning) · Song ngữ VI / EN'
+      foot_credit: isEn ? 'Course: Machine Learning' : 'Môn học: Máy Học (Machine Learning)'
     };
     Object.entries(footDict).forEach(([k, v]) => {
       document.querySelectorAll(`[data-i18n="${k}"]`).forEach(el => { el.textContent = v; });
@@ -101,8 +101,8 @@
     if (syncBtn) syncBtn.title = isEn ? 'Backup and Cloud Sync' : 'Sao lưu và Đồng bộ dữ liệu học tập';
     if (searchInput) {
       searchInput.placeholder = isEn
-        ? 'Search Tensor, Linear Algebra, Autograd, CNN, Transformer...'
-        : 'Tìm Tensor, Đại số tuyến tính, Autograd, CNN, Transformer...';
+        ? 'Search lessons...'
+        : 'Tìm bài học...';
     }
   }
   const L = (vi, en) => (getLang() === 'en' && en) ? en : vi;
@@ -281,12 +281,12 @@
     safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
     safe = safe.replace(/^(Slicing|Loops?|Nhận xét[:.]?|Ví dụ[:.]?|Lưu ý[:.]?|Lời khuyên[:.]?|Tóm tắt[:.]?|Chú ý[:.]?)(\s)/, '<strong>$1</strong>$2');
     safe = safe.replace(/`([^`]+)`/g, '<code>$1</code>');
-    // 3a. Liên kết nhảy & xem trước khi rơ chuột cho Hình X.Y hoặc Hình X.Y.Z / Figure X.Y.Z
+    // 3a. Liên kết nhảy và xem trước khi rơ chuột cho Hình X.Y hoặc Hình X.Y.Z / Figure X.Y.Z
     safe = safe.replace(/((?:hình|figure)\s+(\d+)\.(\d+)(?:\.(\d+))?)/gi, (_, full, a, b, c) => {
       const id = c ? `fig-${a}-${b}-${c}` : `fig-${a}-${b}`;
       return `<a class="fig-ref xref-link" href="javascript:void(0)" data-fig-jump="${id}">${full}</a>`;
     });
-    // 3b. Liên kết nhảy & xem trước khi rơ chuột cho Phương trình (X.Y.Z) / Công thức (X.Y) / Equation X.Y.Z
+    // 3b. Liên kết nhảy và xem trước khi rơ chuột cho Phương trình (X.Y.Z) / Công thức (X.Y) / Equation X.Y.Z
     safe = safe.replace(/((?:phương trình|công thức|equation)\s*\(?(\d+)\.(\d+)(?:\.(\d+))?\)?)/gi, (_, full, a, b, c) => {
       const id = c ? `eq-${a}-${b}-${c}` : `eq-${a}-${b}`;
       return `<a class="eq-ref xref-link" href="javascript:void(0)" data-eq-jump="${id}">${full}</a>`;
@@ -337,7 +337,7 @@
       </div>`;
   }
 
-  /* ===================== 0. TRANG CHỦ TỐI GIẢN, DỄ TIẾP CẬN (PHONG CÁCH ROBOFLOW UNIVERSE) ===================== */
+  /* ===================== 0. TRANG CHỦ HIỆN ĐẠI, ĐƠN GIẢN, DỄ TIẾP CẬN (PHONG CÁCH NỀN TẢNG HỌC TRỰC TUYẾN) ===================== */
   function renderLanding() {
     const isEn = getLang() === 'en';
     const totalLessons = ML.lessons.length;
@@ -347,9 +347,9 @@
       'grp-preface':  { vi: 'Nhập môn ML, cài đặt môi trường, Python/NumPy và ký hiệu toán học.', en: 'ML pipeline, Python/NumPy setup, and mathematical notation.' },
       'grp-basics':   { vi: 'Kiến thức cơ sở, Hồi quy, Phân loại, MLP, Tính toán DL, CNN và Chuỗi.', en: 'Preliminaries, Linear models, MLPs, Computation, CNNs, and Sequences.' },
       'grp-advanced': { vi: 'Tối ưu hóa (AdamW, Muon), Attention, Transformers, SSM, RL, GAN và Diffusion.', en: 'Optimization, Attention, Transformers, SSMs, RL, GANs, and Diffusion.' },
-      'grp-llm':      { vi: 'Word2Vec, GloVe, Subword, Tiền huấn luyện & Tinh chỉnh BERT, Sentiment và NLI.', en: 'word2vec, GloVe, Subwords, BERT Pretraining, Sentiment, and NLI.' },
+      'grp-llm':      { vi: 'Word2Vec, GloVe, Subword, Tiền huấn luyện và Tinh chỉnh BERT, Sentiment và NLI.', en: 'word2vec, GloVe, Subwords, BERT Pretraining, Sentiment, and NLI.' },
       'grp-img':      { vi: 'Tăng cường ảnh, Fine-Tuning, Anchor Box, SSD, R-CNN, U-Net, FCN và Style Transfer.', en: 'Augmentation, Fine-Tuning, Anchors, SSD, R-CNNs, U-Net, FCN, and Style Transfer.' },
-      'grp-math':     { vi: 'Đại số tuyến tính, Giải tích & AD, Tối ưu, Xác suất, Lý thuyết thông tin và ODE/SDE.', en: 'Linear Algebra, Calculus & AD, Optimization, Probability, Info Theory, and ODEs/SDEs.' },
+      'grp-math':     { vi: 'Đại số tuyến tính, Giải tích và AD, Tối ưu, Xác suất, Lý thuyết thông tin và ODE/SDE.', en: 'Linear Algebra, Calculus and AD, Optimization, Probability, Info Theory, and ODEs/SDEs.' },
       'grp-tools':    { vi: 'Jupyter, Colab/Kaggle, GPU/Cloud, Huấn luyện phân tán, Serving và API.', en: 'Notebooks, Colab/Kaggle, Cloud GPUs, Distributed Training, and Serving.' },
       'grp-attic':    { vi: 'Quá trình Gauss (GP), Tối ưu siêu tham số (ASHA) và Hệ thống gợi ý (MF, BPR, DeepFM).', en: 'Gaussian Processes, Hyperparameter Optimization (ASHA), and Recommender Systems.' }
     };
@@ -362,55 +362,118 @@
     const resumeLesson = (lastRead && lessonById[lastRead.lessonId]) ? lessonById[lastRead.lessonId] : prog.nextUnread;
     const isResuming = Boolean(lastRead && lessonById[lastRead.lessonId]);
 
+    const resumeId = resumeLesson ? resumeLesson.id : 'bai-2b';
+    const resumePart = resumeLesson ? (partById[resumeLesson.part] || null) : null;
+    const ctaLabel = isResuming
+      ? (isEn ? 'Continue learning' : 'Tiếp tục học')
+      : (prog.doneCount > 0 ? (isEn ? 'Continue learning' : 'Tiếp tục học') : (isEn ? 'Start learning' : 'Bắt đầu học'));
+    const ringR = 26;
+    const ringC = 2 * Math.PI * ringR;
+    const ringOff = ringC * (1 - prog.pct / 100);
+    const quickTopics = isEn
+      ? ['Linear Regression', 'CNN', 'Transformer', 'Backpropagation', 'SVM', 'PCA']
+      : ['Hồi quy tuyến tính', 'CNN', 'Transformer', 'Lan truyền ngược', 'SVM', 'PCA'];
+
     app.innerHTML = `
-      <div class="rf-home">
-        <section class="rf-hero">
-          <div class="rf-wrap">
-            <div class="rf-mark" aria-hidden="true">ML</div>
-            <h1>${isEn ? 'Explore Machine Learning and Deep Learning' : 'Khám phá Học máy và Học sâu'}</h1>
-            <p class="rf-sub">${isEn
-              ? 'Complete bilingual lecture notes, mathematical derivations, interactive slides, and PyTorch notebooks.'
-              : 'Hệ thống bài giảng đầy đủ song ngữ Việt–Anh, công thức toán KaTeX, hình vẽ minh họa và mã nguồn PyTorch.'}</p>
+      <div class="hm-home">
+        <!-- HERO -->
+        <section class="hm-hero">
+          <div class="hm-wrap hm-hero-grid">
+            <div class="hm-hero-main">
+              <span class="hm-eyebrow">${isEn ? 'Machine Learning · CS114' : 'Học Máy · CS114'}</span>
+              <h1>${isEn ? 'Machine Learning and Deep Learning' : 'Học máy và Học Sâu'}</h1>
+              <p class="hm-sub">${isEn
+                ? 'Articles on machine learning and deep learning from fundamentals to advanced topics, with visual illustrations and reference code in PyTorch, TensorFlow, JAX, MXNet.'
+                : 'Bài viết về học máy, học sâu cơ bản đến nâng cao, hình minh họa trực quan và code tham khảo PyTorch, TensorFlow, JAX, MXNet.'}</p>
 
-            <form class="rf-search-form" id="ocwHeroSearch" autocomplete="off">
-              <div class="rf-search-wrap">
-                <span class="rf-search-ic" aria-hidden="true">⌕</span>
-                <input type="search" id="ocwSearchInput" placeholder="${isEn ? 'Search lessons, formulas, topics (e.g. CNN, Linear Algebra, Transformer, Gaussian)...' : 'Tìm kiếm bài học, công thức, chủ đề (VD: CNN, Đại số tuyến tính, Transformer, Gaussian)...'}" autocomplete="off">
-                <div class="ml-suggest rf-suggest" id="ocwSuggest"></div>
+              <div class="hm-cta-row">
+                <a class="hm-btn hm-btn-primary" href="#/lesson/${resumeId}">${ctaLabel} →</a>
+                <a class="hm-btn hm-btn-ghost" href="#/syllabus">${isEn ? 'View syllabus' : 'Xem đề cương'}</a>
               </div>
-            </form>
 
-            <div class="rf-pills-bar">
-              <span class="rf-pills-lbl">${isEn ? 'BY TOPIC:' : 'THEO CHỦ ĐỀ:'}</span>
-              <div class="rf-pills">
-                ${mainGroups.map(grp => `<a class="rf-pill" href="#/lessons?group=${encodeURIComponent(grp.id)}">${renderGrpTitle(grp)}</a>`).join('')}
-                <a class="rf-pill rf-pill-muted" href="#/lessons">${isEn ? 'All lessons →' : 'Tất cả bài học →'}</a>
+              <form class="hm-search" id="ocwHeroSearch" autocomplete="off">
+                <span class="hm-search-ic" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </span>
+                <input type="search" id="ocwSearchInput" placeholder="${isEn ? 'What do you want to learn today?' : 'Hôm nay bạn muốn học gì?'}" autocomplete="off">
+                <button type="submit" class="hm-search-btn">${isEn ? 'Search' : 'Tìm kiếm'}</button>
+                <div class="ml-suggest rf-suggest" id="ocwSuggest"></div>
+              </form>
+              <div class="hm-quick">
+                <span>${isEn ? 'Popular:' : 'Phổ biến:'}</span>
+                ${quickTopics.map(t => `<a href="#/search?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}
               </div>
             </div>
 
-            <div class="rf-prog-card">
-              <div class="rf-prog-left">
-                <div class="rf-prog-head">
-                  <strong>${isEn ? 'Learning Progress' : 'Tiến độ học tập'}</strong>
-                  <span>${prog.doneCount} / ${prog.total} ${isEn ? 'completed' : 'bài đã xong'} (${prog.pct}%)</span>
+            <aside class="hm-resume">
+              <div class="hm-resume-top">
+                <svg class="hm-ring" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="${ringR}" class="hm-ring-bg"></circle>
+                  <circle cx="32" cy="32" r="${ringR}" class="hm-ring-fg" stroke-dasharray="${ringC.toFixed(2)}" stroke-dashoffset="${ringOff.toFixed(2)}"></circle>
+                  <text x="32" y="36" text-anchor="middle">${prog.pct}%</text>
+                </svg>
+                <div>
+                  <div class="hm-resume-lbl">${isEn ? 'Your progress' : 'Tiến độ của bạn'}</div>
+                  <div class="hm-resume-cnt"><strong>${prog.doneCount}</strong> / ${prog.total} ${isEn ? 'lessons' : 'bài học'}</div>
                 </div>
-                <div class="rf-prog-track"><div class="rf-prog-fill" style="width:${prog.pct}%"></div></div>
               </div>
-              <a class="rf-prog-cta" href="#/lesson/${resumeLesson ? resumeLesson.id : 'bai-2b'}">
-                ${isResuming ? (isEn ? 'Resume:' : 'Đọc tiếp:') : (prog.doneCount > 0 ? (isEn ? 'Continue:' : 'Tiếp tục:') : (isEn ? 'Start:' : 'Bắt đầu:'))} ${resumeLesson ? esc(resumeLesson.num) : '1.1'} →
-              </a>
+              <div class="hm-resume-next">
+                <span class="hm-resume-kicker">${isResuming ? (isEn ? 'Pick up where you left off' : 'Tiếp tục từ chỗ đang đọc') : (isEn ? 'Recommended next' : 'Bài nên học tiếp')}</span>
+                <a class="hm-resume-lesson" href="#/lesson/${resumeId}">
+                  <span class="hm-resume-num">${resumeLesson ? esc(resumeLesson.num) : '1.1'}</span>
+                  <span class="hm-resume-title">${resumeLesson ? esc(L(resumeLesson.title, resumeLesson.titleEn)) : ''}</span>
+                </a>
+                ${resumePart ? `<span class="hm-resume-part">${esc(L(resumePart.title, resumePart.titleEn))}</span>` : ''}
+              </div>
+              <a class="hm-btn hm-btn-primary hm-btn-block" href="#/lesson/${resumeId}">${ctaLabel} →</a>
+              <ul class="hm-facts">
+                <li><strong>${totalLessons}</strong><span>${isEn ? 'lessons' : 'bài học'}</span></li>
+                <li><strong>${totalChapters}</strong><span>${isEn ? 'chapters' : 'chương'}</span></li>
+                <li><strong>4</strong><span>frameworks</span></li>
+              </ul>
+            </aside>
+          </div>
+        </section>
+
+        <!-- HOW IT WORKS -->
+        <section class="hm-section">
+          <div class="hm-wrap">
+            <div class="hm-sec-head hm-center">
+              <h2>${isEn ? 'How you will learn' : 'Cách bạn sẽ học'}</h2>
+              <p>${isEn ? 'Each lesson follows the same simple rhythm, so you always know what to do next.' : 'Mọi bài học đều theo cùng một nhịp đơn giản để bạn luôn biết bước tiếp theo.'}</p>
+            </div>
+            <div class="hm-steps">
+              <div class="hm-step">
+                <span class="hm-step-n">1</span>
+                <h3>${isEn ? 'Read the concept' : 'Đọc khái niệm'}</h3>
+                <p>${isEn ? 'Short explanations with figures and formulas rendered clearly in KaTeX.' : 'Giải thích ngắn gọn kèm hình vẽ và công thức toán hiển thị rõ ràng.'}</p>
+              </div>
+              <div class="hm-step">
+                <span class="hm-step-n">2</span>
+                <h3>${isEn ? 'Study the code' : 'Xem mã tham khảo'}</h3>
+                <p>${isEn ? 'Switch between PyTorch, TensorFlow, JAX and MXNet, or open the notebook.' : 'Chuyển nhanh giữa PyTorch, TensorFlow, JAX, MXNet hoặc tải notebook về chạy.'}</p>
+              </div>
+              <div class="hm-step">
+                <span class="hm-step-n">3</span>
+                <h3>${isEn ? 'Practice and review' : 'Luyện tập và ôn lại'}</h3>
+                <p>${isEn ? 'Exercises, quizzes, slides and notes help you remember what matters.' : 'Bài tập, trắc nghiệm, slides và ghi chú giúp ghi nhớ kiến thức cốt lõi.'}</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="rf-section">
-          <div class="rf-wrap">
-            <div class="rf-sec-head">
-              <h2>${isEn ? 'Curriculum Tracks' : 'Lộ trình học theo chủ đề'}</h2>
-              <a class="rf-more" href="#/lessons">${isEn ? 'Browse all' : 'Xem toàn bộ mục lục'} →</a>
+        <!-- LEARNING PATH -->
+        <section class="hm-section hm-section-alt">
+          <div class="hm-wrap">
+            <div class="hm-sec-head">
+              <div>
+                <h2>${isEn ? 'Learning path' : 'Lộ trình học'}</h2>
+                <p>${isEn ? 'Start from the basics and move forward at your own pace.' : 'Bắt đầu từ nền tảng và tiến lên theo tốc độ của riêng bạn.'}</p>
+              </div>
+              <a class="hm-more" href="#/lessons">${isEn ? 'All lessons' : 'Tất cả bài học'} →</a>
             </div>
-            <div class="rf-tracks-grid">
-              ${mainGroups.map(grp => {
+            <div class="hm-path">
+              ${mainGroups.map((grp, gi) => {
                 const gParts = ML.parts.filter(p => p.group === grp.id);
                 const gLessons = ML.lessons.filter(l => gParts.some(p => p.id === l.part));
                 const gDone = gLessons.filter(l => prog.done.has(l.id)).length;
@@ -421,37 +484,98 @@
                 const rangeLabel = lastCode && firstCode !== lastCode
                   ? `Ch. ${firstCode}–${lastCode}`
                   : (firstCode === 'Mở đầu' || firstCode === 'Preface' ? firstCode : `Ch. ${firstCode}`);
+                const levelLbl = gi <= 1
+                  ? (isEn ? 'Beginner' : 'Cơ bản')
+                  : (gi <= 4 ? (isEn ? 'Intermediate' : 'Trung cấp') : (isEn ? 'Advanced' : 'Nâng cao'));
                 return `
-                  <a class="rf-card" href="#/lessons?group=${encodeURIComponent(grp.id)}">
-                    <div class="rf-card-top">
-                      <span class="rf-card-code">${esc(rangeLabel)}</span>
-                      <span class="rf-card-cnt ${gDone > 0 ? 'has-done' : ''}">${gDone > 0 ? `${gDone}/${gLessons.length}` : `${gLessons.length}`} ${isEn ? 'lessons' : 'bài'}</span>
+                  <a class="hm-track" href="#/lessons?group=${encodeURIComponent(grp.id)}">
+                    <span class="hm-track-n">${String(gi + 1).padStart(2, '0')}</span>
+                    <div class="hm-track-body">
+                      <div class="hm-track-meta">
+                        <span>${esc(rangeLabel)}</span>
+                        <span class="hm-dot"></span>
+                        <span>${gLessons.length} ${isEn ? 'lessons' : 'bài'}</span>
+                        <span class="hm-level">${levelLbl}</span>
+                      </div>
+                      <h3>${renderGrpTitle(grp)}</h3>
+                      <p>${esc(isEn ? d.en : d.vi)}</p>
+                      <div class="hm-track-prog">
+                        <div class="hm-track-bar"><div style="width:${gPct}%"></div></div>
+                        <span>${gDone}/${gLessons.length}</span>
+                      </div>
                     </div>
-                    <h3>${renderGrpTitle(grp)}</h3>
-                    <p>${esc(isEn ? d.en : d.vi)}</p>
-                    <div class="rf-card-bar"><div style="width:${gPct}%"></div></div>
+                    <span class="hm-track-arrow" aria-hidden="true">→</span>
                   </a>`;
               }).join('')}
             </div>
           </div>
         </section>
 
-        <section class="rf-section rf-section-last">
-          <div class="rf-wrap">
-            <div class="rf-sec-head">
-              <h2>${isEn ? 'Quick Start Lessons' : 'Bài học tiêu biểu'}</h2>
-              <a class="rf-more" href="#/lesson/bai-2b">${isEn ? 'Start at 1.1' : 'Bắt đầu từ Mục 1.1'} →</a>
+        <!-- FEATURED LESSONS -->
+        <section class="hm-section">
+          <div class="hm-wrap">
+            <div class="hm-sec-head">
+              <div>
+                <h2>${isEn ? 'Popular lessons' : 'Bài học nổi bật'}</h2>
+                <p>${isEn ? 'Good starting points chosen from across the course.' : 'Những điểm khởi đầu tốt được chọn từ toàn bộ khóa học.'}</p>
+              </div>
             </div>
-            <div class="rf-feat-grid">
+            <div class="hm-feat-grid">
               ${featuredLessons.map(l => {
                 const pObj = partById[l.part] || { title: '', titleEn: '' };
                 const isDone = prog.done.has(l.id);
                 return `
-                  <a class="rf-feat-card ${isDone ? 'is-done' : ''}" href="#/lesson/${l.id}">
-                    <span class="rf-feat-num">${esc(l.num)} · ${esc(L(pObj.title, pObj.titleEn))}${isDone ? ` <em class="rf-done-pill">✓ ${isEn ? 'Done' : 'Đã xong'}</em>` : ''}</span>
+                  <a class="hm-feat ${isDone ? 'is-done' : ''}" href="#/lesson/${l.id}">
+                    <div class="hm-feat-top">
+                      <span class="hm-feat-num">${esc(l.num)}</span>
+                      ${isDone ? `<span class="hm-feat-done" title="${isEn ? 'Completed' : 'Đã hoàn thành'}">${renderTickSvg(true)}</span>` : ''}
+                    </div>
                     <strong>${esc(L(l.title, l.titleEn))}</strong>
+                    <span class="hm-feat-part">${esc(L(pObj.title, pObj.titleEn))}</span>
                   </a>`;
               }).join('')}
+            </div>
+          </div>
+        </section>
+
+        <!-- FEATURES -->
+        <section class="hm-section hm-section-alt">
+          <div class="hm-wrap">
+            <div class="hm-feature-grid">
+              <div class="hm-feature">
+                <span class="hm-feature-ic">VI/EN</span>
+                <h3>${isEn ? 'Bilingual' : 'Song ngữ'}</h3>
+                <p>${isEn ? 'Switch between Vietnamese and English at any time.' : 'Chuyển đổi Tiếng Việt và Tiếng Anh bất cứ lúc nào.'}</p>
+              </div>
+              <div class="hm-feature">
+                <span class="hm-feature-ic">&lt;/&gt;</span>
+                <h3>${isEn ? 'Four frameworks' : 'Bốn framework'}</h3>
+                <p>${isEn ? 'Reference code for PyTorch, TensorFlow, JAX and MXNet.' : 'Mã tham khảo cho PyTorch, TensorFlow, JAX và MXNet.'}</p>
+              </div>
+              <div class="hm-feature">
+                <span class="hm-feature-ic">▤</span>
+                <h3>Slides, PDF, Notebook</h3>
+                <p>${isEn ? 'View slides in the browser or download PowerPoint, LaTeX and notebooks.' : 'Xem slides ngay trên web hoặc tải PowerPoint, LaTeX và notebook.'}</p>
+              </div>
+              <div class="hm-feature">
+                <span class="hm-feature-ic">✓</span>
+                <h3>${isEn ? 'Track your progress' : 'Theo dõi tiến độ'}</h3>
+                <p>${isEn ? 'Lessons are ticked automatically when you reach the end.' : 'Bài học tự động được đánh dấu khi bạn đọc đến cuối trang.'}</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CTA BAND -->
+        <section class="hm-cta-band">
+          <div class="hm-wrap hm-cta-inner">
+            <div>
+              <h2>${isEn ? 'Ready to begin?' : 'Sẵn sàng bắt đầu?'}</h2>
+              <p>${isEn ? 'Open the first lesson and learn at your own pace.' : 'Mở bài học đầu tiên và học theo tốc độ của bạn.'}</p>
+            </div>
+            <div class="hm-cta-row">
+              <a class="hm-btn hm-btn-light" href="#/lesson/${resumeId}">${ctaLabel} →</a>
+              <a class="hm-btn hm-btn-outline-light" href="#/lessons">${isEn ? 'Browse lessons' : 'Xem mục lục'}</a>
             </div>
           </div>
         </section>
@@ -937,12 +1061,12 @@
       <aside class="lesson-toc-right d2l-margin-sidebar">
         <div class="d2l-toc-wrap" id="d2lTocWrap">
           <button type="button" class="d2l-toc-drop-btn" id="btnTocDrop" aria-expanded="false">
-            <span>${isEn ? 'Table of contents' : 'Table of contents'}</span>
+            <span>${isEn ? 'Table of contents' : 'Mục lục'}</span>
             <span class="d2l-toc-caret">▾</span>
           </button>
           <div class="d2l-margin-body" id="d2lMarginBody">
             <div class="toc-r-head-bar">
-              <div class="toc-r-title">${isEn ? 'Table of contents' : 'Table of contents'}</div>
+              <div class="toc-r-title">${isEn ? 'Table of contents' : 'Mục lục'}</div>
               <button type="button" class="toc-icon-btn" id="btnHideRightToc" title="${isEn ? 'Hide outline' : 'Ẩn thanh công cụ phải'}" aria-label="Hide outline">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
               </button>
@@ -957,7 +1081,7 @@
               }).join('')}
             </nav>
 
-            <!-- Lưu bài & Ghi chú -->
+            <!-- Lưu bài và Ghi chú -->
             <div class="d2l-notebook-launcher">
               <div class="d2l-study-tools" style="margin-top:0">
                 <button type="button" class="d2l-study-btn ${isSaved ? 'is-active' : ''}" id="btnBookmarkLesson">
@@ -984,8 +1108,8 @@
             <div class="d2l-notebook-launcher d2l-notebook-sidebar">
               <div class="d2l-notebook-label">Run notebook · <span id="lblNbFw" data-fw-lbl>${esc(activeFw)}</span></div>
               <div class="d2l-notebook-actions d2l-nb-grid">
-                <button type="button" class="d2l-notebook-action" id="btnOpenColab" title="${isEn ? 'Open in Google Colab' : 'Mở trên Google Colab'}">Colab</button>
-                <button type="button" class="d2l-notebook-action" id="btnOpenKaggle" title="${isEn ? 'Open in Kaggle' : 'Mở trên Kaggle'}">Kaggle</button>
+                <a class="d2l-notebook-action" id="btnOpenColab" href="#" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Open pre-built notebook in Google Colab' : 'Mở trực tiếp notebook có sẵn trên Google Colab'}">Colab</a>
+                <a class="d2l-notebook-action" id="btnOpenKaggle" href="#" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Open pre-built notebook in Kaggle' : 'Mở trực tiếp notebook có sẵn trên Kaggle'}">Kaggle</a>
                 <button type="button" class="d2l-notebook-action d2l-nb-full" id="btnDownloadNb" title="${isEn ? 'Download Jupyter Notebook (.ipynb)' : 'Tải Jupyter Notebook (.ipynb)'}">Download</button>
               </div>
             </div>
@@ -1084,6 +1208,13 @@
       const nbLbl = document.getElementById('lblNbFw');
       if (slLbl) slLbl.textContent = fw;
       if (nbLbl) nbLbl.textContent = fw;
+      if (exp && exp.getNotebookUrls) {
+        const urls = exp.getNotebookUrls(lesson, fw, getLang());
+        const colabA = document.getElementById('btnOpenColab');
+        const kaggleA = document.getElementById('btnOpenKaggle');
+        if (colabA) colabA.href = urls.colab;
+        if (kaggleA) kaggleA.href = urls.kaggle;
+      }
     };
     syncFrameworkLabels(activeFw);
 
@@ -1102,7 +1233,7 @@
       });
     });
 
-    // Slides & Notebook handlers: hiển thị & xuất 100% trực tiếp trong trang web theo Framework đang chọn (PyTorch / TensorFlow / JAX / MXNet) và ngôn ngữ (VI / EN)
+    // Slides và Notebook handlers: hiển thị và xuất 100% trực tiếp trong trang web theo Framework đang chọn (PyTorch / TensorFlow / JAX / MXNet) và ngôn ngữ (VI / EN)
     document.getElementById('btnSlideHtml')?.addEventListener('click', () => {
       if (exp) exp.openHtmlSlides(lesson, activeFw, getLang());
     });
@@ -1117,12 +1248,6 @@
     });
     document.getElementById('btnDownloadNb')?.addEventListener('click', () => {
       if (exp) exp.downloadNotebook(lesson, activeFw, getLang());
-    });
-    document.getElementById('btnOpenColab')?.addEventListener('click', () => {
-      if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'colab');
-    });
-    document.getElementById('btnOpenKaggle')?.addEventListener('click', () => {
-      if (exp) exp.launchNotebook(lesson, activeFw, getLang(), 'kaggle');
     });
 
     const shell = document.getElementById('lessonShell');
@@ -1149,7 +1274,7 @@
     });
     document.getElementById('mobDrawerBackdrop')?.addEventListener('click', closeMobDrawers);
 
-    // Bookmark & Ghi chú cá nhân
+    // Bookmark và Ghi chú cá nhân
     document.getElementById('btnBookmarkLesson')?.addEventListener('click', ev => {
       if (!window.MLStore) return;
       const saved = window.MLStore.toggleBookmark(lesson.id);
@@ -1260,9 +1385,6 @@
         if (hasUserScrolled && reachedBottom && !manuallyUnmarkedThisVisit && !getDoneSet().has(lesson.id)) {
           if (markDone(lesson.id)) {
             syncDoneUI(true);
-            showProgressToast(
-              isEn ? `✓ Completed ${lesson.num} (reached end of page)` : `✓ Đã hoàn thành bài ${lesson.num} (đã đọc hết trang)`
-            );
           }
         }
       }
@@ -1661,7 +1783,7 @@
     `;
   }
 
-  /* ===================== AUTOCOMPLETE & SỰ KIỆN TOÀN CỤC ===================== */
+  /* ===================== AUTOCOMPLETE và SỰ KIỆN TOÀN CỤC ===================== */
   let sugIdx = -1;
   const hideSuggest = () => { suggestBox.classList.remove('open'); sugIdx = -1; };
 
@@ -1818,7 +1940,7 @@
     }
   });
 
-  /* ===================== COMMAND PALETTE (CTRL+K / /), NOTES DRAWER & CLOUD SYNC MODAL ===================== */
+  /* ===================== COMMAND PALETTE (CTRL+K / /), NOTES DRAWER and CLOUD SYNC MODAL ===================== */
   let cmdOverlay = null;
   function closeCmdPalette() {
     if (cmdOverlay) cmdOverlay.classList.remove('open');
@@ -2013,7 +2135,7 @@
     setTimeout(() => ta.focus(), 40);
   }
 
-  /* Cloud Sync & Offline Backup Modal */
+  /* Cloud Sync and Offline Backup Modal */
   function openSyncModal() {
     const isEn = getLang() === 'en';
     let modal = document.getElementById('mlSyncModal');
@@ -2032,7 +2154,7 @@
     const sess = window.MLStore ? window.MLStore.getSession() : null;
 
     modal.innerHTML = `
-      <div class="sync-box" role="dialog" aria-modal="true" aria-label="Backup & Cloud Sync">
+      <div class="sync-box" role="dialog" aria-modal="true" aria-label="Backup and Cloud Sync">
         <div class="notes-head">
           <div>
             <strong>☁ ${isEn ? 'Study Data: Backup and Cloud Sync' : 'Sao lưu và Đồng bộ dữ liệu học tập'}</strong>
@@ -2071,7 +2193,7 @@
                 <button type="button" class="btn btn-ghost btn-sm" id="btnLogoutCloud">${isEn ? 'Sign out' : 'Đăng xuất'}</button>
               </div>
             ` : `
-              <p>${isEn ? 'Paste your free Supabase Project URL & Anon Key (run supabase/schema.sql once in SQL Editor), then sign in via Magic Link:' : 'Nhập Supabase Project URL & Anon Key miễn phí (chạy sẵn file supabase/schema.sql), sau đó đăng nhập bằng Email Magic Link:'}</p>
+              <p>${isEn ? 'Paste your free Supabase Project URL và Anon Key (run supabase/schema.sql once in SQL Editor), then sign in via Magic Link:' : 'Nhập Supabase Project URL và Anon Key miễn phí (chạy sẵn file supabase/schema.sql), sau đó đăng nhập bằng Email Magic Link:'}</p>
               <div class="sync-form">
                 <input type="url" id="sbUrlInp" placeholder="https://your-project.supabase.co" value="${esc(cfg.url || '')}">
                 <input type="text" id="sbKeyInp" placeholder="Supabase Anon Public Key" value="${esc(cfg.anonKey || '')}">

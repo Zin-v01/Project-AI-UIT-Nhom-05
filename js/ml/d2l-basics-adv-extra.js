@@ -1,6 +1,6 @@
 /* =========================================================================
  * D2L FULL CONTENT — BỔ SUNG ĐẦY ĐỦ 100% CÁC MỤC TỪ 4 SÁCH D2L (HocLieu/ML)
- * & VI.D2L.AI: BASICS (CH. 0, 3–8) + ADVANCED (CH. 9–17) · SONG NGỮ VI / EN
+ * và VI.D2L.AI: BASICS (CH. 0, 3–8) + ADVANCED (CH. 9–17) · SONG NGỮ VI / EN
  * ========================================================================= */
 (function () {
   window.ML = window.ML || { parts: [], lessons: [] };
@@ -345,7 +345,7 @@ print("125M params -> FP32 (MB):", params_m * 4, "| BF16 (MB):", params_m * 2, "
       summaryEn: 'Resumable training checkpoints should store model weights, optimizer state, epoch index, and RNG states.'
     },
     {
-      part: 'part-5', num: '5.7', core: false, tag: 'D2L 5.7 · GPUs & Memory',
+      part: 'part-5', num: '5.7', core: false, tag: 'D2L 5.7 · GPUs and Memory',
       title: 'GPU, thiết bị và bộ nhớ', titleEn: 'GPUs, Devices, and Memory',
       p1: 'Mọi phép toán giữa hai tensor đòi hỏi chúng phải nằm trên **cùng một thiết bị** (`cpu`, `cuda:0`, `mps`). Di chuyển dữ liệu lặp lại giữa CPU và GPU qua bus PCIe rất chậm; hãy đưa mini-batch lên GPU một lần (`X.to(device, non_blocking=True)`) và tránh gọi `.item()` liên tục bên trong vòng lặp nóng.',
       p1En: 'Operands must reside on the same device (`cpu`, `cuda:0`, `mps`). Minimize PCIe host–device transfers and avoid frequent `.item()` synchronizations inside tight training loops.',
@@ -361,9 +361,9 @@ print("125M params -> FP32 (MB):", params_m * 4, "| BF16 (MB):", params_m * 2, "
       summaryEn: 'Deterministic seeding and per-layer shape/activation inspection catch architectural bugs before long training runs.'
     },
 
-    /* ==================== CHƯƠNG 6 BỔ SUNG: CNN & LENET (6.5 – 6.6) ==================== */
+    /* ==================== CHƯƠNG 6 BỔ SUNG: CNN và LENET (6.5 – 6.6) ==================== */
     {
-      part: 'part-6', num: '6.5', core: true, tag: 'D2L 6.3–6.5 · Channels & Pooling',
+      part: 'part-6', num: '6.5', core: true, tag: 'D2L 6.3–6.5 · Channels and Pooling',
       title: 'Nhiều kênh đầu vào/đầu ra, Độ giãn và Tầng gộp (Pooling)', titleEn: 'Multi-Channel Convolutions, Dilation and Pooling',
       p1: 'Ảnh màu RGB có $c_i = 3$ kênh đầu vào và mỗi tầng CNN tạo $c_o$ bản đồ đặc trưng bằng bộ kernel 4 chiều kích thước $c_o \\times c_i \\times k_h \\times k_w$. **Tích chập $1\\times 1$** đóng vai trò MLP chia sẻ trên từng pixel để trộn thông tin giữa các kênh, còn **Max / Average Pooling** làm giảm độ nhạy với dịch chuyển nhỏ của ảnh và thu gọn độ phân giải không gian.',
       p1En: 'Multi-channel convolutions apply a 4D kernel $(c_o, c_i, k_h, k_w)$; $1\\times 1$ convolutions mix cross-channel features pointwise, while **Max/Average Pooling** provides local translation invariance and spatial downsampling.',
@@ -464,7 +464,7 @@ print("Standard Conv ops:", std_cost, "| Depthwise-Separable ops:", dsc_cost, "|
       summaryEn: 'Design-space exploration uncovers scalable model families spanning mobile to server compute regimes.'
     },
 
-    /* ==================== CHƯƠNG 8 BỔ SUNG: SEQUENCE & LANGUAGE MODELS (8.4 – 8.6) ==================== */
+    /* ==================== CHƯƠNG 8 BỔ SUNG: SEQUENCE và LANGUAGE MODELS (8.4 – 8.6) ==================== */
     {
       part: 'part-8', num: '8.4', core: true, tag: 'D2L 8.3 · Language Models (Slide Mẫu)',
       title: 'Mô hình ngôn ngữ thống kê và n-Gram', titleEn: 'Language Models and Statistical n-Grams',
@@ -474,7 +474,7 @@ print("Standard Conv ops:", std_cost, "| Depthwise-Separable ops:", dsc_cost, "|
       p1En: 'Following `language-model.pptx`, a **Language Model** factorizes joint sequence probability via the chain rule (Equation 8.4.1). To avoid exponential prefix explosion ($|\\mathcal{V}|^T$), **n-gram models** apply $(n-1)$-order Markov truncation:',
       eq1: 'P(x_1, \\dots, x_T) = \\prod_{t=1}^{T} P(x_t \\mid x_1, \\dots, x_{t-1}) \\approx \\prod_{t=1}^{T} P(x_t \\mid x_{t-n+1}, \\dots, x_{t-1}).',
       p2: 'Tuy nhiên, bảng đếm n-Gram vấp phải **Bức tường độ thưa (Sparsity Wall)** và **Ảo giác ghi nhớ (Memorization Illusion)**: khi $n$ tăng lên 4–5, hầu hết chuỗi ngữ cảnh mới trên tập kiểm thử có số đếm bằng $0$ (khiến Perplexity $\\to \\infty$), trong khi mẫu sinh ra lại sao chép nguyên văn dữ liệu huấn luyện! Chính bế tắc này thúc đẩy bước nhảy vọt sang mô hình ngôn ngữ nơ-ron (RNN & Transformer) biểu diễn ngữ cảnh trong không gian vector liên tục.',
-      p2En: 'Count-based n-grams hit the **Sparsity Wall** and **Memorization Illusion**: at higher $n$, unseen test contexts suffer zero counts while generated samples copy training passages verbatim—motivating neural language models (RNNs & Transformers).',
+      p2En: 'Count-based n-grams hit the **Sparsity Wall** and **Memorization Illusion**: at higher $n$, unseen test contexts suffer zero counts while generated samples copy training passages verbatim—motivating neural language models (RNNs and Transformers).',
       code: `vocab = 1024
 for n in [1, 2, 3, 4]:
     print("n-gram order n =", n, "| Possible contexts |V|^(n-1) =", vocab ** (n - 1))`,
@@ -533,7 +533,7 @@ for tau in [0.5, 1.0, 2.0]:
       summaryEn: 'Momentum achieves optimal $O(1/t^2)$ convex convergence and powers both SGD+M and Adam.'
     },
     {
-      part: 'part-9', num: '9.5', core: true, tag: 'D2L 9.5 · Adam & AdamW',
+      part: 'part-9', num: '9.5', core: true, tag: 'D2L 9.5 · Adam and AdamW',
       title: 'Adam và AdamW', titleEn: 'Adam and AdamW',
       p1: '**AdamW** kết hợp mô-men bậc 1, chuẩn hóa theo căn bậc hai mô-men bậc 2 và suy giảm trọng số tách rời (decoupled weight decay). Chi tiết công thức cập nhật và code kiểm chứng nằm tại [Mục 9.1](#/lesson/bai-12b) và [Mục 23.5](#/lesson/d2l-23-5).',
       p1En: '**AdamW** combines first/second moment estimates with decoupled weight decay, detailed in [Section 9.1](#/lesson/bai-12b) and [Section 23.5](#/lesson/d2l-23-5).',
@@ -594,7 +594,7 @@ for tau in [0.5, 1.0, 2.0]:
       summaryEn: 'Multi-head attention matches single-head FLOPs while capturing diverse relational patterns in parallel.'
     },
     {
-      part: 'part-10', num: '10.4', core: true, tag: 'D2L 10.4 · RoPE & Positional',
+      part: 'part-10', num: '10.4', core: true, tag: 'D2L 10.4 · RoPE and Positional',
       title: 'Thông tin vị trí (Sinusoidal, ALiBi và RoPE)', titleEn: 'Positional Information',
       p1: 'Vì Self-Attention bất biến theo hoán vị thứ tự token, ta cần mã hóa vị trí: từ **Sinusoidal** cộng vào đầu vào (Transformer 2017), **ALiBi** trừ độ lệch tuyến tính vào điểm chú ý, cho đến **RoPE (Rotary Positional Embedding)** xoay cặp tọa độ của $\\mathbf{q}_m, \\mathbf{k}_n$ góc $m\\theta, n\\theta$ để tích vô hướng chỉ phụ thuộc khoảng cách tương đối $m - n$ (Phương trình (10.4.1)).',
       p1En: 'Self-Attention is permutation-equivariant and requires positional encoding: **Sinusoidal**, **ALiBi**, and **RoPE** (Equation 10.4.1), which rotates $\\mathbf{q}_m, \\mathbf{k}_n$ so their dot product depends purely on relative offset $m - n$.',
@@ -638,7 +638,7 @@ for tau in [0.5, 1.0, 2.0]:
       summaryEn: 'Pre-Norm, RMSNorm, RoPE, and SwiGLU form the canonical architecture of modern open-weights LLMs.'
     },
     {
-      part: 'part-11', num: '11.3', core: true, tag: 'D2L 11.3 · GQA & MLA',
+      part: 'part-11', num: '11.3', core: true, tag: 'D2L 11.3 · GQA and MLA',
       title: 'Bộ nhớ đệm KV và các kỹ thuật thu gọn bộ đệm (MQA, GQA, MLA)', titleEn: 'The KV Cache and Cache Reduction',
       p1: 'Khi sinh văn bản dài, dung lượng **KV-Cache** phình to nhanh hơn cả trọng số mô hình và làm nghẽn băng thông bộ nhớ GPU. Các kỹ thuật nén KV-Cache gồm **MQA** (1 cặp K/V dùng chung mọi đầu Q), **GQA (Grouped-Query Attention)** (chia nhóm $g$ đầu Q chung 1 đầu KV, giảm bộ nhớ $h/g$ lần), và **MLA (Multi-Head Latent Attention)** nén K/V xuống vector ẩn chiều thấp.',
       p1En: 'Autoregressive decoding is memory-bandwidth bound by the **KV Cache**. **MQA**, **GQA (Grouped-Query Attention)**, and **MLA (Multi-Head Latent Attention)** compress KV caches by 4–16× with negligible quality loss.',
@@ -671,7 +671,7 @@ print("Active FFN compute fraction:", active_k / total_experts)`,
 
     /* ==================== CHƯƠNG 12 BỔ SUNG: STATE SPACE MODELS (12.1–12.3, 12.5–12.9) ==================== */
     {
-      part: 'part-12', num: '12.1', core: false, tag: 'D2L 12.1–12.2 · GRU & Seq2Seq',
+      part: 'part-12', num: '12.1', core: false, tag: 'D2L 12.1–12.2 · GRU and Seq2Seq',
       title: 'Mạng hồi tiếp có cổng (GRU/LSTM) và Học chuỗi sang chuỗi', titleEn: 'Gated Recurrent Networks and Sequence-to-Sequence',
       p1: '**GRU** (cổng đặt lại $r_t$ và cổng cập nhật $z_t$) cùng **LSTM** (ô nhớ $c_t$) điều tiết luồng thông tin qua thời gian để giữ ngữ cảnh dài, và tạo nền tảng cho khung **Sequence-to-Sequence (Encoder–Decoder)** dịch chuỗi có độ dài đầu vào và đầu ra khác nhau.',
       p1En: '**GRUs** and **LSTMs** use learned gates to regulate memory retention across long horizons, powering classical **Seq2Seq** encoder–decoder translation.',
@@ -687,7 +687,7 @@ print("Active FFN compute fraction:", active_k / total_experts)`,
       summaryEn: 'Associativity in linear recurrences eliminates the sequential training bottleneck of classical RNNs.'
     },
     {
-      part: 'part-12', num: '12.5', core: true, tag: 'D2L 12.5–12.9 · Mamba & Hybrid',
+      part: 'part-12', num: '12.5', core: true, tag: 'D2L 12.5–12.9 · Mamba and Hybrid',
       title: 'SSM có chọn lọc (Mamba), Quy tắc Delta và Kiến trúc lai', titleEn: 'Selective SSMs (Mamba), Matrix-State, Delta Rule and Hybrids',
       p1: '**Mamba (Selective SSM)** cho phép các tham số rời rạc $(\\Delta_t, \\mathbf{B}_t, \\mathbf{C}_t)$ phụ thuộc trực tiếp vào token đầu vào $\\mathbf{x}_t$ để chọn lọc nhớ hoặc quên thông tin theo nội dung. Mở rộng hơn nữa, **Matrix-State Recurrences** và **DeltaNet (Delta Rule)** lưu trạng thái dưới dạng ma trận bộ nhớ kết hợp nhanh (fast weights), còn **Kiến trúc lai (Hybrid: Jamba / Griffin)** xen kẽ tầng SSM $O(L)$ với vài tầng Self-Attention để đạt độ chính xác truy xuất hoàn hảo.',
       p1En: '**Mamba (Selective SSM)** makes $(\\Delta_t, \\mathbf{B}_t, \\mathbf{C}_t)$ input-dependent for content-aware filtering; **DeltaNet** updates matrix states via the delta rule, and **Hybrid models** interleave SSM layers with periodic Attention layers.',
@@ -697,7 +697,7 @@ print("Active FFN compute fraction:", active_k / total_experts)`,
 
     /* ==================== CHƯƠNG 13 BỔ SUNG: COMPUTATIONAL PERFORMANCE (13.1–13.4, 13.6–13.9) ==================== */
     {
-      part: 'part-13', num: '13.1', core: true, tag: 'D2L 13.1–13.4 · Roofline & Compile',
+      part: 'part-13', num: '13.1', core: true, tag: 'D2L 13.1–13.4 · Roofline and Compile',
       title: 'Mô hình hiệu năng Roofline, Biên dịch đồ thị và Bộ nhớ', titleEn: 'The Roofline Performance Model, Compilation and Precision',
       p1: '**Mô hình Roofline** phân loại mọi phép toán Học sâu theo **Cường độ số học (Arithmetic Intensity)** $I = \\text{FLOPs} / \\text{Bytes}$ (Phương trình (13.1.1)): phép nhân ma trận lớn bị giới hạn bởi tính toán (**Compute-bound**), còn chuẩn hóa/kích hoạt và suy luận LLM batch 1 bị giới hạn bởi băng thông bộ nhớ (**Memory-bound**). `torch.compile` hợp nhất nhiều toán tử elementwise thành một kernel duy nhất để giảm đọc/ghi HBM.',
       p1En: 'The **Roofline Model** classifies operators by **Arithmetic Intensity** $I = \\text{FLOPs}/\\text{Bytes}$ (Equation 13.1.1): large GEMMs are compute-bound while elementwise ops and batch-1 decoding are memory-bandwidth bound, mitigated by operator fusion in `torch.compile`.',
@@ -710,7 +710,7 @@ print("H100 Roofline Ridge Point (FLOPs/Byte):", ridge_point)`,
       summaryEn: 'Any kernel below the GPU ridge point benefits directly from operator fusion and lower-precision weights.'
     },
     {
-      part: 'part-13', num: '13.7', core: false, tag: 'D2L 13.6–13.9 · FSDP & Case Study',
+      part: 'part-13', num: '13.7', core: false, tag: 'D2L 13.6–13.9 · FSDP and Case Study',
       title: 'Song song dữ liệu, Phân mảnh trạng thái (FSDP/ZeRO) và Tối ưu Transformer', titleEn: 'Data Parallelism, State Sharding (FSDP) and Optimizing a Transformer',
       p1: 'Huấn luyện mô hình $\\Psi$ tham số bằng Mixed-Precision Adam tiêu tốn khoảng **$16\\Psi$ byte** (2B trọng số BF16 + 2B gradient + 12B trạng thái Adam FP32). **FSDP / ZeRO-3** phân mảnh cả 3 thành phần này đều ra $N$ GPU; kết hợp FlashAttention, `torch.compile`, BF16 và Activation Checkpointing tạo nên quy trình tối ưu Transformer hoàn chỉnh.',
       p1En: 'Mixed-precision Adam requires ~$16\\Psi$ bytes per parameter. **FSDP / ZeRO-3** shards weights, gradients, and optimizer states across $N$ GPUs, pairing with FlashAttention, BF16, and activation checkpointing.',
@@ -724,7 +724,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
 
     /* ==================== CHƯƠNG 14 BỔ SUNG: REINFORCEMENT LEARNING (14.2 – 14.9) ==================== */
     {
-      part: 'part-14', num: '14.2', core: false, tag: 'D2L 14.2–14.3 · DP & TD',
+      part: 'part-14', num: '14.2', core: false, tag: 'D2L 14.2–14.3 · DP and TD',
       title: 'Quy hoạch động và Học sai phân thời gian (TD, SARSA, Q-Learning)', titleEn: 'Dynamic Programming and Temporal-Difference Learning',
       p1: 'Khi biết mô hình chuyển trạng thái $P(s\'\\mid s, a)$, **Quy hoạch động** giải chính xác MDP bằng **Value Iteration** và **Policy Iteration**. Khi không biết mô hình môi trường, **Học sai phân thời gian (TD Learning)** cập nhật trực tiếp từ sai số TD $\\delta_t = r_t + \\gamma V(s_{t+1}) - V(s_t)$: **SARSA** là thuật toán *on-policy*, còn **Q-Learning** là *off-policy* học trực tiếp $Q^*$.',
       p1En: 'With known dynamics, **Dynamic Programming** solves MDPs via Value/Policy Iteration; model-free **TD Learning** bootstraps from TD errors $\\delta_t$ via on-policy **SARSA** and off-policy **Q-Learning**.',
@@ -732,7 +732,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
       summaryEn: 'TD bootstrapping learns online at every step without waiting for episode termination.'
     },
     {
-      part: 'part-14', num: '14.4', core: false, tag: 'D2L 14.4–14.6 · Exploration & Control',
+      part: 'part-14', num: '14.4', core: false, tag: 'D2L 14.4–14.6 · Exploration and Control',
       title: 'Khám phá (Exploration), Học từ minh họa và Điều khiển tối ưu (LQR/MPC)', titleEn: 'Exploration, Imitation Learning and Optimal Control (LQR/MPC)',
       p1: 'Đánh đổi **Khám phá – Khai thác (Exploration vs. Exploitation)** được giải bằng $\\epsilon$-greedy, **UCB (Upper Confidence Bound)** (Phương trình (14.4.1)) và **Thompson Sampling**. Trong robot học, **Behavior Cloning / DAgger** học từ quỹ đạo chuyên gia, còn **LQR & MPC** tối ưu điều khiển liên tục theo mô hình động lực học.',
       p1En: 'Exploration vs. exploitation is governed by $\\epsilon$-greedy, **UCB** (Equation 14.4.1), and Thompson Sampling, while **Imitation Learning (DAgger)** and **LQR/MPC** address continuous robotics control.',
@@ -752,7 +752,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
 
     /* ==================== CHƯƠNG 15 BỔ SUNG: DEEP RL (15.1, 15.3–15.9) ==================== */
     {
-      part: 'part-15', num: '15.1', core: false, tag: 'D2L 15.1 · Actor-Critic & GAE',
+      part: 'part-15', num: '15.1', core: false, tag: 'D2L 15.1 · Actor-Critic and GAE',
       title: 'Phương pháp Actor-Critic và Ước lượng lợi thế GAE', titleEn: 'Actor-Critic Methods and Multi-Step Returns',
       p1: 'Kiến trúc **Actor–Critic** huấn luyện đồng thời **Actor** $\\pi_\\theta$ (chọn hành động) và **Critic** $V_\\phi$ (ước lượng giá trị làm baseline). **GAE (Generalized Advantage Estimation)** kết hợp sai số TD nhiều bước với tham số chiết khấu $\\lambda \\in [0, 1]$ để cân bằng mượt giữa độ chệch và phương sai.',
       p1En: '**Actor–Critic** pairs a policy network $\\pi_\\theta$ with a learned value critic $V_\\phi$, using **GAE($\\lambda$)** to balance multi-step bias and variance.',
@@ -760,7 +760,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
       summaryEn: 'Actor–Critic with GAE forms the backbone of PPO and modern on-policy Deep RL.'
     },
     {
-      part: 'part-15', num: '15.3', core: true, tag: 'D2L 15.3 & 15.8 · RLHF, DPO & GRPO',
+      part: 'part-15', num: '15.3', core: true, tag: 'D2L 15.3 and 15.8 · RLHF, DPO and GRPO',
       title: 'Tối ưu chính sách điều chuẩn KL và Học tăng cường cho sinh chuỗi (RLHF / DPO / GRPO)', titleEn: 'KL-Regularized Policy Optimization and RL for Sequence Generation',
       p1: 'Để căn chỉnh mô hình ngôn ngữ lớn theo sở thích con người hoặc phần thưởng suy luận mà không bị "hack phần thưởng" (reward hacking), ta thêm số hạng phạt **phân kỳ KL** với mô hình tham chiếu $\\pi_{\\text{ref}}$ (Phương trình (15.3.1)). **DPO (Direct Preference Optimization)** loại bỏ hoàn toàn mạng phần thưởng bằng nghiệm đóng, còn **GRPO** dùng trung bình nhóm mẫu làm baseline để huấn luyện các mô hình suy luận (Reasoning LLMs).',
       p1En: 'Aligning LLMs adds a **KL penalty** toward reference policy $\\pi_{\\text{ref}}$ (Equation 15.3.1) to prevent reward hacking. **DPO** optimizes preferences directly without a reward model, while **GRPO** uses group-relative baselines for reasoning models.',
@@ -769,7 +769,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
       summaryEn: 'KL regularization preserves fluent language capabilities while steering LLMs toward reasoning and human preferences.'
     },
     {
-      part: 'part-15', num: '15.5', core: false, tag: 'D2L 15.4–15.7 · SAC & Offline RL',
+      part: 'part-15', num: '15.5', core: false, tag: 'D2L 15.4–15.7 · SAC and Offline RL',
       title: 'Soft Actor-Critic (SAC), Mô hình thế giới và Offline RL', titleEn: 'Soft Actor-Critic, Learned Models and Offline RL',
       p1: '**Soft Actor-Critic (SAC)** tối đa hóa đồng thời phần thưởng và **Entropy chính sách** $\\mathcal{H}(\\pi)$ giúp khám phá tự nhiên và cực kỳ hiệu quả mẫu trên điều khiển liên tục. **Model-Based RL** (MuZero/Dreamer) học mô hình thế giới để hoạch định trong tưởng tượng, còn **Offline RL (CQL)** học hoàn toàn từ tập nhật ký tĩnh mà không tương tác trực tuyến.',
       p1En: '**Soft Actor-Critic (SAC)** maximizes reward plus policy entropy for sample-efficient continuous control, while **World Models** enable latent planning and **Offline RL** learns safely from static datasets.',
@@ -779,7 +779,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
 
     /* ==================== CHƯƠNG 16 BỔ SUNG: GANs (16.2 – 16.4, 16.7 – 16.8) ==================== */
     {
-      part: 'part-16', num: '16.2', core: false, tag: 'D2L 16.2–16.4 · WGAN-GP & Convergence',
+      part: 'part-16', num: '16.2', core: false, tag: 'D2L 16.2–16.4 · WGAN-GP and Convergence',
       title: 'Phân kỳ đối kháng, Mục tiêu tương đối và Phạt Gradient (WGAN-GP / R1)', titleEn: 'Adversarial Divergences, Relativistic Objectives and Gradient Penalties',
       p1: 'GAN gốc cực tiểu hóa phân kỳ Jensen–Shannon nên dễ gặp **Mode Collapse** và triệt tiêu gradient. **WGAN-GP** thay bằng khoảng cách Wasserstein kèm hình phạt gradient 1-Lipschitz (Phương trình (16.2.1)), còn **R1 Gradient Penalty** và **Relativistic GAN (R3GAN)** bảo đảm hội tụ cục bộ ổn định cho tạo ảnh độ phân giải cao.',
       p1En: 'Original GANs minimize JS divergence and suffer vanishing gradients. **WGAN-GP** (Equation 16.2.1), **R1 regularization**, and **Relativistic GANs** enforce Lipschitz smoothness for stable high-resolution convergence.',
@@ -790,7 +790,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
 
     /* ==================== CHƯƠNG 17 BỔ SUNG: DIFFUSION MODELS (17.2 – 17.10) ==================== */
     {
-      part: 'part-17', num: '17.2', core: true, tag: 'D2L 17.2–17.5 · Sampling & CFG',
+      part: 'part-17', num: '17.2', core: true, tag: 'D2L 17.2–17.5 · Sampling and CFG',
       title: 'Đường đi Gauss, Lấy mẫu DDIM và Dẫn hướng không phân loại (CFG)', titleEn: 'Gaussian Paths, ODE/SDE Samplers and Classifier-Free Guidance',
       p1: 'Cả Diffusion (VP/VE) lẫn Flow Matching đều là trường hợp đặc biệt của **đường đi nhiễu Gauss** $\\mathbf{x}_t = \\alpha_t \\mathbf{x}_0 + \\sigma_t \\boldsymbol{\\epsilon}$. Để điều khiển sinh ảnh sắc nét khớp đúng câu lệnh văn bản $c$, **Classifier-Free Guidance (CFG)** (Phương trình (17.2.1)) ngoại suy trường điểm có điều kiện ra xa trường điểm không điều kiện với hệ số $w > 1$:',
       p1En: 'Diffusion and Flow Matching share the unified Gaussian path $\\mathbf{x}_t = \\alpha_t \\mathbf{x}_0 + \\sigma_t \\boldsymbol{\\epsilon}$. **Classifier-Free Guidance (CFG)** (Equation 17.2.1) sharpens prompt alignment by extrapolating conditional and unconditional predictions:',
@@ -799,7 +799,7 @@ print("7B Adam total state (GB):", adam_mem_gb, "| Per GPU on 8xGPU FSDP (GB):",
       summaryEn: 'CFG paired with high-order ODE samplers delivers photorealistic text-conditioned generation and inversion.'
     },
     {
-      part: 'part-17', num: '17.7', core: true, tag: 'D2L 17.6–17.10 · Latent Diffusion, DiT & Few-Step',
+      part: 'part-17', num: '17.7', core: true, tag: 'D2L 17.6–17.10 · Latent Diffusion, DiT and Few-Step',
       title: 'Khuếch tán tiềm ẩn (LDM / DiT), Sinh ít bước và Khuếch tán rời rạc', titleEn: 'Latent Diffusion (DiT), Few-Step Consistency and Discrete Diffusion',
       p1: '**Latent Diffusion (Stable Diffusion)** nén ảnh $512\\times 512$ qua **VAE** xuống không gian ẩn $64\\times 64$ trước khi khuếch tán để giảm hàng chục lần tính toán, còn **DiT (Diffusion Transformer)** thay U-Net bằng khối Transformer có điều chế `adaLN-Zero` (nền tảng của Sora, SD3, Flux). **Consistency Models / Distillation** nén quá trình sinh xuống chỉ **1–4 bước**, và **Discrete Diffusion** mở rộng sang dữ liệu văn bản/DNA rời rạc.',
       p1En: '**Latent Diffusion** diffuses inside compact VAE latents while **DiT (Diffusion Transformers)** replace U-Nets with scalable `adaLN-Zero` Transformer blocks. **Consistency Models** distill sampling to 1–4 steps, and **Discrete Diffusion** handles tokens and biological sequences.',

@@ -12,8 +12,8 @@
  *     7 Mạng tích chập hiện đại (7.1 – 7.2)
  *     8 Mô hình chuỗi (8.1 – 8.3)
  *   • Nâng cao (Advanced): 9 – 13
- * - Mỗi bài đều liên kết đầy đủ HTML / PDF / PowerPoint / LaTeX & Colab / Kaggle / Download
- * - Toàn bộ 12 mô phỏng (AISimuLab) & 4 tính toán (ML Hive) tích hợp thẳng trong bài
+ * - Mỗi bài đều liên kết đầy đủ HTML / PDF / PowerPoint / LaTeX và Colab / Kaggle / Download
+ * - Toàn bộ 12 mô phỏng (AISimuLab) và 4 tính toán (ML Hive) tích hợp thẳng trong bài
  * ========================================================================= */
 (function () {
   window.ML = window.ML || { parts: [], lessons: [] };
@@ -523,7 +523,7 @@ print("Initial MSE loss:", loss.item())`,
           blocks: [
             {
               type: 'p',
-              text: 'Giáo trình D2L tách biệt rõ 3 thành phần giúp mã nguồn sạch và tái sử dụng cho mọi mô hình từ Linear Regression tới Transformer: **Module** (chứa kiến trúc mạng, hàm loss và bộ tối ưu), **DataModule** (nạp và chia batch dữ liệu), và **Trainer** (điều phối vòng lặp huấn luyện & đánh giá).',
+              text: 'Giáo trình D2L tách biệt rõ 3 thành phần giúp mã nguồn sạch và tái sử dụng cho mọi mô hình từ Linear Regression tới Transformer: **Module** (chứa kiến trúc mạng, hàm loss và bộ tối ưu), **DataModule** (nạp và chia batch dữ liệu), và **Trainer** (điều phối vòng lặp huấn luyện và đánh giá).',
               textEn: 'D2L organizes deep learning pipelines into three clean reusable abstractions: **Module** (model, loss, optimizer), **DataModule** (data loaders for train/val), and **Trainer** (fitting loops and logging).'
             },
             {
@@ -760,7 +760,7 @@ print("Precision:", precision, "| Recall:", recall, "| F1:", f1)`,
               type: 'table',
               headers: ['Định dạng / Format', 'Bits', 'Dải động / Range', 'Ứng dụng / Usage'],
               rows: [
-                ['FP32 (float32)', '32-bit', '±3.4×10³⁸', 'Chuẩn mặc định & master weights'],
+                ['FP32 (float32)', '32-bit', '±3.4×10³⁸', 'Chuẩn mặc định và master weights'],
                 ['BF16 (bfloat16)', '16-bit', '±3.4×10³⁸', 'Huấn luyện LLM/Transformer ổn định trên GPU'],
                 ['FP16 (float16)', '16-bit', '±6.5×10⁴', 'Mixed-precision training (cần Loss Scaling)'],
                 ['INT8 / INT4', '8/4-bit', 'Integer', 'Lượng tử hóa (Quantization) khi suy luận']
@@ -858,7 +858,7 @@ scheduler = optim.lr_scheduler.CosineAnnealingLR(opt_adamw, T_max=50)`
       ]
     },
 
-    /* ==================== CHƯƠNG 10: TRANSFORMER & LLM (10.2) ==================== */
+    /* ==================== CHƯƠNG 10: TRANSFORMER và LLM (10.2) ==================== */
     {
       chapter: 10.2, id: 'bai-19b', part: 'part-10', num: '10.2',
       title: 'Kiến trúc Transformer và Mô hình Ngôn ngữ Lớn', titleEn: 'Transformers and Large Language Models',
@@ -894,7 +894,7 @@ print("Attention Scores:\n", scores)`,
       ]
     },
 
-    /* ==================== CHƯƠNG 12.4: DIFFUSION & CHƯƠNG 13.4: RL ==================== */
+    /* ==================== CHƯƠNG 12.4: DIFFUSION và CHƯƠNG 13.4: RL ==================== */
     {
       chapter: 12.4, id: 'bai-22b', part: 'part-12', num: '12.4',
       title: 'Mô hình Khuếch tán (Diffusion Models · DDPM)', titleEn: 'Diffusion Models (DDPM)',
@@ -921,7 +921,7 @@ print("Attention Scores:\n", scores)`,
     {
       chapter: 13.4, id: 'bai-13-4', part: 'part-13', num: '13.4',
       title: 'Học tăng cường (MDP, Q-Learning) và Tìm kiếm A*', titleEn: 'Reinforcement Learning (MDP) and A* Search',
-      syllabusTag: 'D2L Ch. 14–15 · RL & Search', core: true,
+      syllabusTag: 'D2L Ch. 14–15 · RL and Search', core: true,
       d2lSource: 'https://d2l.ai/chapter_reinforcement-learning/mdp.html',
       d2lSlug: 'chapter_reinforcement-learning/mdp',
       sections: [
@@ -948,7 +948,7 @@ print("TD Target:", r + gamma * q_next_max, "| Updated Q(s, a):", q_new)`,
     }
   ];
 
-  /* ===================== TÁI ĐÁNH SỐ & SONG NGỮ CHO TOÀN BỘ 26 BÀI SÁCH + CS114 ===================== */
+  /* ===================== TÁI ĐÁNH SỐ và SONG NGỮ CHO TOÀN BỘ 26 BÀI SÁCH + CS114 ===================== */
   const RENUMBER_MAP = {
     'bai-0':  { part: 'part-0',  chapter: 0.1,  num: 'I',    titleEn: 'Introduction to Machine Learning and ML Pipeline' },
     'bai-1':  { part: 'part-0',  chapter: 0.2,  num: 'II',   titleEn: 'Environment Setup (Colab, Anaconda and Jupyter)' },
@@ -978,7 +978,7 @@ print("TD Target:", r + gamma * q_next_max, "| Updated Q(s, a):", q_new)`,
     'bai-23': { part: 'part-13', chapter: 13.3, num: '13.3', titleEn: 'Recommender Systems, Anomaly Detection and Capstone' }
   };
 
-  /* ===================== BỔ SUNG CODE PYTORCH & CÔNG THỨC D2L VÀO BÀI SẴN CÓ ===================== */
+  /* ===================== BỔ SUNG CODE PYTORCH và CÔNG THỨC D2L VÀO BÀI SẴN CÓ ===================== */
   const LESSON_SUPPLEMENTS = {
     'bai-3': {
       num: '2.1.9', title: 'Cài đặt Linear Regression với PyTorch và NumPy', titleEn: 'Linear Regression Implementation in PyTorch and NumPy',
@@ -1011,7 +1011,7 @@ print("TD Target:", r + gamma * q_next_max, "| Updated Q(s, a):", q_new)`,
     }
   };
 
-  /* ===================== ĐĂNG KÝ & TÁI ĐÁNH SỐ TOÀN BỘ BÀI HỌC ===================== */
+  /* ===================== ĐĂNG KÝ và TÁI ĐÁNH SỐ TOÀN BỘ BÀI HỌC ===================== */
   function renumberLessonSections(lesson) {
     const prefix = String(lesson.num || '').trim();
     if (!prefix || !Array.isArray(lesson.sections)) return;
@@ -1080,7 +1080,7 @@ print("TD Target:", r + gamma * q_next_max, "| Updated Q(s, a):", q_new)`,
   function downloadNotebook(lesson, framework = 'PyTorch') {
     const cells = [{
       cell_type: 'markdown', metadata: {},
-      source: [`# ${lesson.num} ${lesson.title}\n`, `\n`, `> ML Study · D2L & CS114 (${framework})\n`]
+      source: [`# ${lesson.num} ${lesson.title}\n`, `\n`, `> ML Study · D2L and CS114 (${framework})\n`]
     }];
     const pushBlocks = blocks => {
       (blocks || []).forEach(b => {

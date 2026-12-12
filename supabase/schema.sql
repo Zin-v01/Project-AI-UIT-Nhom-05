@@ -3,7 +3,7 @@
 -- Chạy 1 lần trong Supabase Dashboard -> SQL Editor để kích hoạt Cloud Sync
 -- ============================================================================
 
--- 1. Tiến độ học tập & vị trí đọc dở từng bài
+-- 1. Tiến độ học tập và vị trí đọc dở từng bài
 create table if not exists public.user_progress (
   user_id uuid references auth.users(id) on delete cascade not null,
   lesson_id text not null,

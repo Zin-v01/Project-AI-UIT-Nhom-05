@@ -1,6 +1,6 @@
 /* =========================================================================
  * D2L FULL CONTENT — TOÁN CHO HỌC SÂU / MATHEMATICS FOR DEEP LEARNING
- * ĐẦY ĐỦ 100% 6 CHƯƠNG (21–26) · 51 MỤC TỪ D2L.AI & VI.D2L.AI · SONG NGỮ VI/EN
+ * ĐẦY ĐỦ 100% 6 CHƯƠNG (21–26) · 51 MỤC TỪ D2L.AI và VI.D2L.AI · SONG NGỮ VI/EN
  * ========================================================================= */
 (function () {
   window.ML = window.ML || { parts: [], lessons: [] };
@@ -147,8 +147,8 @@ print("Rank-2 energy retained (%):", 100.0 * energy_top2 / energy_all)`,
       title: 'Đọc thêm (Đại số tuyến tính)', titleEn: 'Further Reading (Linear Algebra)',
       secTitle: 'Tài liệu mở rộng về Đại số tuyến tính số và Hình học phổ',
       secTitleEn: 'Extended Readings on Numerical Linear Algebra and Spectral Geometry',
-      p1: 'Để đào sâu thêm về đại số tuyến tính trong Học sâu, bạn nên kết hợp đọc [Mục 1.3 Đại số tuyến tính](#/lesson/bai-2d) cùng các giáo trình kinh điển như *Introduction to Linear Algebra* (Gilbert Strang), *Matrix Computations* (Golub & Van Loan) và *Numerical Linear Algebra* (Trefethen & Bau), đặc biệt các chủ đề phân rã QR, phân rã Cholesky và phân tích nhiễu phổ Weyl.',
-      p1En: 'To deepen your mastery alongside [Section 1.3 Linear Algebra](#/lesson/bai-2d), consult Strang (*Introduction to Linear Algebra*), Golub & Van Loan (*Matrix Computations*), and Trefethen & Bau (*Numerical Linear Algebra*), focusing on QR, Cholesky, and spectral perturbation theory.',
+      p1: 'Để đào sâu thêm về đại số tuyến tính trong Học sâu, bạn nên kết hợp đọc [Mục 1.3 Đại số tuyến tính](#/lesson/bai-2d) cùng các giáo trình kinh điển như *Introduction to Linear Algebra* (Gilbert Strang), *Matrix Computations* (Golub và Van Loan) và *Numerical Linear Algebra* (Trefethen và Bau), đặc biệt các chủ đề phân rã QR, phân rã Cholesky và phân tích nhiễu phổ Weyl.',
+      p1En: 'To deepen your mastery alongside [Section 1.3 Linear Algebra](#/lesson/bai-2d), consult Strang (*Introduction to Linear Algebra*), Golub and Van Loan (*Matrix Computations*), and Trefethen and Bau (*Numerical Linear Algebra*), focusing on QR, Cholesky, and spectral perturbation theory.',
       summary: 'Nắm vững phép chiếu, phổ trị riêng và SVD giúp bạn đọc hiểu mượt mà mọi chứng minh trong các chương Giải tích, Tối ưu hóa và Quá trình Gauss.',
       summaryEn: 'Mastery of projections, spectra, and SVD unlocks proofs across optimization, probability, and Gaussian processes.'
     },
@@ -275,8 +275,8 @@ print("d(z^2)/d(mu):", mu.grad.item(), "| d(z^2)/d(sigma):", sigma.grad.item())`
       title: 'Đọc thêm (Giải tích và AD)', titleEn: 'Further Reading (Calculus and AD)',
       secTitle: 'Tài liệu tham khảo mở rộng về Vi phân tự động và Matrix Cookbook',
       secTitleEn: 'Further Readings on Automatic Differentiation and The Matrix Cookbook',
-      p1: 'Tham khảo thêm *The Matrix Cookbook* (Petersen & Pedersen), bài khảo sát *Automatic Differentiation in Machine Learning* (Baydin et al., 2018) và *Monte Carlo Gradient Estimation in Machine Learning* (Mohamed et al., 2020) để đào sâu về đạo hàm bậc cao và ước lượng gradient Monte Carlo.',
-      p1En: 'See *The Matrix Cookbook* (Petersen & Pedersen), Baydin et al. (2018) on automatic differentiation, and Mohamed et al. (2020) on Monte Carlo gradient estimation.',
+      p1: 'Tham khảo thêm *The Matrix Cookbook* (Petersen và Pedersen), bài khảo sát *Automatic Differentiation in Machine Learning* (Baydin et al., 2018) và *Monte Carlo Gradient Estimation in Machine Learning* (Mohamed et al., 2020) để đào sâu về đạo hàm bậc cao và ước lượng gradient Monte Carlo.',
+      p1En: 'See *The Matrix Cookbook* (Petersen and Pedersen), Baydin et al. (2018) on automatic differentiation, and Mohamed et al. (2020) on Monte Carlo gradient estimation.',
       summary: 'Hiểu sâu đồ thị tính toán, giải tích ma trận và ước lượng gradient kỳ vọng giúp bạn tự cài đặt các tầng tùy biến và hàm mất mát xác suất trong PyTorch.',
       summaryEn: 'Deep fluency in computational graphs, matrix calculus, and expectation gradients equips you to author custom PyTorch autograd functions and probabilistic losses.'
     },
@@ -412,8 +412,8 @@ print("Stable LogSumExp:", lse)`,
       title: 'Đọc thêm (Tối ưu hóa)', titleEn: 'Further Reading (Optimization)',
       secTitle: 'Tài liệu mở rộng về Tối ưu lồi và Tối ưu phi lồi trong Học sâu',
       secTitleEn: 'Extended Readings on Convex and Non-Convex Optimization',
-      p1: 'Đọc thêm *Convex Optimization* (Boyd & Vandenberghe — kinh điển về tập lồi, KKT và đối ngẫu), *Introductory Lectures on Convex Optimization* (Nesterov) và liên hệ thực hành tại [Mục 9.1 SGD, Momentum & Adam](#/lesson/bai-12b).',
-      p1En: 'Consult Boyd & Vandenberghe (*Convex Optimization*), Nesterov (*Introductory Lectures*), and hands-on deep learning optimizers in [Section 9.1](#/lesson/bai-12b).',
+      p1: 'Đọc thêm *Convex Optimization* (Boyd và Vandenberghe — kinh điển về tập lồi, KKT và đối ngẫu), *Introductory Lectures on Convex Optimization* (Nesterov) và liên hệ thực hành tại [Mục 9.1 SGD, Momentum và Adam](#/lesson/bai-12b).',
+      p1En: 'Consult Boyd and Vandenberghe (*Convex Optimization*), Nesterov (*Introductory Lectures*), and hands-on deep learning optimizers in [Section 9.1](#/lesson/bai-12b).',
       summary: 'Sự kết hợp giữa giải tích độ cong, nhiễu SGD, tiền điều kiện thích nghi và ổn định số quyết định khả năng huấn luyện các mô hình tỷ tham số.',
       summaryEn: 'Curvature, stochastic noise, adaptive preconditioning, and numerical conditioning jointly govern billion-parameter training.'
     },
@@ -582,8 +582,8 @@ print("Laplace-smoothed P(unseen | spam):", p_smooth)`,
       title: 'Đọc thêm (Xác suất và Thống kê)', titleEn: 'Further Reading (Probability and Statistics)',
       secTitle: 'Giáo trình kinh điển về Học máy xác suất',
       secTitleEn: 'Classic References on Probabilistic Machine Learning',
-      p1: 'Tham khảo thêm *Probabilistic Machine Learning: An Introduction* (Kevin Murphy), *Pattern Recognition and Machine Learning* (Christopher Bishop) và *Understanding Machine Learning* (Shalev-Shwartz & Ben-David) cùng [Mục 1.6 Xác suất và thống kê](#/lesson/bai-2g).',
-      p1En: 'See Murphy (*Probabilistic Machine Learning*), Bishop (*PRML*), Shalev-Shwartz & Ben-David (*Understanding Machine Learning*), and [Section 1.6](#/lesson/bai-2g).',
+      p1: 'Tham khảo thêm *Probabilistic Machine Learning: An Introduction* (Kevin Murphy), *Pattern Recognition and Machine Learning* (Christopher Bishop) và *Understanding Machine Learning* (Shalev-Shwartz và Ben-David) cùng [Mục 1.6 Xác suất và thống kê](#/lesson/bai-2g).',
+      p1En: 'See Murphy (*Probabilistic Machine Learning*), Bishop (*PRML*), Shalev-Shwartz and Ben-David (*Understanding Machine Learning*), and [Section 1.6](#/lesson/bai-2g).',
       summary: 'Tư duy xác suất hợp nhất toàn bộ Học sâu dưới lăng kính ước lượng phân phối, bất định và khái quát hóa.',
       summaryEn: 'Probabilistic modeling unifies deep learning under distribution estimation, uncertainty, and generalization.'
     },
@@ -683,13 +683,13 @@ print("Avg NLL (nats):", avg_nll, "| Perplexity (PPL):", ppl)`,
       title: 'Đọc thêm (Lý thuyết thông tin)', titleEn: 'Further Reading (Information Theory)',
       secTitle: 'Sách kinh điển về Lý thuyết thông tin và Vận chuyển tối ưu',
       secTitleEn: 'Classic References on Information Theory and Optimal Transport',
-      p1: 'Tham khảo *Elements of Information Theory* (Cover & Thomas), *Information Theory, Inference, and Learning Algorithms* (David MacKay) và *Computational Optimal Transport* (Peyré & Cuturi).',
-      p1En: 'Consult Cover & Thomas (*Elements of Information Theory*), MacKay (*Information Theory, Inference, and Learning Algorithms*), and Peyré & Cuturi (*Computational Optimal Transport*).',
+      p1: 'Tham khảo *Elements of Information Theory* (Cover và Thomas), *Information Theory, Inference, and Learning Algorithms* (David MacKay) và *Computational Optimal Transport* (Peyré và Cuturi).',
+      p1En: 'Consult Cover and Thomas (*Elements of Information Theory*), MacKay (*Information Theory, Inference, and Learning Algorithms*), and Peyré and Cuturi (*Computational Optimal Transport*).',
       summary: 'Lý thuyết thông tin cung cấp ngôn ngữ chung cho hàm mất mát phân loại, nén mô hình ngôn ngữ, VAE, học tương phản và vận chuyển tối ưu.',
       summaryEn: 'Information theory provides a unified foundation for losses, compression, VAEs, contrastive learning, and optimal transport.'
     },
 
-    /* ==================== CHƯƠNG 26: ĐỘNG LỰC HỌC — ODE, SDE & DÒNG SINH (26.1 – 26.8) ==================== */
+    /* ==================== CHƯƠNG 26: ĐỘNG LỰC HỌC — ODE, SDE và DÒNG SINH (26.1 – 26.8) ==================== */
     {
       part: 'part-26', num: '26.1', core: false,
       title: 'Phương trình vi phân thường', titleEn: 'Ordinary Differential Equations',
@@ -705,7 +705,7 @@ print("Avg NLL (nats):", avg_nll, "| Perplexity (PPL):", ppl)`,
       part: 'part-26', num: '26.2', core: false,
       title: 'Bộ giải số', titleEn: 'Numerical Solvers',
       secTitle: 'Phương pháp Euler, Heun và Runge–Kutta bậc 4 (RK4)',
-      secTitleEn: 'Euler\'s Method, Heun & 4th-Order Runge–Kutta (RK4)',
+      secTitleEn: 'Euler\'s Method, Heun and 4th-Order Runge–Kutta (RK4)',
       p1: 'Vì hầu hết ODE phi tuyến không có nghiệm đóng, ta tích phân số theo bước $\\Delta t$: **Euler** sai số cục bộ $O(\\Delta t^2)$, còn **Runge–Kutta bậc 4 (RK4)** (Phương trình (26.2.1)) đánh giá trường vector tại 4 điểm trung gian đạt sai số toàn cục $O(\\Delta t^4)$ — giúp bộ lấy mẫu Diffusion (DDIM, DPM-Solver) sinh ảnh sắc nét chỉ trong 10–25 bước.',
       p1En: 'Nonlinear ODEs are integrated numerically: **Euler** has $O(\\Delta t)$ global error, while **RK4** (Equation 26.2.1) evaluates four slopes per step to achieve $O(\\Delta t^4)$ accuracy—enabling fast Diffusion/Flow samplers in 10–25 steps.',
       eq1: '\\mathbf{h}_{n+1} = \\mathbf{h}_n + \\frac{\\Delta t}{6}(k_1 + 2k_2 + 2k_3 + k_4).',

@@ -1,6 +1,6 @@
 /* =========================================================================
- * D2L FULL CONTENT — LANGUAGE MODELS (CHƯƠNG 18 & 19) + IMAGE MODELS (CHƯƠNG 20)
- * ĐẦY ĐỦ 100% CÁC MỤC TỪ D2L.AI · SONG NGỮ TIẾNG VIỆT & TIẾNG ANH · PYTORCH
+ * D2L FULL CONTENT — LANGUAGE MODELS (CHƯƠNG 18 và 19) + IMAGE MODELS (CHƯƠNG 20)
+ * ĐẦY ĐỦ 100% CÁC MỤC TỪ D2L.AI · SONG NGỮ TIẾNG VIỆT và TIẾNG ANH · PYTORCH
  * ========================================================================= */
 (function () {
   window.ML = window.ML || { parts: [], lessons: [] };
@@ -178,7 +178,7 @@ def skip_gram(center, contexts_and_negatives, embed_v, embed_u):
     u = embed_u(contexts_and_negatives)
     return torch.bmm(v, u.permute(0, 2, 1))
 
-# Mã tham khảo: huấn luyện với SigmoidBCELoss có mask & tối ưu Adam`
+# Mã tham khảo: huấn luyện với SigmoidBCELoss có mask và tối ưu Adam`
             }
           ]
         }
@@ -216,7 +216,7 @@ print("GloVe weight h(40):", h_val)`,
     }),
 
     makeLesson({
-      id: 'd2l-18-6', part: 'part-18', num: '18.6', core: false, tag: 'D2L 18.6 · fastText & BPE',
+      id: 'd2l-18-6', part: 'part-18', num: '18.6', core: false, tag: 'D2L 18.6 · fastText and BPE',
       title: 'Nhúng từ con (Subword Embedding)', titleEn: 'Subword Embedding',
       sections: [
         {
@@ -477,7 +477,7 @@ print("1D Cross-Correlation:", out, "| Max-Over-Time:", max(out))`,
     }),
 
     makeLesson({
-      id: 'd2l-19-4', part: 'part-19', num: '19.4', core: false, tag: 'D2L 19.4 · NLI & SNLI',
+      id: 'd2l-19-4', part: 'part-19', num: '19.4', core: false, tag: 'D2L 19.4 · NLI and SNLI',
       title: 'Suy luận ngôn ngữ tự nhiên và tập dữ liệu', titleEn: 'Natural Language Inference and the Dataset',
       sections: [
         {
@@ -819,7 +819,7 @@ def bbox_predictor(num_inputs, num_anchors):
       summaryEn: 'SSD achieves real-time detection by attaching lightweight 3×3 convolutional prediction heads across multiple feature-map scales.'
     }),
 
-    /* 20.8 (bai-13 Faster R-CNN), 20.8b (bai-14 YOLO), 20.9 (bai-15 Semantic Segmentation & U-Net) đã có đầy đủ trong sách! */
+    /* 20.8 (bai-13 Faster R-CNN), 20.8b (bai-14 YOLO), 20.9 (bai-15 Semantic Segmentation và U-Net) đã có đầy đủ trong sách! */
 
     makeLesson({
       id: 'd2l-20-10', part: 'part-20', num: '20.10', core: true, tag: 'D2L 20.10 · Transposed Conv',

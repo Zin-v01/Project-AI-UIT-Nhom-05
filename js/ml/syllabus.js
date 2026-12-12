@@ -1,5 +1,5 @@
 /* =========================================================================
- * CẤU TRÚC NHÓM CHƯƠNG & ĐỀ CƯƠNG MÔN HỌC CS114 – MACHINE LEARNING
+ * CẤU TRÚC NHÓM CHƯƠNG và ĐỀ CƯƠNG MÔN HỌC CS114 – MACHINE LEARNING
  * ========================================================================= */
 window.ML = window.ML || { parts: [], lessons: [], syllabus: null, docs: [] };
 
@@ -34,13 +34,13 @@ ML.docs = [
     file: 'HocLieu/ML/DeCuongMonHoc.pdf',
     pages: 9,
     quickJumps: [
-      { label: 'Mục tiêu & Đầu ra', page: 2 },
-      { label: 'Đánh giá & Tài liệu', page: 3 },
+      { label: 'Mục tiêu và Đầu ra', page: 2 },
+      { label: 'Đánh giá và Tài liệu', page: 3 },
       { label: 'Tiết T1 – T6', page: 4 },
-      { label: 'Tiết T7 – T18 & TH-B1', page: 5 },
+      { label: 'Tiết T7 – T18 và TH-B1', page: 5 },
       { label: 'Tiết T19 – T30', page: 6 },
-      { label: 'Tiết T31 – T43 & TH-B2, B3', page: 7 },
-      { label: 'Tiết T45 & MOOC', page: 8 }
+      { label: 'Tiết T31 – T43 và TH-B2, B3', page: 7 },
+      { label: 'Tiết T45 và MOOC', page: 8 }
     ]
   },
   {
@@ -172,21 +172,21 @@ ML.syllabus = {
     'Sử dụng GitHub để lưu trữ bài tập và đồ án cuối kỳ.'
   ],
   schedule: [
-    { period: 'T1', title: 'Tổ chức lớp và Giới thiệu môn học', topics: ['Mục tiêu, chuẩn đầu ra, cách đánh giá', 'WeCode, tài liệu & phương pháp tự học'], lessons: ['bai-0'] },
-    { period: 'T2 – T6', title: 'Giới thiệu về Máy học', topics: ['Định nghĩa & Ứng dụng ML', 'ML vs Lập trình thông thường', 'Supervised vs Unsupervised & Quiz 01'], lessons: ['bai-0'] },
-    { period: 'T7 – T9', title: 'ML Pipeline và Feature Engineering', topics: ['Quy trình xây dựng ứng dụng ML', 'Thách thức ML, AutoML & Chế tác đặc trưng'], lessons: ['bai-0', 'bai-12'] },
+    { period: 'T1', title: 'Tổ chức lớp và Giới thiệu môn học', topics: ['Mục tiêu, chuẩn đầu ra, cách đánh giá', 'WeCode, tài liệu và phương pháp tự học'], lessons: ['bai-0'] },
+    { period: 'T2 – T6', title: 'Giới thiệu về Máy học', topics: ['Định nghĩa và Ứng dụng ML', 'ML vs Lập trình thông thường', 'Supervised vs Unsupervised và Quiz 01'], lessons: ['bai-0'] },
+    { period: 'T7 – T9', title: 'ML Pipeline và Feature Engineering', topics: ['Quy trình xây dựng ứng dụng ML', 'Thách thức ML, AutoML và Chế tác đặc trưng'], lessons: ['bai-0', 'bai-12'] },
     { period: 'TH-B1', title: 'Thực hành 1: Môi trường và Python', topics: ['Google Colab, Jupyter Notebook, Anaconda', 'Python cơ bản, NumPy, SciPy, Pandas, Matplotlib'], lessons: ['bai-1', 'bai-2'] },
     { period: 'T10 – T18', title: 'Ứng dụng minh họa và Triển khai', topics: ['Classification CV (MNIST), NLP (bình luận), Regression (giá nhà)', 'Thu thập, khảo sát, chia Train/Test, đánh giá'], lessons: ['bai-3', 'bai-9', 'bai-18'] },
-    { period: 'T19 – T24', title: 'Regression', topics: ['Model Representation, Hypothesis, Cost Function', 'Gradient Descent & Giải bằng Đại số tuyến tính'], lessons: ['bai-3'] },
+    { period: 'T19 – T24', title: 'Regression', topics: ['Model Representation, Hypothesis, Cost Function', 'Gradient Descent và Giải bằng Đại số tuyến tính'], lessons: ['bai-3'] },
     { period: 'T25 – T28', title: 'Logistic Regression và Regularization', topics: ['Sigmoid, Binary Cross-Entropy, Chain Rule', 'Overfitting vs Underfitting, Regularization, Hyperparameters'], lessons: ['bai-4', 'bai-12'] },
-    { period: 'T29 – T30', title: 'Support Vector Machine (SVM)', topics: ['Maximum Margin, Support Vectors', 'Soft-Margin, Hinge Loss & Kernel Trick'], lessons: ['bai-4b'] },
+    { period: 'T29 – T30', title: 'Support Vector Machine (SVM)', topics: ['Maximum Margin, Support Vectors', 'Soft-Margin, Hinge Loss and Kernel Trick'], lessons: ['bai-4b'] },
     { period: 'TH-B2', title: 'Thực hành 2: Supervised Learning', topics: ['Cài đặt Linear Regression, Logistic Regression, SVM'], lessons: ['bai-3', 'bai-4', 'bai-4b'] },
     { period: 'T31 – T33', title: 'Unsupervised Learning', topics: ['Clustering – K-Means', 'Dimensionality Reduction – PCA'], lessons: ['bai-4c'] },
-    { period: 'T34 – T36', title: 'Neural Network và Deep Learning', topics: ['Feedforward Neural Network & Bài toán XOR', 'Backpropagation & CNN cơ bản'], lessons: ['bai-5', 'bai-6', 'bai-8'] },
-    { period: 'T37 – T39', title: 'Recommendation và Anomaly Detection', topics: ['Content-based & Collaborative Filtering', 'Gaussian Anomaly Detection'], lessons: ['bai-23'] },
-    { period: 'TH-B3', title: 'Thực hành 3: RecSys và Anomaly', topics: ['Cài đặt Recommendation System & Anomaly Detection'], lessons: ['bai-23'] },
-    { period: 'T40 – T42', title: 'Đồ án cuối kỳ (Capstone Project)', topics: ['CV, NLP, Speech Recognition', 'Thiết kế Pipeline & Ceiling Analysis'], lessons: ['bai-10', 'bai-11', 'bai-13', 'bai-14', 'bai-15', 'bai-23'] },
-    { period: 'T43 – T45', title: 'Advanced Topics (Seminar)', topics: ['Large Scale ML, Reinforcement Learning, Attention & GAN'], lessons: ['bai-19', 'bai-20', 'bai-23'] }
+    { period: 'T34 – T36', title: 'Neural Network và Deep Learning', topics: ['Feedforward Neural Network và Bài toán XOR', 'Backpropagation và CNN cơ bản'], lessons: ['bai-5', 'bai-6', 'bai-8'] },
+    { period: 'T37 – T39', title: 'Recommendation và Anomaly Detection', topics: ['Content-based và Collaborative Filtering', 'Gaussian Anomaly Detection'], lessons: ['bai-23'] },
+    { period: 'TH-B3', title: 'Thực hành 3: RecSys và Anomaly', topics: ['Cài đặt Recommendation System và Anomaly Detection'], lessons: ['bai-23'] },
+    { period: 'T40 – T42', title: 'Đồ án cuối kỳ (Capstone Project)', topics: ['CV, NLP, Speech Recognition', 'Thiết kế Pipeline và Ceiling Analysis'], lessons: ['bai-10', 'bai-11', 'bai-13', 'bai-14', 'bai-15', 'bai-23'] },
+    { period: 'T43 – T45', title: 'Advanced Topics (Seminar)', topics: ['Large Scale ML, Reinforcement Learning, Attention and GAN'], lessons: ['bai-19', 'bai-20', 'bai-23'] }
   ],
   references: [
     { title: 'Hands-On Machine Learning with Scikit-Learn và TensorFlow – Aurélien Géron', url: 'https://github.com/ageron/handson-ml' },

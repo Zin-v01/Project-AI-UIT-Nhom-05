@@ -183,7 +183,7 @@
         <line x1="530" y1="82" x2="554" y2="82" stroke="#2b6cb0" stroke-width="1.6" marker-end="url(#d2lBlueArr)"/>
       </svg>`,
 
-    /* Reshape & Slicing (D2L 1.1) */
+    /* Reshape and Slicing (D2L 1.1) */
     'tensor-reshape-slice': `
       <svg viewBox="0 0 680 176" class="d2l-svg d2l-svg-clean" role="img" aria-label="Reshape và Indexing trên Tensor">
         ${MARKERS}
@@ -406,7 +406,7 @@
         <text x="248" y="14" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2f855a">Residual Connection (x + Sublayer(x))</text>
       </svg>`,
 
-    /* Diffusion & RL MDP Loop (D2L Ch. 14-17) */
+    /* Diffusion and RL MDP Loop (D2L Ch. 14-17) */
     'diffusion-rl-loop': `
       <svg viewBox="0 0 660 154" class="d2l-svg d2l-svg-clean" role="img" aria-label="Mô hình khuếch tán Diffusion và vòng lặp Học tăng cường MDP">
         ${MARKERS}
@@ -440,7 +440,7 @@
         </g>
       </svg>`,
 
-    /* Word2Vec Skip-Gram & BERT Masked LM (Ch. 18) */
+    /* Word2Vec Skip-Gram and BERT Masked LM (Ch. 18) */
     'word2vec-bert': `
       <svg viewBox="0 0 680 185" class="d2l-svg d2l-svg-clean" role="img" aria-label="Skip-Gram Word2Vec và BERT Masked Language Modeling">
         ${MARKERS}
@@ -473,11 +473,11 @@
         </g>
       </svg>`,
 
-    /* Object Detection Bounding Box & IoU (Ch. 20) */
+    /* Object Detection Bounding Box and IoU (Ch. 20) */
     'object-detection-iou': `
       <svg viewBox="0 0 640 190" class="d2l-svg d2l-svg-clean" role="img" aria-label="Hộp giới hạn, Anchor Boxes và chỉ số IoU">
         ${MARKERS}
-        <!-- Left: Anchor & GT Box -->
+        <!-- Left: Anchor and GT Box -->
         <g transform="translate(26,18)">
           <rect x="0" y="0" width="230" height="150" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
           <rect x="44" y="28" width="112" height="92" fill="rgba(43,108,176,0.14)" stroke="#2b6cb0" stroke-width="2.2"/>
@@ -500,7 +500,7 @@
         </g>
       </svg>`,
 
-    /* Transposed Convolution & FCN (Ch. 20) */
+    /* Transposed Convolution and FCN (Ch. 20) */
     'transposed-conv-fcn': `
       <svg viewBox="0 0 660 156" class="d2l-svg d2l-svg-clean" role="img" aria-label="Mạng FCN và Tích chập chuyển vị Transposed Convolution">
         ${MARKERS}
@@ -529,7 +529,7 @@
         <text x="608" y="88" text-anchor="middle" font-size="10" font-family="monospace" fill="#475569">C×H×W</text>
       </svg>`,
 
-    /* Eigendecomposition & SVD Geometry (Ch. 21) */
+    /* Eigendecomposition and SVD Geometry (Ch. 21) */
     'eigenvector-svd': `
       <svg viewBox="0 0 640 190" class="d2l-svg d2l-svg-clean" role="img" aria-label="Biến đổi hình tròn đơn vị thành hình elip qua phân rã SVD">
         ${MARKERS}
@@ -587,7 +587,7 @@
         </g>
       </svg>`,
 
-    /* Information Theory Venn & KL (Ch. 25) */
+    /* Information Theory Venn and KL (Ch. 25) */
     'kl-entropy-info': `
       <svg viewBox="0 0 640 178" class="d2l-svg d2l-svg-clean" role="img" aria-label="Sơ đồ Entropy H(X), H(Y) và Thông tin tương hỗ I(X;Y)">
         <g transform="translate(46,16)">
@@ -610,7 +610,7 @@
         </g>
       </svg>`,
 
-    /* Neural ODE & Probability Flow (Ch. 26) */
+    /* Neural ODE and Probability Flow (Ch. 26) */
     'neural-ode-flow': `
       <svg viewBox="0 0 650 164" class="d2l-svg d2l-svg-clean" role="img" aria-label="Quỹ đạo liên tục Neural ODE và Dòng xác suất Diffusion">
         ${MARKERS}

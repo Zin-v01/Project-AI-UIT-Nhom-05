@@ -1,7 +1,7 @@
 /* =========================================================================
  * D2L FULL CONTENT — CÔNG CỤ CHO HỌC SÂU (CHƯƠNG 27: 27.1–27.10)
- *                  & ATTIC (CHƯƠNG 28 GP, CHƯƠNG 29 HPO, CHƯƠNG 30 RECSYS)
- * ĐẦY ĐỦ 100% CÁC MỤC TỪ D2L.AI & VI.D2L.AI · SONG NGỮ TIẾNG VIỆT & TIẾNG ANH
+ *                  và ATTIC (CHƯƠNG 28 GP, CHƯƠNG 29 HPO, CHƯƠNG 30 RECSYS)
+ * ĐẦY ĐỦ 100% CÁC MỤC TỪ D2L.AI và VI.D2L.AI · SONG NGỮ TIẾNG VIỆT và TIẾNG ANH
  * ========================================================================= */
 (function () {
   window.ML = window.ML || { parts: [], lessons: [] };
@@ -72,7 +72,7 @@ print("Total cells:", len(cells), "| Code cells:", n_code)`,
       summaryEn: 'Jupyter Notebooks are the standard interactive environment for reproducible deep learning experiments.'
     },
     {
-      part: 'part-27', num: '27.2', core: true, tag: 'D2L 27.2 · Colab & Kaggle',
+      part: 'part-27', num: '27.2', core: true, tag: 'D2L 27.2 · Colab and Kaggle',
       title: 'Colab và Kaggle', titleEn: 'Colab and Kaggle',
       secTitle: 'Khai thác GPU/TPU miễn phí trên Google Colab và Kaggle Notebooks',
       secTitleEn: 'Running Free Cloud GPUs/TPUs on Google Colab and Kaggle',
@@ -124,7 +124,7 @@ print("On-demand 24h ($):", hourly_on_demand * hours, "| Spot 24h ($):", hourly_
       title: 'Hệ sinh thái', titleEn: 'Ecosystem',
       secTitle: 'PyTorch, Hugging Face, TorchVision, TIMM, Weights và Biases và AMP',
       secTitleEn: 'PyTorch, Hugging Face, TorchVision, TIMM, Experiment Tracking and AMP',
-      p1: 'Hệ sinh thái Học sâu hiện đại xoay quanh **PyTorch 2.x** (`torch.compile`, `torch.amp.autocast`), **Hugging Face** (`transformers`, `datasets`, `peft`, `accelerate`) cho ngôn ngữ và đa phương thức, **torchvision / timm** cho thị giác máy tính, cùng công cụ theo dõi thực nghiệm (**TensorBoard / Weights & Biases**).',
+      p1: 'Hệ sinh thái Học sâu hiện đại xoay quanh **PyTorch 2.x** (`torch.compile`, `torch.amp.autocast`), **Hugging Face** (`transformers`, `datasets`, `peft`, `accelerate`) cho ngôn ngữ và đa phương thức, **torchvision / timm** cho thị giác máy tính, cùng công cụ theo dõi thực nghiệm (**TensorBoard / Weights và Biases**).',
       p1En: 'Modern deep learning revolves around **PyTorch 2.x** (`torch.compile`, AMP), **Hugging Face** (`transformers`, `datasets`, `peft`), **torchvision / timm** for vision, and experiment trackers (**TensorBoard / W&B**).',
       refCode: `import torch
 # Kết hợp AMP bfloat16 + torch.compile tăng tốc huấn luyện PyTorch 2.x
@@ -170,7 +170,7 @@ print("7B Model Weights -> FP16 (GB):", fp16_gb, "| INT8:", int8_gb, "| INT4:", 
       title: 'Hướng dẫn đóng góp', titleEn: 'Contributor Guide',
       secTitle: 'Quy trình Git/GitHub, Pull Request, Tái lập mã nguồn và Kiểm thử tài liệu',
       secTitleEn: 'Git/GitHub Workflow, Pull Requests, Reproducibility and Documentation Testing',
-      p1: 'Đóng góp hiệu quả cho các dự án mã nguồn mở Học sâu (như PyTorch, D2L, Hugging Face) tuân theo quy trình chuẩn: Fork & tạo nhánh tính năng (`git checkout -b fix-typo`), cố định hạt giống ngẫu nhiên (`torch.manual_seed`), tuân thủ chuẩn mã PEP-8, chạy unit test tự động, và gửi **Pull Request** kèm mô tả rõ ràng nguyên nhân và kết quả kiểm chứng.',
+      p1: 'Đóng góp hiệu quả cho các dự án mã nguồn mở Học sâu (như PyTorch, D2L, Hugging Face) tuân theo quy trình chuẩn: Fork và tạo nhánh tính năng (`git checkout -b fix-typo`), cố định hạt giống ngẫu nhiên (`torch.manual_seed`), tuân thủ chuẩn mã PEP-8, chạy unit test tự động, và gửi **Pull Request** kèm mô tả rõ ràng nguyên nhân và kết quả kiểm chứng.',
       p1En: 'Open-source ML contribution follows a clean workflow: branch per change, fix random seeds for reproducibility, follow PEP-8 style, run automated tests, and open focused Pull Requests documenting motivation and verification.',
       summary: 'Mã nguồn sạch, dễ đọc, có kiểm thử tự động và tái lập được giúp nghiên cứu Học sâu lan tỏa bền vững trong cộng đồng.',
       summaryEn: 'Clean, tested, reproducible pull requests sustain open-source deep learning research.'
@@ -206,7 +206,7 @@ class BaseModule(nn.Module):
         rows: [
           ['`d2l.HyperParameters`', 'Tự động lưu toàn bộ siêu tham số hàm khởi tạo vào `self`', '[Mục 2.4](#/lesson/bai-2-4)'],
           ['`d2l.ProgressBoard`', 'Vẽ trực tiếp đường cong loss / accuracy theo thời gian thực', '[Mục 2.4](#/lesson/bai-2-4)'],
-          ['`d2l.Trainer`', 'Điều phối vòng lặp huấn luyện, cắt gradient & đa GPU', '[Mục 2.5](#/lesson/bai-2-5)'],
+          ['`d2l.Trainer`', 'Điều phối vòng lặp huấn luyện, cắt gradient và đa GPU', '[Mục 2.5](#/lesson/bai-2-5)'],
           ['`d2l.SyntheticRegressionData`', 'Sinh dữ liệu hồi quy tuyến tính tổng hợp kèm nhiễu Gauss', '[Mục 2.2](#/lesson/bai-2-2)'],
           ['`d2l.FashionMNIST`', 'Tải và biến đổi bộ ảnh phân loại Fashion-MNIST', '[Mục 3.2](#/lesson/bai-3-2)'],
           ['`d2l.Animator` / `d2l.Timer`', 'Đo thời gian thực thi và biểu diễn đồ thị huấn luyện', '[Mục 27.9](#/lesson/d2l-27-9)']
@@ -415,7 +415,7 @@ class AutoRec(nn.Module):
       summaryEn: 'AutoRec introduces nonlinear representation learning to rating prediction, outperforming purely linear MF.'
     },
     {
-      part: 'part-30', num: '30.5', core: true, tag: 'D2L 30.5 · Attic · BPR & Hinge',
+      part: 'part-30', num: '30.5', core: true, tag: 'D2L 30.5 · Attic · BPR and Hinge',
       title: 'Xếp hạng cá nhân hóa cho Hệ thống gợi ý', titleEn: 'Personalized Ranking for Recommender Systems',
       secTitle: 'Hàm mất mát cặp BPR (Bayesian Personalized Ranking) và Hinge Loss trên phản hồi ẩn',
       secTitleEn: 'Pairwise BPR Loss and Hinge Ranking Loss for Implicit Feedback',
@@ -486,7 +486,7 @@ print("FM 2nd-order interaction (O(kd) trick):", fm_inter.item())`,
       title: 'Máy phân rã sâu (DeepFM)', titleEn: 'Deep Factorization Machines',
       secTitle: 'Kiến trúc End-to-End kết hợp FM bậc 2 và Mạng sâu bậc cao dùng chung Embedding',
       secTitleEn: 'End-to-End Architecture Sharing Embeddings Across FM and Deep MLP',
-      p1: '**DeepFM** (Guo et al., 2017) kết hợp song song thành phần **FM** (học tự động tương tác bậc 1 và bậc 2) với một mạng **Deep MLP** (học tương tác phi tuyến bậc cao) trên **cùng một tầng nhúng đặc trưng dùng chung** (Phương trình (30.10.1)) — loại bỏ hoàn toàn công đoạn thiết kế đặc trưng chéo thủ công (manual feature engineering) của Wide & Deep.',
+      p1: '**DeepFM** (Guo et al., 2017) kết hợp song song thành phần **FM** (học tự động tương tác bậc 1 và bậc 2) với một mạng **Deep MLP** (học tương tác phi tuyến bậc cao) trên **cùng một tầng nhúng đặc trưng dùng chung** (Phương trình (30.10.1)) — loại bỏ hoàn toàn công đoạn thiết kế đặc trưng chéo thủ công (manual feature engineering) của Wide và Deep.',
       p1En: '**DeepFM** jointly trains an **FM** component (low-order interactions) and a **Deep MLP** (high-order nonlinear interactions) atop a **shared raw feature embedding layer** (Equation 30.10.1), requiring zero manual feature engineering.',
       eq1: '\\hat{y}_{\\mathrm{CTR}} = \\sigma\\big(y_{\\mathrm{FM}}(\\mathbf{x}) + y_{\\mathrm{Deep}}(\\mathbf{x})\\big).',
       code: `import torch

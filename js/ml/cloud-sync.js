@@ -1,5 +1,5 @@
 /* =========================================================================
- * ML STUDY – LOCAL-FIRST STORE & SUPABASE FREE-TIER CLOUD SYNC
+ * ML STUDY – LOCAL-FIRST STORE AND SUPABASE FREE-TIER CLOUD SYNC
  * - Mặc định lưu tức thì vào localStorage (0ms, offline 100%).
  * - Khi người dùng cấu hình Supabase URL + Anon Key (tại nút ☁ Đồng bộ hoặc
  *   window.ML_SUPABASE_CONFIG), tự động đồng bộ Tiến độ, Bookmarks, Ghi chú

@@ -1,7 +1,7 @@
 {
-  "name": "ML Study – Machine Learning & Deep Learning",
+  "name": "ML Study – Machine Learning and Deep Learning",
   "short_name": "ML Study",
-  "description": "Hệ thống học tập Machine Learning & Deep Learning song ngữ Việt–Anh với KaTeX, PyTorch và Minh họa thuật toán tương tác.",
+  "description": "Hệ thống học tập Machine Learning và Deep Learning song ngữ Việt–Anh với KaTeX, PyTorch và Minh họa thuật toán tương tác.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",

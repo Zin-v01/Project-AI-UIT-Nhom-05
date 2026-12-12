@@ -1,5 +1,5 @@
 /* =========================================================================
- * DANH MỤC TÀI LIỆU THAM KHẢO [1]–[28] & LIÊN KẾT GITHUB TỪ SÁCH
+ * DANH MỤC TÀI LIỆU THAM KHẢO [1]–[28] và LIÊN KẾT GITHUB TỪ SÁCH
  * "Deep Learning cơ bản – v2" (Nguyễn Thanh Tuấn)
  * ========================================================================= */
 window.ML = window.ML || { parts: [], lessons: [] };

@@ -6,7 +6,7 @@
  *  - Type / Decl keywords (struct, int, void, nullptr, class, let, fn, def): #0000ff (xanh dương)
  *  - Types / Classes / Namespaces (Node, std, vector, String, BinaryHeap...): #267f99 (xanh ngọc)
  *  - Functions (initNode, hanoi, quickSort, main...): #795e26 (nâu vàng)
- *  - Strings & <headers>: #a31515 (đỏ gạch)
+ *  - Strings và <headers>: #a31515 (đỏ gạch)
  *  - Comments (// ..., # ..., block comments): #008000 (xanh lá)
  *  - Numbers: #098658 (xanh lục đậm)
  * ========================================================================= */
@@ -182,7 +182,7 @@
         i++;
         continue;
       }
-      // Operators & symbols (including arrows ->, <-, ←, →)
+      // Operators and symbols (including arrows ->, <-, ←, →)
       if (isCStyle && ch === '-' && next === '>') {
         out += `<span class="tk-op">-&gt;</span>`;
         i += 2;

@@ -1,7 +1,7 @@
 /* =========================================================================
  * ML STUDY – HỆ THỐNG MINH HỌA THUẬT TOÁN TƯƠNG TÁC v2 (js/ml/viz-v2.js)
  * 12 mô-đun trực quan hóa thời gian thực (SVG + Canvas 60fps + KaTeX)
- * Song ngữ VI / EN · Sáng & Tối · Gắn trong bài học & Trang Hub #/visuals
+ * Song ngữ VI / EN · Sáng và Tối · Gắn trong bài học và Trang Hub #/visuals
  * ========================================================================= */
 (function () {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -23,7 +23,7 @@
       : { bg: '#ffffff', grid: '#eef2f6', axis: '#94a3b8', text: '#0f172a', muted: '#64748b', blue: '#0d85e6', orange: '#d97706', green: '#059669', red: '#dc2626', purple: '#7c3aed' };
   }
 
-  /* Giải hệ tuyến tính Ax = b bằng khử Gauss có chọn trụ (dùng cho Ridge & GP Posterior) */
+  /* Giải hệ tuyến tính Ax = b bằng khử Gauss có chọn trụ (dùng cho Ridge và GP Posterior) */
   function solveLinear(A, b) {
     const n = b.length;
     const M = A.map((row, i) => [...row, b[i]]);
@@ -128,7 +128,7 @@
       </div>`;
   }
 
-  /* ==================== 1. VECTOR PROJECTION & L1/L2 ==================== */
+  /* ==================== 1. VECTOR PROJECTION and L1/L2 ==================== */
   function mountVecProj(el, item) {
     let angX = 18, lenX = 3.2, angY = 64, lenY = 3.0, showBall = true;
     el.innerHTML = frameHtml(item, `
@@ -138,7 +138,7 @@
           <div class="v2-ctrl"><label>${L('Góc vector x', 'Angle of x')}: <b id="vAx">18°</b></label><input type="range" id="rAx" min="-150" max="150" value="18"></div>
           <div class="v2-ctrl"><label>${L('Góc vector y', 'Angle of y')}: <b id="vAy">64°</b></label><input type="range" id="rAy" min="-150" max="150" value="64"></div>
           <div class="v2-ctrl"><label>${L('Độ dài ||y||₂', 'Length ||y||₂')}: <b id="vLy">3.0</b></label><input type="range" id="rLy" min="1" max="4.2" step="0.1" value="3.0"></div>
-          <label class="v2-check"><input type="checkbox" id="cBall" checked> ${L('Hiện hình cầu đơn vị L₁ (thoi) & L₂ (tròn)', 'Show L₁ diamond & L₂ circle')}</label>
+          <label class="v2-check"><input type="checkbox" id="cBall" checked> ${L('Hiện hình cầu đơn vị L₁ (thoi) và L₂ (tròn)', 'Show L₁ diamond and L₂ circle')}</label>
           <div class="v2-math" id="vVecMath"></div>
           <div class="v2-metrics" id="vVecMet"></div>
         </div>
@@ -197,7 +197,7 @@
     render();
   }
 
-  /* ==================== 2. LINEAR REGRESSION & GRADIENT DESCENT ==================== */
+  /* ==================== 2. LINEAR REGRESSION and GRADIENT DESCENT ==================== */
   function mountLinReg(el, item) {
     let pts = [[1, 1.8], [2, 2.7], [3, 3.1], [4, 4.4], [5, 4.9], [6, 6.2], [7, 6.8], [8, 7.6]];
     let w = 0.2, b = 0.5, lr = 0.02, wd = 0.0, step = 0, timer = null;
@@ -319,7 +319,7 @@
     render();
   }
 
-  /* ==================== 3. LOGISTIC SIGMOID & ROC/AUC ==================== */
+  /* ==================== 3. LOGISTIC SIGMOID and ROC/AUC ==================== */
   function mountLogRegRoc(el, item) {
     const scores = [
       [0.08, 0], [0.14, 0], [0.21, 0], [0.28, 0], [0.35, 0], [0.42, 1], [0.46, 0],
@@ -367,8 +367,8 @@
       const sx = p => 25 + p * 170;
       el.querySelector('#rocSvg').innerHTML = `
         <rect width="430" height="270" fill="${C.bg}" rx="8"/>
-        <!-- Left: Sigmoid & threshold -->
-        <text x="110" y="24" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="700">${L('Xác suất σ(z) & Ngưỡng τ', 'Probabilities σ(z) & Threshold τ')}</text>
+        <!-- Left: Sigmoid and threshold -->
+        <text x="110" y="24" text-anchor="middle" fill="${C.text}" font-size="11.5" font-weight="700">${L('Xác suất σ(z) và Ngưỡng τ', 'Probabilities σ(z) and Threshold τ')}</text>
         <line x1="25" y1="225" x2="195" y2="225" stroke="${C.axis}"/>
         <path d="${Array.from({ length: 40 }, (_, i) => {
           const u = i / 39; const z = (u - 0.5) * 10; const sig = 1 / (1 + Math.exp(-z));
@@ -398,11 +398,11 @@
     render();
   }
 
-  /* ==================== 4. BACKPROPAGATION & AUTOGRAD DAG ==================== */
+  /* ==================== 4. BACKPROPAGATION and AUTOGRAD DAG ==================== */
   function mountBackpropDag(el, item) {
     let x = 2.0, w = 1.5, b = -0.5, y = 4.0, step = 6;
-    const STEPS_VI = ['1. Forward: u = w·x', '2. Forward: ŷ = u + b', '3. Forward: L = (ŷ − y)²', '4. Backward: dL/dŷ = 2(ŷ − y)', '5. Backward: dL/db & dL/du', '6. Backward: dL/dw = x·dL/du'];
-    const STEPS_EN = ['1. Forward: u = w·x', '2. Forward: ŷ = u + b', '3. Forward: L = (ŷ − y)²', '4. Backward: dL/dŷ = 2(ŷ − y)', '5. Backward: dL/db & dL/du', '6. Backward: dL/dw = x·dL/du'];
+    const STEPS_VI = ['1. Forward: u = w·x', '2. Forward: ŷ = u + b', '3. Forward: L = (ŷ − y)²', '4. Backward: dL/dŷ = 2(ŷ − y)', '5. Backward: dL/db and dL/du', '6. Backward: dL/dw = x·dL/du'];
+    const STEPS_EN = ['1. Forward: u = w·x', '2. Forward: ŷ = u + b', '3. Forward: L = (ŷ − y)²', '4. Backward: dL/dŷ = 2(ŷ − y)', '5. Backward: dL/db and dL/du', '6. Backward: dL/dw = x·dL/du'];
     el.innerHTML = frameHtml(item, `
       <div class="v2-toolbar">
         <button type="button" class="v2-btn v2-btn-pri" id="bpNext">⏭ ${L('Bước tiếp', 'Next step')}</button>
@@ -574,7 +574,7 @@
           <div class="v2-legend" id="opLeg"></div>
         </div>
       </div>
-      <div class="v2-foot">${L('Quan sát SGD dao động mạnh qua lại hai vách thung lũng trong khi AdamW & Momentum tiến thẳng về cực tiểu (0, 0).', 'Notice SGD oscillating across steep walls while Momentum and AdamW glide smoothly toward (0, 0).')}</div>
+      <div class="v2-foot">${L('Quan sát SGD dao động mạnh qua lại hai vách thung lũng trong khi AdamW và Momentum tiến thẳng về cực tiểu (0, 0).', 'Notice SGD oscillating across steep walls while Momentum and AdamW glide smoothly toward (0, 0).')}</div>
     `);
     const can = el.querySelector('#opCan'), ctx = can.getContext('2d');
     const stepAll = () => {
@@ -634,7 +634,7 @@
     render();
   }
 
-  /* ==================== 7. SELF-ATTENTION & CAUSAL MASK ==================== */
+  /* ==================== 7. SELF-ATTENTION and CAUSAL MASK ==================== */
   function mountAttnMatrix(el, item) {
     const tokens = ['The', 'cat', 'sat', 'on', 'mat'];
     const rawScores = [
@@ -692,7 +692,7 @@
     render();
   }
 
-  /* ==================== 8. SVM MAXIMUM MARGIN & RBF KERNEL ==================== */
+  /* ==================== 8. SVM MAXIMUM MARGIN and RBF KERNEL ==================== */
   function mountSvm(el, item) {
     let kernel = 'rbf', gamma = 1.6, addClass = 1;
     let pts = [
@@ -760,7 +760,7 @@
     render();
   }
 
-  /* ==================== 9. K-MEANS VORONOI & PCA ==================== */
+  /* ==================== 9. K-MEANS VORONOI and PCA ==================== */
   function mountKMeansPca(el, item) {
     const pts = [
       [-1.7, -1.0], [-1.3, -0.7], [-1.5, -1.3], [-1.1, -1.1],
@@ -853,7 +853,7 @@
     render();
   }
 
-  /* ==================== 10. BIAS-VARIANCE & POLYNOMIAL OVERFITTING ==================== */
+  /* ==================== 10. BIAS-VARIANCE and POLYNOMIAL OVERFITTING ==================== */
   function mountBiasVar(el, item) {
     const train = [[-0.95, -0.45], [-0.7, -0.78], [-0.45, -0.72], [-0.2, -0.35], [0.05, 0.15], [0.3, 0.72], [0.55, 0.88], [0.8, 0.55], [0.95, 0.12]];
     const val = [[-0.82, -0.62], [-0.32, -0.82], [0.18, 0.52], [0.68, 0.78]];
@@ -918,7 +918,7 @@
       el.querySelector('#bvFoot').textContent = deg <= 2
         ? L('Bậc thấp → Underfitting (Bias cao).', 'Low degree → Underfitting (High Bias).')
         : (deg >= 7 && lam < 0.005
-          ? L('Bậc cao & phạt nhỏ → Overfitting (Train MSE ≈ 0 nhưng Val MSE vọt lên!).', 'High degree & tiny λ → Overfitting (Train MSE ≈ 0 while Val MSE spikes!).')
+          ? L('Bậc cao và phạt nhỏ → Overfitting (Train MSE ≈ 0 nhưng Val MSE vọt lên!).', 'High degree và tiny λ → Overfitting (Train MSE ≈ 0 while Val MSE spikes!).')
           : L('Cân bằng tốt giữa Bias và Variance — đường dự đoán bám sát hàm thật sin(πx).', 'Well-balanced Bias–Variance trade-off closely tracking true sin(πx).'));
     };
     el.querySelector('#rBvD').addEventListener('input', e => { deg = +e.target.value; el.querySelector('#vBvD').textContent = deg; render(); });
@@ -1001,7 +1001,7 @@
     render();
   }
 
-  /* ==================== 12. DIFFUSION & FLOW MATCHING ==================== */
+  /* ==================== 12. DIFFUSION and FLOW MATCHING ==================== */
   function mountDiffFlow(el, item) {
     // Deterministic two-moons data x0 + Gaussian endpoints x1
     const N = 64;

@@ -1,7 +1,7 @@
 /* =========================================================================
- * KHO TRI THỨC & BỘ MÁY TRA CỨU MACHINE LEARNING (js/ml/knowledge.js)
+ * KHO TRI THỨC và BỘ MÁY TRA CỨU MACHINE LEARNING (js/ml/knowledge.js)
  * Tuân thủ 3 nguyên tắc tra cứu:
- *  1. Tra cứu theo nội dung bài học (Phần & mục con trong sách + CS114)
+ *  1. Tra cứu theo nội dung bài học (Phần và mục con trong sách + CS114)
  *  2. Tra cứu theo phân loại kiến thức:
  *     - Khái niệm (concept)
  *     - Tính chất (property)
@@ -17,7 +17,7 @@
     .replace(/\s+/g, ' ')
     .trim();
 
-  /* Mở rộng từ đồng nghĩa Việt <-> Anh & thuật ngữ viết tắt */
+  /* Mở rộng từ đồng nghĩa Việt <-> Anh và thuật ngữ viết tắt */
   const SYNONYMS = {
     'deep learning': ['hoc sau', 'dl', 'neural network', 'cnn', 'rnn', 'lstm', 'gan', 'backpropagation'],
     'hoc sau': ['deep learning', 'dl', 'neural network'],
@@ -203,7 +203,7 @@
       ]
     },
 
-    /* ---------- LINEAR REGRESSION & GRADIENT DESCENT ---------- */
+    /* ---------- LINEAR REGRESSION AND GRADIENT DESCENT ---------- */
     {
       id: 'k-lr-c1', type: 'concept', topic: 'linear-regression', lessonId: 'bai-3',
       title: 'Khái niệm Linear Regression, Loss Function (MSE / MAE) và Gradient Descent',
@@ -231,7 +231,7 @@
       ]
     },
 
-    /* ---------- LOGISTIC REGRESSION & SIGMOID ---------- */
+    /* ---------- LOGISTIC REGRESSION AND SIGMOID ---------- */
     {
       id: 'k-log-c1', type: 'concept', topic: 'logistic-regression', lessonId: 'bai-4',
       title: 'Khái niệm Logistic Regression, Hàm Sigmoid và Binary Cross-Entropy',
@@ -258,7 +258,7 @@
       ]
     },
 
-    /* ---------- NEURAL NETWORK & BACKPROPAGATION ---------- */
+    /* ---------- NEURAL NETWORK AND BACKPROPAGATION ---------- */
     {
       id: 'k-nn-c1', type: 'concept', topic: 'neural-network', lessonId: 'bai-5',
       title: 'Khái niệm Neural Network, Feedforward và Backpropagation',
@@ -335,7 +335,7 @@
       ]
     },
 
-    /* ---------- RNN & LSTM ---------- */
+    /* ---------- RNN AND LSTM ---------- */
     {
       id: 'k-rnn-c1', type: 'concept', topic: 'rnn', lessonId: 'bai-16',
       title: 'Khái niệm Recurrent Neural Network (RNN) và Long Short-Term Memory (LSTM)',
@@ -360,7 +360,7 @@
       ]
     },
 
-    /* ---------- TRANSFORMER, SEQ2SEQ & ATTENTION ---------- */
+    /* ---------- TRANSFORMER, SEQ2SEQ AND ATTENTION ---------- */
     {
       id: 'k-tr-c1', type: 'concept', topic: 'transformer', lessonId: 'bai-19',
       title: 'Khái niệm Seq2Seq, Cơ chế Attention và Kiến trúc Transformer',
@@ -411,7 +411,7 @@
       ]
     },
 
-    /* ---------- UNSUPERVISED: K-MEANS & PCA ---------- */
+    /* ---------- UNSUPERVISED: K-MEANS AND PCA ---------- */
     {
       id: 'k-unsup-c1', type: 'concept', topic: 'unsupervised', lessonId: 'bai-4c',
       title: 'Khái niệm K-Means Clustering và Giảm chiều dữ liệu PCA',
@@ -455,7 +455,7 @@
 
   /* Bộ máy tra cứu đa nguyên tắc */
   function buildSearchEngine(lessons) {
-    // Chỉ mục nội dung bài học (Phần & mục con)
+    // Chỉ mục nội dung bài học (Phần và mục con)
     const lessonEntries = [];
     const fullIdx = window.MLFullSearchIndex || {};
     lessons.forEach(l => {

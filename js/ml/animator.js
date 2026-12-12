@@ -1,14 +1,14 @@
 /* =========================================================================
- * ML ANIMATOR – SÂN KHẤU HOẠT ẢNH CÓ MŨI TÊN CHỈ CHIỀU & THÔNG SỐ TỪNG LỚP
+ * ML ANIMATOR – SÂN KHẤU HOẠT ẢNH CÓ MŨI TÊN CHỈ CHIỀU và THÔNG SỐ TỪNG LỚP
  * - Mặc định trước bước 1 (step = -1): tiến trình 0%, chưa tô sáng dòng code
  * - Mỗi mũi tên thể hiện rõ chiều tính toán (Forward → / Backprop ← / Update ✓)
  * - Hiển thị trực tiếp các tham số / giá trị tại từng nút, từng lớp
- * - Thanh điều khiển & tiến trình màu cam VisuAlgo + lia đúng 1 dòng code
+ * - Thanh điều khiển và tiến trình màu cam VisuAlgo + lia đúng 1 dòng code
  * ========================================================================= */
 (function () {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ---------- THANH ĐIỀU KHIỂN & TIẾN TRÌNH KIỂU VISUALGO ---------- */
+  /* ---------- THANH ĐIỀU KHIỂN và TIẾN TRÌNH KIỂU VISUALGO ---------- */
   function renderPlayerBar({ step, total, playing, loop, speed = 1, lineNo = null }) {
     const safeTotal = Math.max(1, total);
     const curDisplay = step < 0 ? 0 : step + 1;
@@ -78,7 +78,7 @@
     }
   }
 
-  /* ---------- TỰ ĐỘNG NHẬN DIỆN LOẠI HOẠT ẢNH TỪ CODE & BIẾN ---------- */
+  /* ---------- TỰ ĐỘNG NHẬN DIỆN LOẠI HOẠT ẢNH TỪ CODE và BIẾN ---------- */
   function detectKind(code, vars) {
     const c = String(code || '');
     if (/class NeuralNetwork|fit_partial|backprop|XOR/i.test(c)) return 'nn';
@@ -117,7 +117,7 @@
       </marker>
     </defs>`;
 
-  /* ---------- VẼ SÂN KHẤU HOẠT ẢNH TRỰC QUAN CÓ MŨI TÊN & THÔNG SỐ TỪNG LỚP ---------- */
+  /* ---------- VẼ SÂN KHẤU HOẠT ẢNH TRỰC QUAN CÓ MŨI TÊN và THÔNG SỐ TỪNG LỚP ---------- */
   function renderStage(kind, opts = {}) {
     const {
       step = -1, total = 1, lineText = '', desc = '',
@@ -321,7 +321,7 @@
         </div>`;
     }
 
-    // 7. NEURAL NETWORK & BACKPROPAGATION — MŨI TÊN CHỈ CHIỀU RÕ RÀNG + THÔNG SỐ TỪNG LỚP!
+    // 7. NEURAL NETWORK và BACKPROPAGATION — MŨI TÊN CHỈ CHIỀU RÕ RÀNG + THÔNG SỐ TỪNG LỚP!
     if (kind === 'nn') {
       const phase = isIdle ? 'idle' : (custom.phase || (/dA|dW|db|backprop|reversed|derivative|delta|grad/i.test(ln) ? 'back' : (/self\.W\[i\]|cập nhật|w_new/i.test(ln) ? 'update' : 'fwd')));
       const xVal = custom.x !== undefined ? custom.x : 1.0;
@@ -336,7 +336,7 @@
       const w1New = custom.w1New !== undefined ? custom.w1New : null;
       const w2New = custom.w2New !== undefined ? custom.w2New : null;
 
-      // 3-layer clear diagram with directional arrowheads & layer parameters
+      // 3-layer clear diagram with directional arrowheads and layer parameters
       const isBack = phase === 'back' || phase === 'back_out' || phase === 'back_hid';
       const isUpd = phase === 'update';
       const isFwd1 = phase === 'fwd1' || phase === 'fwd';
@@ -449,7 +449,7 @@
         </div>`;
     }
 
-    // 10. K-MEANS & PCA (mũi tên dịch tâm cụm & trục chiếu PC1)
+    // 10. K-MEANS và PCA (mũi tên dịch tâm cụm và trục chiếu PC1)
     if (kind === 'kmeans') {
       const c1x = isIdle ? 76 : 98, c1y = isIdle ? 68 : 60;
       const c2x = isIdle ? 260 : 242, c2y = isIdle ? 54 : 66;

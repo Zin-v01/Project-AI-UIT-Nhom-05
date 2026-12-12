@@ -1,5 +1,5 @@
 /* =========================================================================
- * CÁC CHƯƠNG NÂNG CAO (CHƯƠNG 11–17) & TÀI LIỆU THAM KHẢO (CHƯƠNG 31)
+ * CÁC CHƯƠNG NÂNG CAO (CHƯƠNG 11–17) và TÀI LIỆU THAM KHẢO (CHƯƠNG 31)
  * SONG NGỮ VI / EN · 100% NỘI BỘ (KHÔNG NHÚNG AISIMULAB / ML HIVE)
  * ========================================================================= */
 (function () {
@@ -41,7 +41,7 @@ print("KV-Cache VRAM (MB) for 4k context (GQA-8):", kv_mb)`,
       chapter: 11.05, id: 'bai-16-4', part: 'part-11', num: '11.5',
       title: 'Vision Transformer (ViT), CLIP và Mô hình Đa phương thức',
       titleEn: 'Vision Transformer (ViT), CLIP and Multimodal Models',
-      syllabusTag: 'D2L 11.5 · ViT & CLIP', core: true,
+      syllabusTag: 'D2L 11.5 · ViT and CLIP', core: true,
       sections: [
         {
           num: '11.5.1', title: 'Chia ảnh thành Patch Tokens (ViT) và Học tương phản Ảnh–Văn bản (CLIP)',
@@ -71,7 +71,7 @@ print("ViT-B/16 patches N =", num_patches, "| raw patch dim =", patch_dim)`,
       chapter: 11.06, id: 'bai-14-2', part: 'part-11', num: '11.6',
       title: 'Định luật mở rộng (Scaling Laws), MoE và Tinh chỉnh LoRA',
       titleEn: 'Scaling Laws, Mixture of Experts (MoE) and LoRA Fine-Tuning',
-      syllabusTag: 'D2L 11.6–11.7 · Scaling & MoE', core: true,
+      syllabusTag: 'D2L 11.6–11.7 · Scaling and MoE', core: true,
       sections: [
         {
           num: '11.6.1', title: 'Định luật Chinchilla, Tinh chỉnh hạng thấp LoRA và Căn chỉnh DPO',
@@ -144,7 +144,7 @@ for t, x_t in enumerate([1.0, 0.5, -0.2, 0.8]):
             {
               type: 'p',
               text: 'Để huấn luyện mô hình hàng tỷ tham số trên cụm nhiều GPU, ta kết hợp 3 chiến lược song song hóa: **Data Parallelism (DDP)** (mỗi GPU giữ bản sao mô hình và xử lý một mini-batch riêng rồi đồng bộ gradient qua `All-Reduce`), **Tensor / Pipeline Parallelism** (chia nhỏ các tầng trên nhiều GPU), và **FSDP / ZeRO** (phân mảnh trạng thái tối ưu hóa, gradient và tham số).',
-              textEn: 'Scaling deep learning across GPU clusters relies on **Distributed Data Parallel (DDP)** (synchronizing gradients via `All-Reduce`), **Tensor & Pipeline Parallelism** (sharding layers across GPUs), and **FSDP / ZeRO** for sharding optimizer states, gradients, and parameters.'
+              textEn: 'Scaling deep learning across GPU clusters relies on **Distributed Data Parallel (DDP)** (synchronizing gradients via `All-Reduce`), **Tensor and Pipeline Parallelism** (sharding layers across GPUs), and **FSDP / ZeRO** for sharding optimizer states, gradients, and parameters.'
             },
             {
               type: 'code', framework: 'PyTorch',
@@ -205,21 +205,21 @@ print("Ratio:", ratio, "| Clipped:", clipped, "| PPO objective:", ppo_obj)`,
           blocks: [
             {
               type: 'p',
-              text: 'Tổng hợp các bài báo khoa học kinh điển và giáo trình nền tảng được trích dẫn xuyên suốt hệ thống bài học Machine Learning & Deep Learning (CS114 & Dive into Deep Learning):',
-              textEn: 'Key foundational papers and textbooks referenced throughout this Machine Learning & Deep Learning curriculum:'
+              text: 'Tổng hợp các bài báo khoa học kinh điển và giáo trình nền tảng được trích dẫn xuyên suốt hệ thống bài học Machine Learning và Deep Learning (CS114 và Dive into Deep Learning):',
+              textEn: 'Key foundational papers and textbooks referenced throughout this Machine Learning and Deep Learning curriculum:'
             },
             {
               type: 'table',
               headers: ['Chủ đề / Topic', 'Công trình / Tác giả', 'Năm', 'Bài học liên quan'],
               rows: [
-                ['Linear & Logistic ML', 'Andrew Ng – Machine Learning (Stanford)', '2012', '[Mục 2.1](#/lesson/bai-3), [Mục 3.3](#/lesson/bai-4)'],
-                ['AlexNet, VGG & ResNet', 'Krizhevsky (2012) · He, Zhang, Ren & Sun (CVPR)', '2012–2016', '[Mục 7.1](#/lesson/bai-9b)'],
-                ['Adam & Optimization', 'Kingma & Ba – Adam: Stochastic Optimization', '2015', '[Mục 9.1](#/lesson/bai-12b), [Mục 23.5](#/lesson/d2l-23-5)'],
-                ['Transformer & ViT', 'Vaswani et al. (2017) · Dosovitskiy et al. (2021)', '2017–2021', '[Mục 10.2](#/lesson/bai-19b), [Mục 11.5](#/lesson/bai-16-4)'],
-                ['Word2Vec, GloVe & BERT', 'Mikolov (2013) · Pennington (2014) · Devlin (2018)', '2013–2018', '[Mục 18.1](#/lesson/d2l-18-1), [Mục 18.8](#/lesson/d2l-18-8)'],
-                ['SSD, Faster R-CNN & FCN', 'Liu (2016) · Ren (2015) · Long & Shelhamer (2015)', '2015–2016', '[Mục 20.7](#/lesson/d2l-20-7), [Mục 20.8](#/lesson/bai-13)'],
-                ['GAN & Diffusion (DDPM)', 'Goodfellow (2014) · Ho et al. (2020) · Song (2021)', '2014–2021', '[Mục 16.1](#/lesson/bai-20), [Mục 26.6](#/lesson/d2l-26-6)'],
-                ['GP, ASHA & RecSys', 'Rasmussen & Williams · Li et al. (ASHA) · Rendle (FM)', '2006–2020', '[Mục 28.1](#/lesson/d2l-28-1), [Mục 29.5](#/lesson/d2l-29-5), [Mục 30.9](#/lesson/d2l-30-9)']
+                ['Linear và Logistic ML', 'Andrew Ng – Machine Learning (Stanford)', '2012', '[Mục 2.1](#/lesson/bai-3), [Mục 3.3](#/lesson/bai-4)'],
+                ['AlexNet, VGG và ResNet', 'Krizhevsky (2012) · He, Zhang, Ren và Sun (CVPR)', '2012–2016', '[Mục 7.1](#/lesson/bai-9b)'],
+                ['Adam và Optimization', 'Kingma và Ba – Adam: Stochastic Optimization', '2015', '[Mục 9.1](#/lesson/bai-12b), [Mục 23.5](#/lesson/d2l-23-5)'],
+                ['Transformer và ViT', 'Vaswani et al. (2017) · Dosovitskiy et al. (2021)', '2017–2021', '[Mục 10.2](#/lesson/bai-19b), [Mục 11.5](#/lesson/bai-16-4)'],
+                ['Word2Vec, GloVe và BERT', 'Mikolov (2013) · Pennington (2014) · Devlin (2018)', '2013–2018', '[Mục 18.1](#/lesson/d2l-18-1), [Mục 18.8](#/lesson/d2l-18-8)'],
+                ['SSD, Faster R-CNN và FCN', 'Liu (2016) · Ren (2015) · Long và Shelhamer (2015)', '2015–2016', '[Mục 20.7](#/lesson/d2l-20-7), [Mục 20.8](#/lesson/bai-13)'],
+                ['GAN và Diffusion (DDPM)', 'Goodfellow (2014) · Ho et al. (2020) · Song (2021)', '2014–2021', '[Mục 16.1](#/lesson/bai-20), [Mục 26.6](#/lesson/d2l-26-6)'],
+                ['GP, ASHA và RecSys', 'Rasmussen và Williams · Li et al. (ASHA) · Rendle (FM)', '2006–2020', '[Mục 28.1](#/lesson/d2l-28-1), [Mục 29.5](#/lesson/d2l-29-5), [Mục 30.9](#/lesson/d2l-30-9)']
               ]
             }
           ],
@@ -232,7 +232,7 @@ print("Ratio:", ratio, "| Clipped:", clipped, "| PPO objective:", ppo_obj)`,
   const existing = new Set((ML.lessons || []).map(l => l.id));
   ADV_LESSONS.forEach(l => { if (!existing.has(l.id)) ML.lessons.push(l); });
 
-  /* Cập nhật lại vị trí chương khớp 100% số chương D2L.ai cho RL, GAN, Diffusion, CV & CS114 */
+  /* Cập nhật lại vị trí chương khớp 100% số chương D2L.ai cho RL, GAN, Diffusion, CV và CS114 */
   const REMAP_ADV = {
     'bai-13-4': { part: 'part-14', chapter: 14.01, num: '14.1' },
     'bai-20':   { part: 'part-16', chapter: 16.01, num: '16.1' },

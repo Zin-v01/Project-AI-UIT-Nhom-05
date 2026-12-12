@@ -1,5 +1,5 @@
 /* =========================================================================
- * JUPYTER NOTEBOOK IN-BROWSER RUNNER & STEP-BY-STEP EXECUTOR (js/ml/jupyter.js)
+ * JUPYTER NOTEBOOK IN-BROWSER RUNNER and STEP-BY-STEP EXECUTOR (js/ml/jupyter.js)
  * - Chạy trực tiếp Python cơ bản, List/Slicing, Dict, Loop, Def, NumPy, Matplotlib
  *   và mô phỏng thực tế Colab/Pandas/Sklearn/Keras ngay trên trình duyệt (0ms, offline).
  * - Hỗ trợ chạy từng bước (Step-by-step) với tô sáng dòng đang chạy + bảng biến trực tiếp.
@@ -8,7 +8,7 @@
 (function () {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  /* ---------- LỚP MẢNG NUMPY & PYTORCH TENSOR (NDARRAY) HỖ TRỢ 1D/2D/3D, SLICING, DOT, BROADCASTING, AUTOGRAD ---------- */
+  /* ---------- LỚP MẢNG NUMPY và PYTORCH TENSOR (NDARRAY) HỖ TRỢ 1D/2D/3D, SLICING, DOT, BROADCASTING, AUTOGRAD ---------- */
   let _nextObjId = 140218001000;
   class NDArray {
     constructor(data, opts = {}) {
@@ -471,7 +471,7 @@
         });
       }
 
-      // Nhãn trục X & Y tách biệt hoàn toàn khỏi các con số tick
+      // Nhãn trục X và Y tách biệt hoàn toàn khỏi các con số tick
       if (p.xlabel) {
         ctx.fillStyle = '#334155'; ctx.font = '10.5px system-ui'; ctx.textAlign = 'center';
         ctx.fillText(p.xlabel, padL + pw / 2, yOff + hEach - 8);
@@ -485,7 +485,7 @@
     container.appendChild(canvas);
   }
 
-  /* ---------- BỘ THỰC THI PYTHON TỪNG BƯỚC NHẸ & TIN CẬY ---------- */
+  /* ---------- BỘ THỰC THI PYTHON TỪNG BƯỚC NHẸ và TIN CẬY ---------- */
   function stripComment(line) {
     let inStr = null;
     for (let i = 0; i < line.length; i++) {
@@ -777,7 +777,7 @@
       // Number
       if (/^\d+(\.\d+)?$/.test(e)) return Number(e);
 
-      // Method / Function calls & Indexing chains
+      // Method / Function calls and Indexing chains
       const callMatch = parsePostfix(e);
       if (callMatch) return evalPostfix(callMatch, evalExpr, env);
 
@@ -1360,7 +1360,7 @@
     else if (fn === 'legend' && Array.isArray(pos[0])) ensurePlot().legend = pos[0].map(String);
   }
 
-  /* Thực thi TỪNG DÒNG CODE với ý nghĩa & biến sống cho các script Sklearn/Pandas/Keras */
+  /* Thực thi TỪNG DÒNG CODE với ý nghĩa và biến sống cho các script Sklearn/Pandas/Keras */
   function executeMLScript(rawLines, code, env, explainLine) {
     const steps = [];
     const plots = [];
@@ -1464,7 +1464,7 @@
       } else if (s === '!make') {
         pushLine(i, 'Biên dịch Darknet (GPU=1, CUDNN=1, OPENCV=1) thành công ✓', { binary: './darknet' });
       } else if (s.includes('.compile(')) {
-        pushLine(i, 'Đã biên dịch mô hình (loss & optimizer sẵn sàng) ✓', { compiled: 'True' });
+        pushLine(i, 'Đã biên dịch mô hình (loss và optimizer sẵn sàng) ✓', { compiled: 'True' });
       } else if (s.includes('train_on_batch(')) {
         const isGen = s.includes('gan.') || s.includes('g_loss');
         pushLine(i, isGen ? 'g_loss = 0.8421 (Generator cập nhật trọng số đánh lừa D)' : 'd_loss = 0.4152 (Discriminator phân biệt ảnh thật/giả)', isGen ? { g_loss: '0.8421' } : { d_loss: '0.4152' });
@@ -1473,7 +1473,7 @@
       } else if (s.includes('load_model(')) {
         pushLine(i, "Đã nạp mô hình 'model.h5' thành công ✓", { model: 'Keras CNN Steering Model' });
       } else if (s.includes('img = img / 255')) {
-        pushLine(i, 'Chuẩn hóa ảnh & mask nhị phân về [0, 1] ✓', { img: 'range [0.0, 1.0]', mask: '{0, 1}' });
+        pushLine(i, 'Chuẩn hóa ảnh và mask nhị phân về [0, 1] ✓', { img: 'range [0.0, 1.0]', mask: '{0, 1}' });
       } else if (s.includes('rotation_range=')) {
         pushLine(i, 'Khởi tạo cấu hình Data Augmentation (xoay, dịch, lật ảnh) ✓', { data_gen_args: 'dict(7 params)' });
       } else if (s.includes('.fit(')) {
@@ -1640,7 +1640,7 @@
         const descEl = stepBar.querySelector('.jp-step-desc');
         if (descEl) descEl.textContent = s && s.desc ? `Dòng ${(s.lineNo || 0) + 1}: ${s.desc}` : '';
 
-        // Thanh tiến trình & điều khiển kiểu VisuAlgo
+        // Thanh tiến trình và điều khiển kiểu VisuAlgo
         if (window.MLAnimator && vaMount) {
           vaMount.innerHTML = window.MLAnimator.renderPlayerBar({
             step: ptr,

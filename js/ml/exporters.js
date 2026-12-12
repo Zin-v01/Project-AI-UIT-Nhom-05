@@ -1,5 +1,5 @@
 /* =========================================================================
- * BỘ XUẤT TÀI LIỆU D2L-STYLE 100% NỘI BỘ & SONG NGỮ (VI / EN)
+ * BỘ XUẤT TÀI LIỆU D2L-STYLE 100% NỘI BỘ và SONG NGỮ (VI / EN)
  * - Không bao giờ redirect sang d2l.ai — mọi file sinh trực tiếp từ data web
  * - Ngôn ngữ VI xuất 100% Tiếng Việt · Ngôn ngữ EN xuất 100% English:
  *   1. HTML Slides (Trình chiếu tương tác trong trang)
@@ -641,26 +641,59 @@
     triggerDownload(new Blob([lines.join('\n')], { type: 'application/x-tex;charset=utf-8' }), `${lesson.num}_${lesson.id}_${framework.toLowerCase()}_${lang}.tex`);
   }
 
-  /* ===================== 5. JUPYTER NOTEBOOK (.IPYNB) SONG NGỮ ===================== */
+  /* ===================== 5. JUPYTER NOTEBOOK (.IPYNB) SONG NGỮ VÀ COLAB / KAGGLE TRỰC TIẾP ===================== */
+  const GH_REPO = 'Zin-v01/ml-study';
+  const GH_BRANCH = 'main';
+
+  function resolveNotebookFwKey(lesson, framework = 'PyTorch', lang = 'vi') {
+    const avail = getLessonFrameworks(lesson, lang).map(f => String(f || '').toLowerCase().trim()).filter(Boolean);
+    const pref = String(framework || 'pytorch').toLowerCase().trim();
+    if (avail.includes(pref)) return pref;
+    return avail[0] || 'pytorch';
+  }
+
+  function getNotebookUrls(lesson, framework = 'PyTorch', lang = 'vi') {
+    const langKey = lang === 'en' ? 'en' : 'vi';
+    const fwKey = resolveNotebookFwKey(lesson, framework, langKey);
+    const relPath = `notebooks/${fwKey}/${langKey}/${lesson.id}.ipynb`;
+    const rawUrl = `https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${relPath}`;
+    return {
+      fwKey,
+      relPath,
+      rawUrl,
+      colab: `https://colab.research.google.com/github/${GH_REPO}/blob/${GH_BRANCH}/${relPath}`,
+      kaggle: `https://www.kaggle.com/kernels/welcome?src=${encodeURIComponent(rawUrl)}`
+    };
+  }
+
   function downloadNotebook(lesson, framework = 'PyTorch', lang = 'vi') {
+    const isEn = lang === 'en';
+    const fwKey = resolveNotebookFwKey(lesson, framework, lang);
     const titleStr = `${lesson.num} ${pickLang(lang, lesson.title, lesson.titleEn)}`;
     const cells = [{
       cell_type: 'markdown', metadata: {},
-      source: [`# ${titleStr}\n`, '\n', `> ML Study · ${framework} (${lang === 'en' ? 'English' : 'Tiếng Việt'})\n`]
+      source: [`# ${titleStr}\n`, '\n', `> ML Study · ${framework} (${isEn ? 'English' : 'Tiếng Việt'})\n`]
     }];
+    let usesD2L = false;
     const pushBlocks = blocks => {
       (blocks || []).forEach(b => {
         if (b.type === 'p') cells.push({ cell_type: 'markdown', metadata: {}, source: [pickLang(lang, b.text, b.textEn) + '\n'] });
-        else if (b.type === 'ul') cells.push({ cell_type: 'markdown', metadata: {}, source: (b.items || []).map(x => `- ${x}\n`) });
-        else if (b.type === 'ol') cells.push({ cell_type: 'markdown', metadata: {}, source: (b.items || []).map((x, idx) => `${idx + 1}. ${x}\n`) });
+        else if (b.type === 'ul') cells.push({ cell_type: 'markdown', metadata: {}, source: (pickLang(lang, b.items, b.itemsEn) || []).map(x => `- ${x}\n`) });
+        else if (b.type === 'ol') cells.push({ cell_type: 'markdown', metadata: {}, source: (pickLang(lang, b.items, b.itemsEn) || []).map((x, idx) => `${idx + 1}. ${x}\n`) });
         else if (b.type === 'math') cells.push({ cell_type: 'markdown', metadata: {}, source: [`$$\n${b.tex}\n$$\n`] });
         else if (b.type === 'callout') cells.push({ cell_type: 'markdown', metadata: {}, source: [`> **${pickLang(lang, b.title, b.titleEn)}:** ${pickLang(lang, b.text, b.textEn)}\n`] });
-        else if (b.type === 'code') cells.push({ cell_type: 'code', execution_count: null, metadata: {}, outputs: [], source: String(b.code || '').split('\n').map((ln, i, a) => i < a.length - 1 ? ln + '\n' : ln) });
-        else if (b.type === 'tabset') {
-          const t = (b.tabs || []).find(x => x.framework.toLowerCase() === framework.toLowerCase()) || (b.tabs || [])[0];
+        else if (b.type === 'code') {
+          const codeStr = String(b.code || '');
+          if (/\bd2l\b/.test(codeStr)) usesD2L = true;
+          cells.push({ cell_type: 'code', execution_count: null, metadata: {}, outputs: [], source: codeStr.split('\n').map((ln, i, a) => i < a.length - 1 ? ln + '\n' : ln) });
+        } else if (b.type === 'tabset') {
+          const t = (b.tabs || []).find(x => x.framework.toLowerCase() === fwKey) || (b.tabs || [])[0];
           if (t) {
-            if (t.code) cells.push({ cell_type: 'code', execution_count: null, metadata: {}, outputs: [], source: String(t.code || '').split('\n').map((ln, i, a) => i < a.length - 1 ? ln + '\n' : ln) });
-            else if (Array.isArray(t.blocks)) pushBlocks(t.blocks);
+            if (t.code) {
+              const codeStr = String(t.code || '');
+              if (/\bd2l\b/.test(codeStr)) usesD2L = true;
+              cells.push({ cell_type: 'code', execution_count: null, metadata: {}, outputs: [], source: codeStr.split('\n').map((ln, i, a) => i < a.length - 1 ? ln + '\n' : ln) });
+            } else if (Array.isArray(t.blocks)) pushBlocks(t.blocks);
           }
         }
       });
@@ -673,21 +706,35 @@
         pushBlocks(ss.blocks);
       });
     });
+    if (usesD2L) {
+      const pkgs = ["'d2l==1.0.3'"];
+      if (fwKey === 'jax') pkgs.push("'flax'", "'optax'");
+      if (fwKey === 'mxnet') pkgs.push("'mxnet'");
+      cells.splice(1, 0, {
+        cell_type: 'code', execution_count: null, metadata: {}, outputs: [],
+        source: [
+          `${isEn ? '# Install d2l helper package on Colab / Kaggle (runs once)' : '# Cài đặt gói d2l trên Colab / Kaggle (chỉ chạy nếu môi trường chưa có)'}\n`,
+          `import importlib.util, subprocess, sys\n`,
+          `if importlib.util.find_spec('d2l') is None:\n`,
+          `    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', ${pkgs.join(', ')}])`
+        ]
+      });
+    }
     const nb = {
       nbformat: 4, nbformat_minor: 5,
       metadata: { kernelspec: { display_name: `Python 3 (${framework})`, language: 'python', name: 'python3' } },
       cells
     };
-    const fname = `${lesson.num}_${lesson.id}_${framework.toLowerCase()}_${lang}.ipynb`;
+    const fname = `${lesson.num}_${lesson.id}_${fwKey}_${lang}.ipynb`;
     triggerDownload(new Blob([JSON.stringify(nb, null, 2)], { type: 'application/x-ipynb+json;charset=utf-8' }), fname);
     return fname;
   }
 
   function launchNotebook(lesson, framework = 'PyTorch', lang = 'vi', platform = 'colab') {
-    const fname = downloadNotebook(lesson, framework, lang);
-    const url = platform === 'kaggle' ? 'https://www.kaggle.com/code' : 'https://colab.research.google.com/#create=true';
-    window.open(url, '_blank', 'noopener,noreferrer');
-    return fname;
+    const urls = getNotebookUrls(lesson, framework, lang);
+    const targetUrl = platform === 'kaggle' ? urls.kaggle : urls.colab;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    return targetUrl;
   }
 
   function triggerDownload(blob, filename) {
@@ -698,5 +745,5 @@
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
 
-  window.MLExporters = { openHtmlSlides, openBeamerPdf, downloadPptx, downloadLatex, downloadNotebook, launchNotebook };
+  window.MLExporters = { openHtmlSlides, openBeamerPdf, downloadPptx, downloadLatex, downloadNotebook, launchNotebook, getNotebookUrls };
 })();
