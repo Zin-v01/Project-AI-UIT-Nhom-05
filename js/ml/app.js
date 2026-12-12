@@ -186,6 +186,12 @@
   function resetProgress() {
     saveDoneSet(new Set());
   }
+  const READING_AUTO_IDS = new Set(['bai-0', 'bai-1', 'bai-2', 'd2l-0-4', 'bai-20-1']);
+  function renderTickSvg(isDone) {
+    return isDone
+      ? '<span class="ml-tick is-done" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9.5" fill="#6cc04a"/><path d="M5.8 10.3l2.7 2.8 5.8-6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+      : '<span class="ml-tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.8" stroke="currentColor" stroke-width="1.6"/></svg></span>';
+  }
   function getProgressStats() {
     const done = getDoneSet();
     const total = ML.lessons.length;
@@ -765,8 +771,13 @@
     const idx = ML.lessons.findIndex(l => l.id === lesson.id);
     const prev = idx > 0 ? ML.lessons[idx - 1] : null;
     const next = idx < ML.lessons.length - 1 ? ML.lessons[idx + 1] : null;
+    // Tự động đánh dấu ✓ khi mở các trang đọc: hướng dẫn, tài liệu, ký hiệu, tài liệu tham khảo
+    if (READING_AUTO_IDS.has(lesson.id)) {
+      markDone(lesson.id);
+    }
     const done = getDoneSet();
     const isDone = done.has(lesson.id);
+    const progNow = getProgressStats();
     const isSaved = window.MLStore ? window.MLStore.getBookmarks().has(lesson.id) : false;
     const hasNote = Boolean(window.MLStore && window.MLStore.getNote(lesson.id).trim());
     const embeddedVizId = window.MLVizV2 ? window.MLVizV2.LESSON_TO_VIZ[lesson.id] : '';
@@ -902,11 +913,13 @@
                         <div class="d2l-chap-head"><span class="d2l-chap-num">${esc(L(p.code, p.codeEn))}</span> ${esc(L(p.title, p.titleEn))}</div>
                         <div class="d2l-chap-list">
                           ${items.map(l => `
-                            <a class="side-link d2l-sec-link ${l.id === lesson.id ? 'active' : ''}" href="#/lesson/${l.id}" data-side-lid="${esc(l.id)}">
-                              <span class="d2l-sec-num">${esc(l.num)}</span>
-                              <span class="d2l-sec-txt">${esc(L(l.title, l.titleEn))}</span>
-                              ${done.has(l.id) ? '<span class="side-check" aria-label="Done">✓</span>' : ''}
-                            </a>
+                            <div class="d2l-sec-row ${l.id === lesson.id ? 'active' : ''}">
+                              <button type="button" class="side-tick-btn" data-side-tick="${esc(l.id)}" title="${done.has(l.id) ? (isEn ? 'Completed (click to toggle)' : 'Đã hoàn thành (bấm để bỏ chọn)') : (isEn ? 'Mark completed' : 'Đánh dấu hoàn thành')}">${renderTickSvg(done.has(l.id))}</button>
+                              <a class="side-link d2l-sec-link ${l.id === lesson.id ? 'active' : ''}" href="#/lesson/${l.id}" data-side-lid="${esc(l.id)}">
+                                <span class="d2l-sec-num">${esc(l.num)}</span>
+                                <span class="d2l-sec-txt">${esc(L(l.title, l.titleEn))}</span>
+                              </a>
+                            </div>
                           `).join('')}
                         </div>
                       </div>`;
@@ -923,70 +936,59 @@
     const rightTocHtml = `
       <aside class="lesson-toc-right d2l-margin-sidebar">
         <div class="d2l-toc-wrap" id="d2lTocWrap">
-          <div class="toc-r-head-bar">
-            <div class="toc-r-title">${isEn ? 'Table of contents' : 'Mục lục bài học'}</div>
-            <button type="button" class="toc-icon-btn" id="btnHideRightToc" title="${isEn ? 'Hide outline' : 'Ẩn thanh công cụ phải'}" aria-label="Hide outline">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
-            </button>
-          </div>
           <button type="button" class="d2l-toc-drop-btn" id="btnTocDrop" aria-expanded="false">
-            <span>${isEn ? 'Table of contents' : 'Mục lục bài học'}</span>
+            <span>${isEn ? 'Table of contents' : 'Table of contents'}</span>
             <span class="d2l-toc-caret">▾</span>
           </button>
-          <nav class="d2l-toc-nav" id="d2lTocNav">
-            ${activeSecs.map((s, si) => {
-              const mainLink = s.num.endsWith('.0') ? '' : `<a class="toc-r-link" href="javascript:void(0)" data-scroll="sec-${si}">${esc(s.num)} ${renderTitleText(L(s.title, s.titleEn))}</a>`;
-              const subLinks = (s.subsections || []).map((ss, ssi) =>
-                `<a class="toc-r-link sub" href="javascript:void(0)" data-scroll="sec-${si}-${ssi}">${esc(ss.num)} ${renderTitleText(L(ss.title, ss.titleEn))}</a>`
-              ).join('');
-              return mainLink + subLinks;
-            }).join('')}
-          </nav>
-        </div>
+          <div class="d2l-margin-body" id="d2lMarginBody">
+            <div class="toc-r-head-bar">
+              <div class="toc-r-title">${isEn ? 'Table of contents' : 'Table of contents'}</div>
+              <button type="button" class="toc-icon-btn" id="btnHideRightToc" title="${isEn ? 'Hide outline' : 'Ẩn thanh công cụ phải'}" aria-label="Hide outline">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 17 18 12 13 7"></polyline><polyline points="6 17 11 12 6 7"></polyline></svg>
+              </button>
+            </div>
+            <nav class="d2l-toc-nav" id="d2lTocNav">
+              ${activeSecs.map((s, si) => {
+                const mainLink = s.num.endsWith('.0') ? '' : `<a class="toc-r-link" href="javascript:void(0)" data-scroll="sec-${si}">${esc(s.num)} ${renderTitleText(L(s.title, s.titleEn))}</a>`;
+                const subLinks = (s.subsections || []).map((ss, ssi) =>
+                  `<a class="toc-r-link sub" href="javascript:void(0)" data-scroll="sec-${si}-${ssi}">${esc(ss.num)} ${renderTitleText(L(ss.title, ss.titleEn))}</a>`
+                ).join('');
+                return mainLink + subLinks;
+              }).join('')}
+            </nav>
 
-        <!-- Theo dõi tiến độ học tập (đánh dấu thủ công hoặc tự động khi kéo hết trang) -->
-        <div class="d2l-prog-box d2l-notebook-launcher">
-          <div class="d2l-prog-head-row">
-            <span class="d2l-notebook-label" style="margin:0">${isEn ? 'Learning Progress' : 'Tiến độ học tập'}</span>
-            <span class="d2l-prog-pct" id="overallProgLbl">${ML.lessons.filter(l => done.has(l.id)).length}/${ML.lessons.length}</span>
-          </div>
-          <div class="d2l-mini-bar"><div id="overallProgFill" style="width:${Math.round((ML.lessons.filter(l => done.has(l.id)).length / ML.lessons.length) * 100)}%"></div></div>
-          <div class="d2l-read-row">
-            <span>${isEn ? 'Page read' : 'Đã đọc trang'}</span>
-            <span id="readPctLbl">0%</span>
-          </div>
-          <div class="d2l-mini-bar is-read"><div id="readPctFill" style="width:0%"></div></div>
-          <button type="button" class="d2l-done-btn ${isDone ? 'is-done' : ''}" id="btnToggleDoneSide">
-            ${isDone ? (isEn ? '✓ Done' : '✓ Đã xong') : (isEn ? '○ Done' : '○ Đã xong')}
-          </button>
-          <div class="d2l-study-tools">
-            <button type="button" class="d2l-study-btn ${isSaved ? 'is-active' : ''}" id="btnBookmarkLesson">
-              ${isSaved ? (isEn ? '★ Saved' : '★ Đã lưu') : (isEn ? '☆ Save' : '☆ Lưu bài')}
-            </button>
-            <button type="button" class="d2l-study-btn ${hasNote ? 'is-active' : ''}" id="btnOpenNotes">
-              📝 ${isEn ? 'Notes' : 'Ghi chú'}${hasNote ? ' •' : ''}
-            </button>
-          </div>
-        </div>
+            <!-- Lưu bài & Ghi chú -->
+            <div class="d2l-notebook-launcher">
+              <div class="d2l-study-tools" style="margin-top:0">
+                <button type="button" class="d2l-study-btn ${isSaved ? 'is-active' : ''}" id="btnBookmarkLesson">
+                  ${isSaved ? (isEn ? '★ Saved' : '★ Đã lưu') : (isEn ? '☆ Save' : '☆ Lưu bài')}
+                </button>
+                <button type="button" class="d2l-study-btn ${hasNote ? 'is-active' : ''}" id="btnOpenNotes">
+                  📝 ${isEn ? 'Notes' : 'Ghi chú'}${hasNote ? ' •' : ''}
+                </button>
+              </div>
+            </div>
 
-        <!-- Slides · Framework (đồng bộ PyTorch / TensorFlow / JAX / MXNet) -->
-        <div class="d2l-toc-slides d2l-notebook-launcher">
-          <div class="d2l-notebook-label">Slides · <span id="lblSlideFw" data-fw-lbl>${esc(activeFw)}</span></div>
-          <div class="d2l-notebook-actions">
-            <button type="button" class="d2l-notebook-action" id="btnSlideHtml" title="${isEn ? 'Open HTML slides' : 'Mở trình chiếu HTML Slides'}">HTML</button>
-            <button type="button" class="d2l-notebook-action" id="btnSlidePdf" title="${isEn ? 'Open PDF slides (Beamer)' : 'Mở bản trình chiếu PDF Beamer'}">PDF</button>
-            <button type="button" class="d2l-notebook-action" id="btnSlidePptx" title="${isEn ? 'Download PowerPoint (.pptx)' : 'Tải file PowerPoint (.pptx)'}">PowerPoint</button>
-            <button type="button" class="d2l-notebook-action" id="btnSlideTex" title="${isEn ? 'Download Beamer LaTeX' : 'Tải mã nguồn Beamer LaTeX'}">LaTeX</button>
-          </div>
-        </div>
+            <!-- Slides · Framework (đồng bộ PyTorch / TensorFlow / JAX / MXNet) -->
+            <div class="d2l-toc-slides d2l-notebook-launcher">
+              <div class="d2l-notebook-label">Slides · <span id="lblSlideFw" data-fw-lbl>${esc(activeFw)}</span></div>
+              <div class="d2l-notebook-actions">
+                <button type="button" class="d2l-notebook-action" id="btnSlideHtml" title="${isEn ? 'Open HTML slides' : 'Mở trình chiếu HTML Slides'}">HTML</button>
+                <button type="button" class="d2l-notebook-action" id="btnSlidePdf" title="${isEn ? 'Open PDF slides (Beamer)' : 'Mở bản trình chiếu PDF Beamer'}">PDF</button>
+                <button type="button" class="d2l-notebook-action" id="btnSlidePptx" title="${isEn ? 'Download PowerPoint (.pptx)' : 'Tải file PowerPoint (.pptx)'}">PowerPoint</button>
+                <button type="button" class="d2l-notebook-action" id="btnSlideTex" title="${isEn ? 'Download Beamer LaTeX' : 'Tải mã nguồn Beamer LaTeX'}">LaTeX</button>
+              </div>
+            </div>
 
-        <!-- Run notebook · Framework (đồng bộ PyTorch / TensorFlow / JAX / MXNet) -->
-        <div class="d2l-notebook-launcher d2l-notebook-sidebar">
-          <div class="d2l-notebook-label">Run notebook · <span id="lblNbFw" data-fw-lbl>${esc(activeFw)}</span></div>
-          <div class="d2l-notebook-actions d2l-nb-grid">
-            <button type="button" class="d2l-notebook-action" id="btnOpenColab" title="${isEn ? 'Open in Google Colab' : 'Mở trên Google Colab'}">Colab</button>
-            <button type="button" class="d2l-notebook-action" id="btnOpenKaggle" title="${isEn ? 'Open in Kaggle' : 'Mở trên Kaggle'}">Kaggle</button>
-            <button type="button" class="d2l-notebook-action d2l-nb-full" id="btnDownloadNb" title="${isEn ? 'Download Jupyter Notebook (.ipynb)' : 'Tải Jupyter Notebook (.ipynb)'}">Download</button>
+            <!-- Run notebook · Framework (đồng bộ PyTorch / TensorFlow / JAX / MXNet) -->
+            <div class="d2l-notebook-launcher d2l-notebook-sidebar">
+              <div class="d2l-notebook-label">Run notebook · <span id="lblNbFw" data-fw-lbl>${esc(activeFw)}</span></div>
+              <div class="d2l-notebook-actions d2l-nb-grid">
+                <button type="button" class="d2l-notebook-action" id="btnOpenColab" title="${isEn ? 'Open in Google Colab' : 'Mở trên Google Colab'}">Colab</button>
+                <button type="button" class="d2l-notebook-action" id="btnOpenKaggle" title="${isEn ? 'Open in Kaggle' : 'Mở trên Kaggle'}">Kaggle</button>
+                <button type="button" class="d2l-notebook-action d2l-nb-full" id="btnDownloadNb" title="${isEn ? 'Download Jupyter Notebook (.ipynb)' : 'Tải Jupyter Notebook (.ipynb)'}">Download</button>
+              </div>
+            </div>
           </div>
         </div>
       </aside>
@@ -1034,26 +1036,31 @@
             <button type="button" class="mob-toc-btn" id="btnMobRtoc">≡ ${isEn ? 'On this page' : 'Trong bài và Công cụ'}</button>
           </div>
           <header class="lesson-head d2l-head">
-            <div class="d2l-breadcrumb">
-              <a href="#/lessons?group=${encodeURIComponent(grpObj.id || '')}">${renderGrpTitle(grpObj)}</a>
-              <span>›</span>
-              <span>${partTrail}</span>
+            <div class="d2l-head-top-row">
+              <div class="d2l-breadcrumb" style="margin:0">
+                <a href="#/lessons?group=${encodeURIComponent(grpObj.id || '')}">${renderGrpTitle(grpObj)}</a>
+                <span>›</span>
+                <span>${partTrail}</span>
+              </div>
+              <div class="ml-learned-pill" title="${isEn ? 'Completed lessons' : 'Số bài đã hoàn thành'}">
+                <span class="ml-lp-lbl">${isEn ? 'Completed' : 'Mục đã học'}</span>
+                <span class="ml-lp-track"><span class="ml-lp-fill" id="overallProgFill" style="width:${progNow.pct}%"></span></span>
+                <strong class="ml-lp-cnt" id="overallProgLbl">${progNow.doneCount}/${progNow.total}</strong>
+              </div>
             </div>
-            <h1 class="lesson-part-name">${esc(lesson.num)} ${esc(noAmp(L(lesson.title, lesson.titleEn)))}</h1>
+            <div class="d2l-title-tick-row">
+              <button type="button" class="title-tick-btn" id="btnTickLesson" title="${isDone ? (isEn ? 'Completed (click to toggle)' : 'Đã hoàn thành (bấm để bỏ chọn)') : (isEn ? 'Mark completed' : 'Đánh dấu hoàn thành')}">${renderTickSvg(isDone)}</button>
+              <h1 class="lesson-part-name">${esc(lesson.num)} ${esc(noAmp(L(lesson.title, lesson.titleEn)))}</h1>
+            </div>
           </header>
 
           ${sectionsHtml}
 
           ${embeddedVizHtml}
 
-          <nav class="lesson-foot d2l-page-nav has-done-mid" aria-label="Lesson navigation">
+          <nav class="lesson-foot d2l-page-nav" aria-label="Lesson navigation">
             <div class="d2l-nav-left">
               ${prev ? `<a class="d2l-nav-link" href="#/lesson/${prev.id}"><small>← ${isEn ? 'Previous' : 'Bài trước'}</small><strong>${esc(prev.num)} ${esc(L(prev.title, prev.titleEn))}</strong></a>` : '<span></span>'}
-            </div>
-            <div class="d2l-nav-mid">
-              <button type="button" class="d2l-done-pill ${isDone ? 'is-done' : ''}" id="btnToggleDoneFoot">
-                ${isDone ? (isEn ? '✓ Done' : '✓ Đã xong') : (isEn ? '○ Done' : '○ Đã xong')}
-              </button>
             </div>
             <div class="d2l-nav-right">
               ${next ? `<a class="d2l-nav-link is-next" href="#/lesson/${next.id}"><small>${isEn ? 'Next' : 'Bài tiếp theo'} →</small><strong>${esc(next.num)} ${esc(L(next.title, next.titleEn))}</strong></a>` : '<span></span>'}
@@ -1168,49 +1175,37 @@
       openNotesDrawer(lesson);
     });
 
-    // Đồng bộ trạng thái Hoàn thành (nút thủ công + tự động khi kéo hết trang)
+    // Đồng bộ trạng thái Hoàn thành bằng dấu tick tròn xanh (cột trái, đầu bài & tự động khi kéo hết trang)
     let manuallyUnmarkedThisVisit = false;
-    const syncDoneUI = (completed) => {
+    const syncDoneUI = (completed, targetId = lesson.id) => {
       const stats = getProgressStats();
-      const bSide = document.getElementById('btnToggleDoneSide');
-      const bFoot = document.getElementById('btnToggleDoneFoot');
-      if (bSide) {
-        bSide.classList.toggle('is-done', completed);
-        bSide.textContent = completed
-          ? (isEn ? '✓ Done' : '✓ Đã xong')
-          : (isEn ? '○ Done' : '○ Đã xong');
-      }
-      if (bFoot) {
-        bFoot.classList.toggle('is-done', completed);
-        bFoot.textContent = completed
-          ? (isEn ? '✓ Done' : '✓ Đã xong')
-          : (isEn ? '○ Done' : '○ Đã xong');
-      }
       const lbl = document.getElementById('overallProgLbl');
       const fill = document.getElementById('overallProgFill');
       if (lbl) lbl.textContent = `${stats.doneCount}/${stats.total}`;
       if (fill) fill.style.width = `${stats.pct}%`;
-      const sideLink = app.querySelector(`[data-side-lid="${lesson.id}"]`);
-      if (sideLink) {
-        const curChk = sideLink.querySelector('.side-check');
-        if (completed && !curChk) {
-          const sp = document.createElement('span');
-          sp.className = 'side-check';
-          sp.textContent = '✓';
-          sideLink.appendChild(sp);
-        } else if (!completed && curChk) {
-          curChk.remove();
-        }
+      if (targetId === lesson.id) {
+        const titleBtn = document.getElementById('btnTickLesson');
+        if (titleBtn) titleBtn.innerHTML = renderTickSvg(completed);
       }
+      const sideBtn = app.querySelector(`[data-side-tick="${targetId}"]`);
+      if (sideBtn) sideBtn.innerHTML = renderTickSvg(completed);
     };
 
-    const handleManualToggle = () => {
+    document.getElementById('btnTickLesson')?.addEventListener('click', () => {
       const nowDone = toggleDone(lesson.id);
       manuallyUnmarkedThisVisit = !nowDone;
-      syncDoneUI(nowDone);
-    };
-    document.getElementById('btnToggleDoneSide')?.addEventListener('click', handleManualToggle);
-    document.getElementById('btnToggleDoneFoot')?.addEventListener('click', handleManualToggle);
+      syncDoneUI(nowDone, lesson.id);
+    });
+    app.querySelectorAll('[data-side-tick]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        const tid = btn.dataset.sideTick;
+        const nowDone = toggleDone(tid);
+        if (tid === lesson.id) manuallyUnmarkedThisVisit = !nowDone;
+        syncDoneUI(nowDone, tid);
+      });
+    });
 
     // Scroll-spy cho mục lục bên phải + Tự động thu gọn Table of Contents khi lăn chuột + Tự động hoàn thành khi kéo hết trang
     const tocLinks = [...app.querySelectorAll('#d2lTocNav [data-scroll]')];
@@ -1310,18 +1305,31 @@
     }
   }
 
-  /* ===================== 3. TRANG ĐỀ CƯƠNG (KHÔNG PDF, ACCORDION THU GỌN) ===================== */
+  /* ===================== 3. TRANG ĐỀ CƯƠNG (TỰ ĐỘNG TICK KHI MỞ TRANG) ===================== */
   function renderSyllabus() {
     const sy = ML.syllabus;
+    const isEn = getLang() === 'en';
+    markDone('syllabus-cs114');
+    const progNow = getProgressStats();
 
     app.innerHTML = `
       <div class="ml-wrap">
         <div class="home-top-bar" style="margin-bottom:18px">
           <div class="home-top-title">
-            <h1>Đề Cương · ${esc(sy.code)} ${esc(sy.name)}</h1>
+            <div class="d2l-title-tick-row" style="margin-bottom:2px">
+              <span class="title-tick-btn" style="cursor:default">${renderTickSvg(true)}</span>
+              <h1 style="margin:0">Đề Cương · ${esc(sy.code)} ${esc(sy.name)}</h1>
+            </div>
             <span>${esc(sy.school)}</span>
           </div>
-          <a class="btn btn-ghost btn-sm" href="#/">← Về trang chủ</a>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div class="ml-learned-pill">
+              <span class="ml-lp-lbl">${isEn ? 'Completed' : 'Mục đã học'}</span>
+              <span class="ml-lp-track"><span class="ml-lp-fill" style="width:${progNow.pct}%"></span></span>
+              <strong class="ml-lp-cnt">${progNow.doneCount}/${progNow.total}</strong>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="#/">← Về trang chủ</a>
+          </div>
         </div>
 
         <div class="ml-panel ml-project-panel">
