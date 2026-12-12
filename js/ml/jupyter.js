@@ -1820,13 +1820,8 @@
     const preOut = opts.output ? `<div class="jp-out open jp-pre-out"><div class="jp-out-badge">Out:</div><div class="jp-out-body"><pre class="jp-out-text">${esc(opts.output)}</pre><div class="jp-out-plot"></div></div></div>` : `<div class="jp-out"><div class="jp-out-badge">Out [ ]:</div><div class="jp-out-body"><pre class="jp-out-text"></pre><div class="jp-out-plot"></div></div></div>`;
     if (roReason) {
       return `
-        <div class="jp-cell jp-readonly" data-orig-code="${safeOrig}" data-readonly="1">
-          <div class="jp-toolbar">
-            <span class="jp-label">Python · <span class="jp-ro-tag">${esc(roReason)}</span></span>
-            <div class="jp-actions">
-              <button type="button" class="jp-btn" data-jp-copy>${isEn ? 'Copy' : 'Sao chép'}</button>
-            </div>
-          </div>
+        <div class="jp-cell jp-readonly jp-clean-code" data-orig-code="${safeOrig}" data-readonly="1">
+          <button type="button" class="jp-float-copy" data-jp-copy title="${isEn ? 'Copy code' : 'Sao chép mã'}">${isEn ? 'Copy' : 'Sao chép'}</button>
           <div class="jp-input-row jp-ro-row">
             <div class="jp-input-box">
               <div class="jp-code-scroll">
