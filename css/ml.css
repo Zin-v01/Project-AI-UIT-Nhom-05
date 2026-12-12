@@ -4363,7 +4363,7 @@ html[data-theme="dark"] .ml-sug-num.b-viz { background: #2d2008; border-color: #
 html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #1f6feb; color: #58a6ff; }
 
 /* =========================================================================
- * AUTO-COLLAPSE TABLE OF CONTENTS (ẢNH 1) + 4-FW TABSET (ẢNH 4) + D2L REVEAL SLIDES (ẢNH 2)
+ * AUTO-COLLAPSE ENTIRE RIGHT SIDEBAR (VIDEO) + 4-FW TABSET (ẢNH 3) + TICK TRÒN XANH (ẢNH 1 & 2) + CODE SẠCH
  * ========================================================================= */
 .d2l-toc-drop-btn {
   display: none;
@@ -4371,40 +4371,145 @@ html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 7px 12px;
-  border-radius: 6px;
+  padding: 6px 12px;
+  border-radius: 5px;
   border: 1px solid #d5dbe2;
   background: #f6f8fa;
   color: #334155;
-  font-size: 0.82rem;
+  font-size: 0.81rem;
   font-weight: 500;
   cursor: pointer;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   transition: border-color 0.14s, background 0.14s;
 }
 .d2l-toc-drop-btn:hover { border-color: #0d85e6; background: #ffffff; color: #0f172a; }
 .d2l-toc-caret { font-size: 0.78rem; color: #64748b; transition: transform 0.16s; }
-.d2l-toc-wrap.is-scrolled .toc-r-head-bar { display: none; }
 .d2l-toc-wrap.is-scrolled .d2l-toc-drop-btn { display: flex; }
-.d2l-toc-wrap.is-scrolled:not(.is-open) .d2l-toc-nav { display: none; }
+.d2l-toc-wrap.is-scrolled:not(.is-open) .d2l-margin-body { display: none; }
 .d2l-toc-wrap.is-scrolled.is-open .d2l-toc-caret { transform: rotate(180deg); }
-.d2l-toc-wrap.is-scrolled.is-open .d2l-toc-nav {
+.d2l-toc-wrap.is-scrolled.is-open .d2l-margin-body {
   display: block;
-  max-height: 44vh;
+  max-height: calc(100vh - 135px);
   overflow-y: auto;
-  padding: 6px 4px;
+  padding: 10px 10px 12px;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
   background: #ffffff;
-  margin-bottom: 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.12);
 }
 
-/* Rich multi-block Framework Tabset (PyTorch | TensorFlow | JAX | MXNet - Ảnh 4) */
+/* Thanh "Mục đã học" đầu bài & nút tick tròn xanh (Ảnh 1 & Ảnh 2) */
+.d2l-head-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.ml-learned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  font-size: 0.8rem;
+  color: #475569;
+  white-space: nowrap;
+}
+.ml-lp-lbl { font-weight: 500; color: #64748b; }
+.ml-lp-track {
+  width: 78px;
+  height: 7px;
+  border-radius: 999px;
+  background: #e5e7eb;
+  overflow: hidden;
+  display: inline-block;
+}
+.ml-lp-fill {
+  display: block;
+  height: 100%;
+  background: #7bc64d;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.ml-lp-cnt {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.d2l-title-tick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.d2l-title-tick-row .lesson-part-name { margin-bottom: 0; }
+.title-tick-btn, .side-tick-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #cbd5e1;
+  transition: transform 0.14s, color 0.14s;
+}
+.title-tick-btn:hover, .side-tick-btn:hover { transform: scale(1.1); color: #6cc04a; }
+.title-tick-btn .ml-tick svg { width: 22px; height: 22px; display: block; }
+.side-tick-btn .ml-tick svg { width: 15px; height: 15px; display: block; }
+
+.d2l-sec-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 4px;
+  border-radius: 6px;
+}
+.d2l-sec-row .d2l-sec-link { flex: 1; min-width: 0; }
+.d2l-sec-row.active .d2l-sec-txt { font-weight: 700; }
+
+/* Ô code tham khảo sạch (bỏ hoàn toàn dòng tiêu đề Python · Code tham khảo) */
+.jp-cell.jp-clean-code {
+  position: relative;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  background: #f8fafc;
+  margin: 10px 0 14px;
+  box-shadow: none;
+}
+.jp-clean-code .jp-ro-row { padding: 2px 0; }
+.jp-float-copy {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  z-index: 4;
+  padding: 3px 9px;
+  border-radius: 5px;
+  border: 1px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.92);
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.14s, border-color 0.14s, color 0.14s;
+}
+.jp-clean-code:hover .jp-float-copy, .jp-float-copy:focus { opacity: 1; }
+.jp-float-copy:hover { border-color: #0d85e6; color: #0d85e6; background: #ffffff; }
+
+/* Rich multi-block Framework Tabset (PyTorch | TensorFlow | JAX | MXNet - Ảnh 3) */
 .d2l-tab-bar {
   background: transparent;
   padding: 0;
   gap: 2px;
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid #d8dee4;
 }
 .d2l-tabset {
   border: none;
@@ -4414,25 +4519,25 @@ html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #
 }
 .d2l-tab-btn {
   padding: 8px 16px;
-  border-radius: 6px 6px 0 0;
-  font-size: 0.85rem;
+  border-radius: 4px 4px 0 0;
+  font-size: 0.88rem;
   font-weight: 500;
-  color: #495057;
+  color: #4b5563;
 }
 .d2l-tab-btn.active {
-  font-weight: 600;
+  font-weight: 700;
   color: #0d85e6;
-  border-color: #dee2e6;
+  border-color: #d8dee4;
   border-bottom-color: #ffffff;
   background: #ffffff;
 }
 .d2l-tab-pane {
-  padding-top: 10px;
+  padding-top: 8px;
 }
 .d2l-tab-pane .jp-cell {
   border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  margin: 8px 0 12px;
+  border-radius: 7px;
+  margin: 6px 0 10px;
 }
 
 /* 100% D2L Reveal.js HTML Slides Presentation (Ảnh 2) */
@@ -4597,7 +4702,12 @@ html[data-theme="dark"] .quiz-score-badge { background: #132338; border-color: #
 }
 
 html[data-theme="dark"] .d2l-toc-drop-btn { background: #161b22; border-color: #364152; color: #dbe7f5; }
-html[data-theme="dark"] .d2l-toc-wrap.is-scrolled.is-open .d2l-toc-nav { background: #161b22; border-color: #2b3441; }
+html[data-theme="dark"] .d2l-toc-wrap.is-scrolled.is-open .d2l-margin-body { background: #161b22; border-color: #2b3441; }
+html[data-theme="dark"] .ml-learned-pill { background: #161b22; border-color: #2b3441; color: #9fb0c4; }
+html[data-theme="dark"] .ml-lp-track { background: #2b3441; }
+html[data-theme="dark"] .ml-lp-cnt { color: #e6edf3; }
+html[data-theme="dark"] .jp-cell.jp-clean-code { background: #0d1117; border-color: #2b3441; }
+html[data-theme="dark"] .jp-float-copy { background: #161b22; border-color: #364152; color: #dbe7f5; }
 html[data-theme="dark"] .d2l-tab-bar { border-color: #2b3441; }
 html[data-theme="dark"] .d2l-tab-btn { color: #9fb0c4; }
 html[data-theme="dark"] .d2l-tab-btn.active { background: #161b22; border-color: #2b3441; border-bottom-color: #161b22; color: #58a6ff; }
