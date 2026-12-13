@@ -75,24 +75,28 @@
     if (navHome) navHome.textContent = isEn ? 'Home' : 'Trang chủ';
     if (navLessons) navLessons.textContent = isEn ? 'Lessons' : 'Bài học';
     if (navSyl) navSyl.textContent = isEn ? 'Syllabus' : 'Đề Cương';
+    const footLangLbl = document.getElementById('lblFootLang');
+    if (footLangLbl) footLangLbl.textContent = isEn ? 'English' : 'Tiếng Việt';
     const footDict = {
-      foot_sub: isEn ? 'Machine Learning (CS114)' : 'Máy Học (Machine Learning · CS114)',
       foot_desc: isEn
-        ? 'Artificial Intelligence course project (CS106.G11.CN2.TTNT) by Group 05 building a bilingual Machine Learning platform with KaTeX math, interactive diagrams, PyTorch notebooks, and Slides export.'
-        : 'Đồ án môn Trí tuệ nhân tạo (CS106.G11.CN2.TTNT) xây dựng hệ thống học tập tương tác song ngữ Việt–Anh cho môn Máy Học (Machine Learning), tích hợp công thức KaTeX, hình vẽ trực quan, mã nguồn PyTorch và công cụ xuất Slides/Notebook.',
-      foot_nav_title: isEn ? 'Navigation' : 'Điều hướng',
-      foot_notation: isEn ? 'Mathematical Notation' : 'Ký hiệu toán học',
-      foot_refs: isEn ? 'References' : 'Tài liệu tham khảo',
-      foot_team_title: isEn ? 'Group 05 · AI Project' : 'Nhóm 05 · Đồ án TTNT',
-      foot_advisor_lbl: isEn ? 'Advisor:' : 'GVHD:',
-      foot_leader: isEn ? 'Leader' : 'Nhóm trưởng',
-      foot_tools_title: isEn ? 'Study Tools' : 'Tiện ích học tập',
-      foot_cmd: isEn ? 'Quick Search (Ctrl + K)' : 'Tra cứu nhanh (Ctrl + K)',
-      foot_sync: isEn ? 'Backup and Cloud Sync' : 'Sao lưu và Đồng bộ dữ liệu',
-      foot_lang: isEn ? 'Switch Language (VI / EN)' : 'Chuyển ngôn ngữ (VI / EN)',
-      foot_theme: isEn ? 'Light / Dark Mode' : 'Chế độ Sáng / Tối',
-      foot_copy: isEn ? 'Artificial Intelligence Course Project · Group 05 · Advisor: Assoc. Prof. Dr. Nguyễn Đình Hiển' : 'Đồ án môn Trí tuệ nhân tạo · Nhóm 05 · GVHD: PGS.TS. Nguyễn Đình Hiển',
-      foot_credit: isEn ? 'Course: Machine Learning' : 'Môn học: Máy Học (Machine Learning)'
+        ? 'Interactive machine learning and deep learning with genuine browser-side calculations and visual simulations.'
+        : 'Hệ thống học tập Máy học và Học sâu tương tác với tính toán và minh họa trực tiếp ngay trên trình duyệt.',
+      foot_built_lbl: isEn ? 'Built by' : 'Thực hiện bởi',
+      foot_advisor_head: isEn ? 'Faculty Advisor' : 'Giảng viên hướng dẫn',
+      foot_col_explore: isEn ? 'EXPLORE' : 'KHÁM PHÁ',
+      foot_exp_all: isEn ? 'All Lessons' : 'Tất cả bài học',
+      foot_exp_paths: isEn ? 'Learning Paths' : 'Lộ trình học',
+      foot_exp_labs: isEn ? 'Interactive Visual Labs' : 'Phòng thí nghiệm trực quan',
+      foot_exp_syllabus: isEn ? 'Course Syllabus' : 'Đề cương môn học',
+      foot_exp_notation: isEn ? 'Math Notation' : 'Ký hiệu toán học',
+      foot_col_cml: isEn ? 'CLASSICAL ML' : 'HỌC MÁY CỔ ĐIỂN',
+      foot_col_dl: isEn ? 'DEEP LEARNING' : 'HỌC SÂU',
+      foot_about: isEn ? 'About' : 'Giới thiệu',
+      foot_backup: isEn ? 'Backup' : 'Sao lưu',
+      foot_refs: isEn ? 'References' : 'Tham khảo',
+      foot_disclaimer: isEn
+        ? 'Web platform supporting the Machine Learning course'
+        : 'Trang web hỗ trợ học tập môn Học máy'
     };
     Object.entries(footDict).forEach(([k, v]) => {
       document.querySelectorAll(`[data-i18n="${k}"]`).forEach(el => { el.textContent = v; });
@@ -135,6 +139,7 @@
   });
 
   let scrollSpyCleanup = null;
+  let landingCleanup = null;
 
   function isTocHidden() {
     try { return localStorage.getItem(TOC_HIDE_KEY) === '1'; } catch { return false; }
@@ -337,251 +342,257 @@
       </div>`;
   }
 
-  /* ===================== 0. TRANG CHỦ HIỆN ĐẠI, ĐƠN GIẢN, DỄ TIẾP CẬN (PHONG CÁCH NỀN TẢNG HỌC TRỰC TUYẾN) ===================== */
-  function renderLanding() {
-    const isEn = getLang() === 'en';
-    const totalLessons = ML.lessons.length;
-    const totalChapters = ML.parts.length;
+  /* ===================== 0. BIỂU TƯỢNG RIÊNG CHO TỪNG THUẬT TOÁN & TRANG CHỦ ===================== */
+  function renderAlgoIconSvg(key) {
+    const ICONS = {
+      // 1. Linear Regression: trục tọa độ + điểm phân tán + đường hồi quy thẳng
+      linreg: `<svg viewBox="0 0 40 40" fill="none"><line x1="7" y1="32" x2="34" y2="32" stroke="#94a3b8" stroke-width="1.5"/><line x1="8" y1="7" x2="8" y2="33" stroke="#94a3b8" stroke-width="1.5"/><line x1="10" y1="29" x2="33" y2="10" stroke="#0284c7" stroke-width="2.3" stroke-linecap="round"/><circle cx="13" cy="24" r="2.3" fill="#14b8a6"/><circle cx="18" cy="25" r="2.3" fill="#0ea5e9"/><circle cx="22" cy="17" r="2.3" fill="#14b8a6"/><circle cx="28" cy="16" r="2.3" fill="#0ea5e9"/><circle cx="31" cy="10" r="2.3" fill="#6366f1"/></svg>`,
+      // 2. Logistic Regression: đường cong chữ S Sigmoid + ngưỡng phân lớp 0.5
+      logreg: `<svg viewBox="0 0 40 40" fill="none"><line x1="6" y1="31" x2="34" y2="31" stroke="#cbd5e1" stroke-width="1.2"/><line x1="6" y1="10" x2="34" y2="10" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="2 2"/><line x1="20" y1="7" x2="20" y2="33" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3 2"/><path d="M7 30 C15 30, 17 26, 20 20.5 C23 15, 25 11, 33 11" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><circle cx="11" cy="30" r="2.1" fill="#14b8a6"/><circle cx="15" cy="30" r="2.1" fill="#14b8a6"/><circle cx="25" cy="11" r="2.1" fill="#6366f1"/><circle cx="30" cy="11" r="2.1" fill="#6366f1"/></svg>`,
+      // 3. KNN: vòng tròn bán kính K nét đứt quanh điểm truy vấn và tia nối K láng giềng
+      knn: `<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="11" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="3 2.5" fill="#e0f2fe" fill-opacity="0.45"/><line x1="20" y1="20" x2="14" y2="15" stroke="#64748b" stroke-width="1.3"/><line x1="20" y1="20" x2="26" y2="14" stroke="#64748b" stroke-width="1.3"/><line x1="20" y1="20" x2="24" y2="27" stroke="#64748b" stroke-width="1.3"/><circle cx="14" cy="15" r="2.4" fill="#14b8a6"/><circle cx="26" cy="14" r="2.4" fill="#14b8a6"/><circle cx="24" cy="27" r="2.4" fill="#6366f1"/><circle cx="9" cy="29" r="2.1" fill="#94a3b8"/><circle cx="32" cy="28" r="2.1" fill="#94a3b8"/><polygon points="20,16.2 23.5,20 20,23.8 16.5,20" fill="#e11d48"/></svg>`,
+      // 4. K-Means Clustering: 3 cụm điểm tách biệt quanh 3 tâm cụm
+      kmeans: `<svg viewBox="0 0 40 40" fill="none"><circle cx="12" cy="13" r="6" fill="#0284c7" fill-opacity="0.13"/><circle cx="10" cy="11" r="2" fill="#0284c7"/><circle cx="15" cy="12" r="2" fill="#0284c7"/><circle cx="12" cy="16" r="2" fill="#0284c7"/><circle cx="28" cy="14" r="6" fill="#14b8a6" fill-opacity="0.15"/><circle cx="26" cy="12" r="2" fill="#0d9488"/><circle cx="31" cy="13" r="2" fill="#0d9488"/><circle cx="28" cy="17" r="2" fill="#0d9488"/><circle cx="20" cy="28" r="6.2" fill="#6366f1" fill-opacity="0.14"/><circle cx="17.5" cy="27" r="2" fill="#6366f1"/><circle cx="22.5" cy="27" r="2" fill="#6366f1"/><circle cx="20" cy="31" r="2" fill="#6366f1"/></svg>`,
+      // 5. Decision Tree: cây phân nhánh nhị phân từ nút gốc xuống các nút lá
+      dtree: `<svg viewBox="0 0 40 40" fill="none"><path d="M20 11 L12 20 M20 11 L28 20 M12 22 L8 30 M12 22 L16 30 M28 22 L24 30 M28 22 L32 30" stroke="#64748b" stroke-width="1.6" stroke-linecap="round"/><rect x="16" y="6" width="8" height="6" rx="1.8" fill="#0284c7"/><rect x="8.5" y="18" width="7" height="5.5" rx="1.5" fill="#0ea5e9"/><rect x="24.5" y="18" width="7" height="5.5" rx="1.5" fill="#0ea5e9"/><circle cx="8" cy="31.5" r="2.4" fill="#14b8a6"/><circle cx="16" cy="31.5" r="2.4" fill="#6366f1"/><circle cx="24" cy="31.5" r="2.4" fill="#14b8a6"/><circle cx="32" cy="31.5" r="2.4" fill="#6366f1"/></svg>`,
+      // 6. Neural Network (MLP): mạng đa tầng Input -> Hidden -> Output
+      mlp: `<svg viewBox="0 0 40 40" fill="none"><g stroke="#94a3b8" stroke-width="1.15" opacity="0.85"><line x1="9" y1="12" x2="20" y2="9"/><line x1="9" y1="12" x2="20" y2="20"/><line x1="9" y1="12" x2="20" y2="31"/><line x1="9" y1="20" x2="20" y2="9"/><line x1="9" y1="20" x2="20" y2="20"/><line x1="9" y1="20" x2="20" y2="31"/><line x1="9" y1="28" x2="20" y2="9"/><line x1="9" y1="28" x2="20" y2="20"/><line x1="9" y1="28" x2="20" y2="31"/><line x1="20" y1="9" x2="31" y2="15"/><line x1="20" y1="9" x2="31" y2="25"/><line x1="20" y1="20" x2="31" y2="15"/><line x1="20" y1="20" x2="31" y2="25"/><line x1="20" y1="31" x2="31" y2="15"/><line x1="20" y1="31" x2="31" y2="25"/></g><circle cx="9" cy="12" r="2.6" fill="#0ea5e9"/><circle cx="9" cy="20" r="2.6" fill="#0ea5e9"/><circle cx="9" cy="28" r="2.6" fill="#0ea5e9"/><circle cx="20" cy="9" r="2.8" fill="#0284c7"/><circle cx="20" cy="20" r="2.8" fill="#0284c7"/><circle cx="20" cy="31" r="2.8" fill="#0284c7"/><circle cx="31" cy="15" r="2.8" fill="#14b8a6"/><circle cx="31" cy="25" r="2.8" fill="#6366f1"/></svg>`,
+      // 7. Gradient Descent: parabol hàm mất mát J(θ) và quỹ đạo bước nhảy xuống cực tiểu
+      gd: `<svg viewBox="0 0 40 40" fill="none"><path d="M7 9 Q20 46 33 9" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><path d="M10 14 L13.5 21 L17 25.5 L20 27.5" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="2 1.5"/><circle cx="10" cy="14" r="2.3" fill="#f59e0b"/><circle cx="14" cy="21.2" r="2.2" fill="#f59e0b"/><circle cx="20" cy="27.5" r="3" fill="#14b8a6"/></svg>`,
+      // 8. Backpropagation: lan truyền ngược đạo hàm dây chuyền từ Output về Input
+      backprop: `<svg viewBox="0 0 40 40" fill="none"><line x1="11" y1="15" x2="29" y2="15" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="10" cy="15" r="2.8" fill="#0ea5e9"/><circle cx="20" cy="15" r="2.8" fill="#0284c7"/><circle cx="30" cy="15" r="2.8" fill="#6366f1"/><path d="M30 23 C25 29, 15 29, 11 23" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round"/><polyline points="14.5,22 10.5,22.8 11.8,26.6" stroke="#e11d48" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      // 9. CNN: lưới ảnh đầu vào + cửa sổ tích chập Kernel chiếu sang Feature Map
+      cnn: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="9" width="16" height="16" rx="2" stroke="#94a3b8" stroke-width="1.3" fill="#f8fafc"/><line x1="11.3" y1="9" x2="11.3" y2="25" stroke="#cbd5e1" stroke-width="1"/><line x1="16.6" y1="9" x2="16.6" y2="25" stroke="#cbd5e1" stroke-width="1"/><line x1="6" y1="14.3" x2="22" y2="14.3" stroke="#cbd5e1" stroke-width="1"/><line x1="6" y1="19.6" x2="22" y2="19.6" stroke="#cbd5e1" stroke-width="1"/><rect x="11.3" y="14.3" width="10.7" height="10.7" rx="1.2" fill="#0ea5e9" fill-opacity="0.28" stroke="#0284c7" stroke-width="1.9"/><line x1="22" y1="14.3" x2="28" y2="18" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="2 1.5"/><line x1="22" y1="25" x2="28" y2="26" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="2 1.5"/><rect x="27" y="17" width="8" height="10" rx="1.8" fill="#14b8a6" fill-opacity="0.25" stroke="#0d9488" stroke-width="1.9"/></svg>`,
+      // 10. RNN / LSTM: chuỗi ô trạng thái theo thời gian kèm vòng lặp hồi quy
+      rnn: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="18" width="7.5" height="9" rx="2" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/><rect x="16.2" y="18" width="7.5" height="9" rx="2" fill="#0284c7"/><rect x="26.5" y="18" width="7.5" height="9" rx="2" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.6"/><line x1="13.5" y1="22.5" x2="16.2" y2="22.5" stroke="#0284c7" stroke-width="1.6"/><line x1="23.7" y1="22.5" x2="26.5" y2="22.5" stroke="#0284c7" stroke-width="1.6"/><path d="M22.5 18 C25 10, 15 10, 17.5 18" stroke="#6366f1" stroke-width="1.8" stroke-linecap="round"/><polyline points="15.4,15.8 17.6,18 19.2,15.5" stroke="#6366f1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      // 11. GAN: hai mạng đối kháng Generator G vs Discriminator D
+      gan: `<svg viewBox="0 0 40 40" fill="none"><rect x="6" y="13" width="10" height="14" rx="2.5" fill="#0284c7"/><text x="11" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">G</text><rect x="24" y="13" width="10" height="14" rx="2.5" fill="#0d9488"/><text x="29" y="23" text-anchor="middle" font-size="8.5" font-weight="800" fill="#fff">D</text><path d="M17.5 17 H22.5" stroke="#0284c7" stroke-width="1.9" stroke-linecap="round"/><polyline points="20.8,15 22.8,17 20.8,19" stroke="#0284c7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M22.5 23 H17.5" stroke="#e11d48" stroke-width="1.9" stroke-linecap="round"/><polyline points="19.2,21 17.2,23 19.2,25" stroke="#e11d48" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+      // 12. Transformer: chùm tia chú ý chéo Self-Attention (Q <-> K)
+      transformer: `<svg viewBox="0 0 40 40" fill="none"><line x1="11" y1="11" x2="29" y2="11" stroke="#0284c7" stroke-width="2.2"/><line x1="11" y1="11" x2="29" y2="20" stroke="#38bdf8" stroke-width="1.4" opacity="0.75"/><line x1="11" y1="20" x2="29" y2="11" stroke="#38bdf8" stroke-width="1.3" opacity="0.7"/><line x1="11" y1="20" x2="29" y2="29" stroke="#0284c7" stroke-width="2.3"/><line x1="11" y1="29" x2="29" y2="20" stroke="#14b8a6" stroke-width="1.9"/><line x1="11" y1="29" x2="29" y2="29" stroke="#6366f1" stroke-width="1.5"/><circle cx="11" cy="11" r="2.7" fill="#0284c7"/><circle cx="11" cy="20" r="2.7" fill="#0284c7"/><circle cx="11" cy="29" r="2.7" fill="#0284c7"/><circle cx="29" cy="11" r="2.7" fill="#14b8a6"/><circle cx="29" cy="20" r="2.7" fill="#14b8a6"/><circle cx="29" cy="29" r="2.7" fill="#6366f1"/></svg>`,
+      // 13. LLM Architecture: các khối Transformer Decoder xếp tầng + phân phối xác suất token đầu ra
+      llm: `<svg viewBox="0 0 40 40" fill="none"><rect x="10" y="27" width="20" height="5" rx="1.6" fill="#0284c7"/><rect x="10" y="20" width="20" height="5" rx="1.6" fill="#0ea5e9"/><rect x="10" y="13" width="20" height="5" rx="1.6" fill="#6366f1"/><rect x="13" y="7" width="3" height="4" rx="0.8" fill="#14b8a6"/><rect x="18.5" y="5" width="3" height="6" rx="0.8" fill="#0d9488"/><rect x="24" y="8" width="3" height="3" rx="0.8" fill="#94a3b8"/></svg>`,
+      // 14. Embedding: hệ trục không gian 3D (x, y, z) cùng các vector từ nhúng
+      embedding: `<svg viewBox="0 0 40 40" fill="none"><line x1="15" y1="24" x2="15" y2="7" stroke="#94a3b8" stroke-width="1.4"/><line x1="15" y1="24" x2="33" y2="24" stroke="#94a3b8" stroke-width="1.4"/><line x1="15" y1="24" x2="7" y2="32" stroke="#94a3b8" stroke-width="1.4"/><line x1="15" y1="24" x2="28" y2="12" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><circle cx="28" cy="12" r="2.4" fill="#0284c7"/><line x1="15" y1="24" x2="29" y2="18" stroke="#14b8a6" stroke-width="2.1" stroke-linecap="round"/><circle cx="29" cy="18" r="2.3" fill="#14b8a6"/><line x1="15" y1="24" x2="11" y2="14" stroke="#6366f1" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="14" r="2.2" fill="#6366f1"/></svg>`,
+      // 15. Model Interpretability: biểu đồ thác đóng góp đặc trưng SHAP (+/- quanh đường cơ sở)
+      interpret: `<svg viewBox="0 0 40 40" fill="none"><line x1="20" y1="7" x2="20" y2="33" stroke="#64748b" stroke-width="1.5" stroke-dasharray="2.5 2"/><rect x="20" y="9" width="12" height="4.5" rx="1.2" fill="#0284c7"/><rect x="11" y="16" width="9" height="4.5" rx="1.2" fill="#e11d48"/><rect x="20" y="23" width="9" height="4.5" rx="1.2" fill="#14b8a6"/><rect x="14" y="29" width="6" height="3.8" rx="1.2" fill="#6366f1"/></svg>`
+    };
+    if (typeof key === 'string' && ICONS[key]) return ICONS[key];
+    const order = ['linreg', 'logreg', 'mlp', 'cnn', 'transformer', 'kmeans', 'dtree', 'gd', 'embedding', 'rnn'];
+    return ICONS[order[(Number(key) || 0) % order.length]];
+  }
+  const renderCardMiniIconSvg = renderAlgoIconSvg;
 
+  function renderLanding(jumpSec) {
+    if (landingCleanup) { landingCleanup(); landingCleanup = null; }
+    const isEn = getLang() === 'en';
     const trackDesc = {
-      'grp-preface':  { vi: 'Nhập môn ML, cài đặt môi trường, Python/NumPy và ký hiệu toán học.', en: 'ML pipeline, Python/NumPy setup, and mathematical notation.' },
-      'grp-basics':   { vi: 'Kiến thức cơ sở, Hồi quy, Phân loại, MLP, Tính toán DL, CNN và Chuỗi.', en: 'Preliminaries, Linear models, MLPs, Computation, CNNs, and Sequences.' },
-      'grp-advanced': { vi: 'Tối ưu hóa (AdamW, Muon), Attention, Transformers, SSM, RL, GAN và Diffusion.', en: 'Optimization, Attention, Transformers, SSMs, RL, GANs, and Diffusion.' },
-      'grp-llm':      { vi: 'Word2Vec, GloVe, Subword, Tiền huấn luyện và Tinh chỉnh BERT, Sentiment và NLI.', en: 'word2vec, GloVe, Subwords, BERT Pretraining, Sentiment, and NLI.' },
-      'grp-img':      { vi: 'Tăng cường ảnh, Fine-Tuning, Anchor Box, SSD, R-CNN, U-Net, FCN và Style Transfer.', en: 'Augmentation, Fine-Tuning, Anchors, SSD, R-CNNs, U-Net, FCN, and Style Transfer.' },
-      'grp-math':     { vi: 'Đại số tuyến tính, Giải tích và AD, Tối ưu, Xác suất, Lý thuyết thông tin và ODE/SDE.', en: 'Linear Algebra, Calculus and AD, Optimization, Probability, Info Theory, and ODEs/SDEs.' },
-      'grp-tools':    { vi: 'Jupyter, Colab/Kaggle, GPU/Cloud, Huấn luyện phân tán, Serving và API.', en: 'Notebooks, Colab/Kaggle, Cloud GPUs, Distributed Training, and Serving.' },
-      'grp-attic':    { vi: 'Quá trình Gauss (GP), Tối ưu siêu tham số (ASHA) và Hệ thống gợi ý (MF, BPR, DeepFM).', en: 'Gaussian Processes, Hyperparameter Optimization (ASHA), and Recommender Systems.' }
+      'grp-preface':  { vi: 'Nhập môn ML, cài đặt môi trường, Python/NumPy và hệ thống ký hiệu toán học.', en: 'ML pipeline, Python/NumPy setup, and mathematical notation.' },
+      'grp-basics':   { vi: 'Kiến thức cơ sở, Hồi quy, Phân loại, MLP, Tính toán Học sâu, Mạng tích chập CNN và Mô hình Chuỗi.', en: 'Preliminaries, Linear models, MLPs, Deep Learning Computation, CNNs, and Sequence Models.' },
+      'grp-advanced': { vi: 'Tối ưu hóa (AdamW, Muon), Cơ chế Chú ý, Transformers, SSM/Mamba, Học tăng cường RL, GAN và Diffusion.', en: 'Optimization, Attention, Transformers, SSMs, Reinforcement Learning, GANs, and Diffusion.' },
+      'grp-llm':      { vi: 'Nhúng từ Word2Vec, GloVe, Subword, Tiền huấn luyện và Tinh chỉnh BERT, Phân tích cảm xúc và NLI.', en: 'word2vec, GloVe, Subwords, BERT Pretraining and Fine-tuning, Sentiment Analysis, and NLI.' },
+      'grp-img':      { vi: 'Tăng cường ảnh, Fine-Tuning, Anchor Box, Phát hiện vật thể SSD/R-CNN, Phân vùng FCN/U-Net và Style Transfer.', en: 'Image Augmentation, Fine-Tuning, Anchor Boxes, SSD, R-CNNs, U-Net, FCN, and Neural Style.' },
+      'grp-math':     { vi: 'Tài liệu toán nền tảng: Đại số tuyến tính, Giải tích và Vi phân tự động, Tối ưu lồi, Xác suất, Lý thuyết thông tin và ODE/SDE.', en: 'Foundational reference on Linear Algebra, Calculus, Optimization, Probability, Information Theory, and ODEs/SDEs.' },
+      'grp-tools':    { vi: 'Tài liệu công cụ thực hành: Jupyter, Colab/Kaggle, Đám mây GPU, Huấn luyện phân tán, Triển khai mô hình và API.', en: 'Practical tooling reference: Notebooks, Colab/Kaggle, Cloud GPUs, Distributed Training, and Model Serving.' },
+      'grp-attic':    { vi: 'Chuyên đề tham khảo mở rộng: Quá trình Gauss (GP), Tối ưu siêu tham số (ASHA), KNN, Decision Tree, Random Forest và Hệ gợi ý.', en: 'Extended reference topics: Gaussian Processes, Hyperparameter Optimization, KNN, Decision Trees, Ensembles, and RecSys.' }
     };
 
-    const featuredIds = ['bai-2b', 'bai-2d', 'd2l-6-6', 'd2l-8-4', 'bai-19b', 'd2l-28-1'];
-    const featuredLessons = featuredIds.map(id => lessonById[id]).filter(Boolean);
+    const getGroupLevel = gid => {
+      if (gid === 'grp-math' || gid === 'grp-tools' || gid === 'grp-attic') {
+        return { lbl: isEn ? 'Reference' : 'Tham khảo', cls: 'is-ref' };
+      }
+      if (gid === 'grp-preface' || gid === 'grp-basics') {
+        return { lbl: isEn ? 'Beginner' : 'Cơ bản', cls: 'is-beg' };
+      }
+      if (gid === 'grp-advanced') {
+        return { lbl: isEn ? 'Advanced' : 'Nâng cao', cls: 'is-adv' };
+      }
+      return { lbl: isEn ? 'Intermediate' : 'Trung cấp', cls: 'is-mid' };
+    };
+
+    const TOPIC_LABS = [
+      { topic: 'Linear Regression',        algo: 'linreg',      lid: 'bai-3' },
+      { topic: 'Logistic Regression',      algo: 'logreg',      lid: 'bai-4' },
+      { topic: 'KNN',                      algo: 'knn',         lid: 'cs-27-14' },
+      { topic: 'K-Means Clustering',       algo: 'kmeans',      lid: 'bai-4c' },
+      { topic: 'Decision Tree',            algo: 'dtree',       lid: 'cs-27-15' },
+      { topic: isEn ? 'Basic Neural Network' : 'Neural Network cơ bản', algo: 'mlp', lid: 'bai-5' },
+      { topic: 'Gradient Descent',         algo: 'gd',          lid: 'bai-12b' },
+      { topic: 'Backpropagation',          algo: 'backprop',    lid: 'bai-6' },
+      { topic: 'CNN',                      algo: 'cnn',         lid: 'bai-8' },
+      { topic: 'RNN / LSTM',               algo: 'rnn',         lid: 'bai-17' },
+      { topic: 'GAN',                      algo: 'gan',         lid: 'bai-20' },
+      { topic: 'Transformer',              algo: 'transformer', lid: 'bai-19b' },
+      { topic: 'LLM Architecture',         algo: 'llm',         lid: 'd2l-11-2' },
+      { topic: 'Embedding',                algo: 'embedding',   lid: 'd2l-18-1' },
+      { topic: 'Model Interpretability',   algo: 'interpret',   lid: 'd2l-3-6' }
+    ];
+
     const mainGroups = (ML.groups || []).filter(g => g.id !== 'grp-refs');
     const prog = getProgressStats();
     const lastRead = window.MLStore?.getLastRead();
     const resumeLesson = (lastRead && lessonById[lastRead.lessonId]) ? lessonById[lastRead.lessonId] : prog.nextUnread;
-    const isResuming = Boolean(lastRead && lessonById[lastRead.lessonId]);
-
     const resumeId = resumeLesson ? resumeLesson.id : 'bai-2b';
-    const resumePart = resumeLesson ? (partById[resumeLesson.part] || null) : null;
-    const ctaLabel = isResuming
-      ? (isEn ? 'Continue learning' : 'Tiếp tục học')
-      : (prog.doneCount > 0 ? (isEn ? 'Continue learning' : 'Tiếp tục học') : (isEn ? 'Start learning' : 'Bắt đầu học'));
-    const ringR = 26;
-    const ringC = 2 * Math.PI * ringR;
-    const ringOff = ringC * (1 - prog.pct / 100);
-    const quickTopics = isEn
-      ? ['Linear Regression', 'CNN', 'Transformer', 'Backpropagation', 'SVM', 'PCA']
-      : ['Hồi quy tuyến tính', 'CNN', 'Transformer', 'Lan truyền ngược', 'SVM', 'PCA'];
+
+    const tracksData = mainGroups.map((grp, gi) => {
+      const gParts = ML.parts.filter(p => p.group === grp.id);
+      const gLessons = ML.lessons.filter(l => gParts.some(p => p.id === l.part));
+      const gDone = gLessons.filter(l => prog.done.has(l.id)).length;
+      const d = trackDesc[grp.id] || { vi: '', en: '' };
+      const lvl = getGroupLevel(grp.id);
+      // Pick up to 4 representative cards (parts or key lessons) for the Seeing Theory right card stack
+      let cards = [];
+      if (gParts.length >= 2) {
+        cards = gParts.slice(0, 4).map((p, pi) => {
+          const pItems = ML.lessons.filter(l => l.part === p.id);
+          const firstLid = pItems[0] ? pItems[0].id : 'bai-2b';
+          const pDone = pItems.filter(l => prog.done.has(l.id)).length;
+          return {
+            title: `${L(p.code, p.codeEn)} · ${L(p.title, p.titleEn)}`,
+            sub: `${pDone}/${pItems.length} ${isEn ? 'lessons' : 'bài học'}`,
+            href: `#/lesson/${firstLid}`,
+            ic: (gi + pi) % 6,
+            done: pItems.length > 0 && pDone === pItems.length
+          };
+        });
+      } else {
+        cards = gLessons.slice(0, 4).map((l, li) => ({
+          title: `${l.num} ${L(l.title, l.titleEn)}`,
+          sub: isEn ? 'Open interactive lesson' : 'Mở bài học',
+          href: `#/lesson/${l.id}`,
+          ic: (gi + li) % 6,
+          done: prog.done.has(l.id)
+        }));
+      }
+      return { grp, gi, gParts, gLessons, gDone, desc: isEn ? d.en : d.vi, lvl, cards };
+    });
 
     app.innerHTML = `
-      <div class="hm-home">
-        <!-- HERO -->
-        <section class="hm-hero">
-          <div class="hm-wrap hm-hero-grid">
-            <div class="hm-hero-main">
-              <span class="hm-eyebrow">${isEn ? 'Machine Learning · CS114' : 'Học Máy · CS114'}</span>
-              <h1>${isEn ? 'Machine Learning and Deep Learning' : 'Học máy và Học Sâu'}</h1>
-              <p class="hm-sub">${isEn
-                ? 'Articles on machine learning and deep learning from fundamentals to advanced topics, with visual illustrations and reference code in PyTorch, TensorFlow, JAX, MXNet.'
-                : 'Bài viết về học máy, học sâu cơ bản đến nâng cao, hình minh họa trực quan và code tham khảo PyTorch, TensorFlow, JAX, MXNet.'}</p>
+      <div class="st-home" id="stHomeRoot">
+        <!-- DYNAMIC PARTICLE STAGE (HERO + INTERACTIVE CHAPTERS CAROUSEL) -->
+        <div class="st-dark-universe" id="stUniverse">
+          <canvas class="st-particle-canvas" id="stParticleCanvas"></canvas>
 
-              <div class="hm-cta-row">
-                <a class="hm-btn hm-btn-primary" href="#/lesson/${resumeId}">${ctaLabel} →</a>
-                <a class="hm-btn hm-btn-ghost" href="#/syllabus">${isEn ? 'View syllabus' : 'Xem đề cương'}</a>
-              </div>
+          <!-- STAGE 1: SEEING-THEORY HERO -->
+          <section class="st-hero-stage" id="stHeroSec">
+            <div class="st-hero-center">
+              <span class="st-eyebrow">${isEn ? 'Machine Learning · CS114' : 'Học Máy · CS114'}</span>
+              <h1 class="st-hero-title">${isEn ? 'Machine Learning and Deep Learning' : 'Học máy và Học Sâu'}</h1>
+              <p class="st-hero-sub">${isEn
+                ? 'Learn Machine Learning and Deep Learning from theoretical foundations to real-world implementation with Python, PyTorch, and TensorFlow.'
+                : 'Học Machine Learning, Deep Learning từ nền tảng lý thuyết đến triển khai thực tế với Python, PyTorch và TensorFlow.'}</p>
 
-              <form class="hm-search" id="ocwHeroSearch" autocomplete="off">
-                <span class="hm-search-ic" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                </span>
-                <input type="search" id="ocwSearchInput" placeholder="${isEn ? 'What do you want to learn today?' : 'Hôm nay bạn muốn học gì?'}" autocomplete="off">
-                <button type="submit" class="hm-search-btn">${isEn ? 'Search' : 'Tìm kiếm'}</button>
-                <div class="ml-suggest rf-suggest" id="ocwSuggest"></div>
-              </form>
-              <div class="hm-quick">
-                <span>${isEn ? 'Popular:' : 'Phổ biến:'}</span>
-                ${quickTopics.map(t => `<a href="#/search?q=${encodeURIComponent(t)}">${esc(t)}</a>`).join('')}
-              </div>
-            </div>
-
-            <aside class="hm-resume">
-              <div class="hm-resume-top">
-                <svg class="hm-ring" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
-                  <circle cx="32" cy="32" r="${ringR}" class="hm-ring-bg"></circle>
-                  <circle cx="32" cy="32" r="${ringR}" class="hm-ring-fg" stroke-dasharray="${ringC.toFixed(2)}" stroke-dashoffset="${ringOff.toFixed(2)}"></circle>
-                  <text x="32" y="36" text-anchor="middle">${prog.pct}%</text>
-                </svg>
-                <div>
-                  <div class="hm-resume-lbl">${isEn ? 'Your progress' : 'Tiến độ của bạn'}</div>
-                  <div class="hm-resume-cnt"><strong>${prog.doneCount}</strong> / ${prog.total} ${isEn ? 'lessons' : 'bài học'}</div>
-                </div>
-              </div>
-              <div class="hm-resume-next">
-                <span class="hm-resume-kicker">${isResuming ? (isEn ? 'Pick up where you left off' : 'Tiếp tục từ chỗ đang đọc') : (isEn ? 'Recommended next' : 'Bài nên học tiếp')}</span>
-                <a class="hm-resume-lesson" href="#/lesson/${resumeId}">
-                  <span class="hm-resume-num">${resumeLesson ? esc(resumeLesson.num) : '1.1'}</span>
-                  <span class="hm-resume-title">${resumeLesson ? esc(L(resumeLesson.title, resumeLesson.titleEn)) : ''}</span>
+              <div class="st-hero-actions">
+                <button type="button" class="st-pill-start" id="btnStScrollStart">${isEn ? 'Start' : 'Bắt đầu'}</button>
+                <a class="st-pill-resume" href="#/lesson/${resumeId}">
+                  ${prog.doneCount > 0 ? (isEn ? 'Continue' : 'Đọc tiếp') : (isEn ? 'First lesson' : 'Vào bài học')} (${prog.doneCount}/${prog.total}) →
                 </a>
-                ${resumePart ? `<span class="hm-resume-part">${esc(L(resumePart.title, resumePart.titleEn))}</span>` : ''}
               </div>
-              <a class="hm-btn hm-btn-primary hm-btn-block" href="#/lesson/${resumeId}">${ctaLabel} →</a>
-              <ul class="hm-facts">
-                <li><strong>${totalLessons}</strong><span>${isEn ? 'lessons' : 'bài học'}</span></li>
-                <li><strong>${totalChapters}</strong><span>${isEn ? 'chapters' : 'chương'}</span></li>
-                <li><strong>4</strong><span>frameworks</span></li>
-              </ul>
-            </aside>
-          </div>
-        </section>
 
-        <!-- HOW IT WORKS -->
-        <section class="hm-section">
-          <div class="hm-wrap">
-            <div class="hm-sec-head hm-center">
-              <h2>${isEn ? 'How you will learn' : 'Cách bạn sẽ học'}</h2>
-              <p>${isEn ? 'Each lesson follows the same simple rhythm, so you always know what to do next.' : 'Mọi bài học đều theo cùng một nhịp đơn giản để bạn luôn biết bước tiếp theo.'}</p>
+              <form class="st-search-bar" id="ocwHeroSearch" autocomplete="off">
+                <span class="st-search-ic" aria-hidden="true">⌕</span>
+                <input type="search" id="ocwSearchInput" placeholder="${isEn ? 'Search lessons, formulas, visual labs (CNN, Transformer, GAN...)' : 'Tìm nhanh bài học, công thức, mô phỏng (CNN, Transformer, GAN...)'}" autocomplete="off">
+                <div class="ml-suggest rf-suggest st-suggest" id="ocwSuggest"></div>
+              </form>
             </div>
-            <div class="hm-steps">
-              <div class="hm-step">
-                <span class="hm-step-n">1</span>
-                <h3>${isEn ? 'Read the concept' : 'Đọc khái niệm'}</h3>
-                <p>${isEn ? 'Short explanations with figures and formulas rendered clearly in KaTeX.' : 'Giải thích ngắn gọn kèm hình vẽ và công thức toán hiển thị rõ ràng.'}</p>
-              </div>
-              <div class="hm-step">
-                <span class="hm-step-n">2</span>
-                <h3>${isEn ? 'Study the code' : 'Xem mã tham khảo'}</h3>
-                <p>${isEn ? 'Switch between PyTorch, TensorFlow, JAX and MXNet, or open the notebook.' : 'Chuyển nhanh giữa PyTorch, TensorFlow, JAX, MXNet hoặc tải notebook về chạy.'}</p>
-              </div>
-              <div class="hm-step">
-                <span class="hm-step-n">3</span>
-                <h3>${isEn ? 'Practice and review' : 'Luyện tập và ôn lại'}</h3>
-                <p>${isEn ? 'Exercises, quizzes, slides and notes help you remember what matters.' : 'Bài tập, trắc nghiệm, slides và ghi chú giúp ghi nhớ kiến thức cốt lõi.'}</p>
-              </div>
-            </div>
-          </div>
-        </section>
+            <button type="button" class="st-scroll-cue" id="btnStChevron" aria-label="Scroll to chapters">⌄</button>
+          </section>
 
-        <!-- LEARNING PATH -->
-        <section class="hm-section hm-section-alt">
-          <div class="hm-wrap">
-            <div class="hm-sec-head">
+          <!-- STAGE 2: SEEING-THEORY CHAPTERS CAROUSEL -->
+          <section class="st-chapters-stage" id="stChaptersSec">
+            <div class="st-track-tabs" id="stTrackTabs" role="tablist">
+              ${tracksData.map((t, i) => `
+                <button type="button" class="st-track-tab ${i === 0 ? 'active' : ''}" data-st-tab="${i}">
+                  <span>${renderGrpTitle(t.grp)}</span>
+                  <small class="st-tab-lvl ${t.lvl.cls}">${esc(t.lvl.lbl)}</small>
+                </button>`).join('')}
+            </div>
+
+            <div class="st-carousel-wrap">
+              <button type="button" class="st-nav-arrow is-prev" id="btnStPrev" aria-label="Previous track">‹</button>
+              <div class="st-stage-grid" id="stStageGrid"></div>
+              <button type="button" class="st-nav-arrow is-next" id="btnStNext" aria-label="Next track">›</button>
+            </div>
+          </section>
+        </div>
+
+        <!-- STAGE 3: INTERACTIVE AI VISUAL LABS MATRIX + ECOSYSTEM -->
+        <section class="st-labs-section" id="stLabsSec">
+          <div class="st-container">
+            <div class="st-sec-header">
               <div>
-                <h2>${isEn ? 'Learning path' : 'Lộ trình học'}</h2>
-                <p>${isEn ? 'Start from the basics and move forward at your own pace.' : 'Bắt đầu từ nền tảng và tiến lên theo tốc độ của riêng bạn.'}</p>
+                <span class="st-sec-kicker">${isEn ? 'INTERACTIVE ALGORITHM SIMULATIONS' : 'MINH HỌA THUẬT TOÁN TƯƠNG TÁC'}</span>
+                <h2>${isEn ? 'Explore Lessons with Live Visual Labs' : 'Trực quan hóa thuật toán ngay trong bài học'}</h2>
+                <p>${isEn
+                  ? 'Click any topic below to open its lesson with a live interactive split-view simulation.'
+                  : 'Chọn một chủ đề để mở trực tiếp bài học kèm bàn thí nghiệm tương tác thời gian thực.'}</p>
               </div>
-              <a class="hm-more" href="#/lessons">${isEn ? 'All lessons' : 'Tất cả bài học'} →</a>
+              <a class="st-outline-link" href="#/lessons">${isEn ? 'Full curriculum (222 lessons) →' : 'Toàn bộ mục lục (222 bài) →'}</a>
             </div>
-            <div class="hm-path">
-              ${mainGroups.map((grp, gi) => {
-                const gParts = ML.parts.filter(p => p.group === grp.id);
-                const gLessons = ML.lessons.filter(l => gParts.some(p => p.id === l.part));
-                const gDone = gLessons.filter(l => prog.done.has(l.id)).length;
-                const gPct = gLessons.length ? Math.round((gDone / gLessons.length) * 100) : 0;
-                const d = trackDesc[grp.id] || { vi: '', en: '' };
-                const firstCode = gParts[0] ? L(gParts[0].code, gParts[0].codeEn) : '';
-                const lastCode = gParts.length > 1 ? L(gParts[gParts.length - 1].code, gParts[gParts.length - 1].codeEn) : '';
-                const rangeLabel = lastCode && firstCode !== lastCode
-                  ? `Ch. ${firstCode}–${lastCode}`
-                  : (firstCode === 'Mở đầu' || firstCode === 'Preface' ? firstCode : `Ch. ${firstCode}`);
-                const levelLbl = gi <= 1
-                  ? (isEn ? 'Beginner' : 'Cơ bản')
-                  : (gi <= 4 ? (isEn ? 'Intermediate' : 'Trung cấp') : (isEn ? 'Advanced' : 'Nâng cao'));
-                return `
-                  <a class="hm-track" href="#/lessons?group=${encodeURIComponent(grp.id)}">
-                    <span class="hm-track-n">${String(gi + 1).padStart(2, '0')}</span>
-                    <div class="hm-track-body">
-                      <div class="hm-track-meta">
-                        <span>${esc(rangeLabel)}</span>
-                        <span class="hm-dot"></span>
-                        <span>${gLessons.length} ${isEn ? 'lessons' : 'bài'}</span>
-                        <span class="hm-level">${levelLbl}</span>
-                      </div>
-                      <h3>${renderGrpTitle(grp)}</h3>
-                      <p>${esc(isEn ? d.en : d.vi)}</p>
-                      <div class="hm-track-prog">
-                        <div class="hm-track-bar"><div style="width:${gPct}%"></div></div>
-                        <span>${gDone}/${gLessons.length}</span>
-                      </div>
-                    </div>
-                    <span class="hm-track-arrow" aria-hidden="true">→</span>
-                  </a>`;
-              }).join('')}
-            </div>
-          </div>
-        </section>
 
-        <!-- FEATURED LESSONS -->
-        <section class="hm-section">
-          <div class="hm-wrap">
-            <div class="hm-sec-head">
-              <div>
-                <h2>${isEn ? 'Popular lessons' : 'Bài học nổi bật'}</h2>
-                <p>${isEn ? 'Good starting points chosen from across the course.' : 'Những điểm khởi đầu tốt được chọn từ toàn bộ khóa học.'}</p>
-              </div>
-            </div>
-            <div class="hm-feat-grid">
-              ${featuredLessons.map(l => {
-                const pObj = partById[l.part] || { title: '', titleEn: '' };
-                const isDone = prog.done.has(l.id);
-                return `
-                  <a class="hm-feat ${isDone ? 'is-done' : ''}" href="#/lesson/${l.id}">
-                    <div class="hm-feat-top">
-                      <span class="hm-feat-num">${esc(l.num)}</span>
-                      ${isDone ? `<span class="hm-feat-done" title="${isEn ? 'Completed' : 'Đã hoàn thành'}">${renderTickSvg(true)}</span>` : ''}
-                    </div>
-                    <strong>${esc(L(l.title, l.titleEn))}</strong>
-                    <span class="hm-feat-part">${esc(L(pObj.title, pObj.titleEn))}</span>
-                  </a>`;
-              }).join('')}
-            </div>
-          </div>
-        </section>
-
-        <!-- FEATURES -->
-        <section class="hm-section hm-section-alt">
-          <div class="hm-wrap">
-            <div class="hm-feature-grid">
-              <div class="hm-feature">
-                <span class="hm-feature-ic">VI/EN</span>
-                <h3>${isEn ? 'Bilingual' : 'Song ngữ'}</h3>
-                <p>${isEn ? 'Switch between Vietnamese and English at any time.' : 'Chuyển đổi Tiếng Việt và Tiếng Anh bất cứ lúc nào.'}</p>
-              </div>
-              <div class="hm-feature">
-                <span class="hm-feature-ic">&lt;/&gt;</span>
-                <h3>${isEn ? 'Four frameworks' : 'Bốn framework'}</h3>
-                <p>${isEn ? 'Reference code for PyTorch, TensorFlow, JAX and MXNet.' : 'Mã tham khảo cho PyTorch, TensorFlow, JAX và MXNet.'}</p>
-              </div>
-              <div class="hm-feature">
-                <span class="hm-feature-ic">▤</span>
-                <h3>Slides, PDF, Notebook</h3>
-                <p>${isEn ? 'View slides in the browser or download PowerPoint, LaTeX and notebooks.' : 'Xem slides ngay trên web hoặc tải PowerPoint, LaTeX và notebook.'}</p>
-              </div>
-              <div class="hm-feature">
-                <span class="hm-feature-ic">✓</span>
-                <h3>${isEn ? 'Track your progress' : 'Theo dõi tiến độ'}</h3>
-                <p>${isEn ? 'Lessons are ticked automatically when you reach the end.' : 'Bài học tự động được đánh dấu khi bạn đọc đến cuối trang.'}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- CTA BAND -->
-        <section class="hm-cta-band">
-          <div class="hm-wrap hm-cta-inner">
-            <div>
-              <h2>${isEn ? 'Ready to begin?' : 'Sẵn sàng bắt đầu?'}</h2>
-              <p>${isEn ? 'Open the first lesson and learn at your own pace.' : 'Mở bài học đầu tiên và học theo tốc độ của bạn.'}</p>
-            </div>
-            <div class="hm-cta-row">
-              <a class="hm-btn hm-btn-light" href="#/lesson/${resumeId}">${ctaLabel} →</a>
-              <a class="hm-btn hm-btn-outline-light" href="#/lessons">${isEn ? 'Browse lessons' : 'Xem mục lục'}</a>
+            <div class="st-topics-grid">
+              ${TOPIC_LABS.map(it => `
+                <a class="st-topic-card" href="#/lesson/${it.lid}">
+                  <span class="st-topic-ic">${renderAlgoIconSvg(it.algo)}</span>
+                  <div class="st-topic-body">
+                    <strong>${esc(it.topic)}</strong>
+                  </div>
+                  <span class="st-topic-go">→</span>
+                </a>`).join('')}
             </div>
           </div>
         </section>
       </div>
     `;
 
+    // Interactive Track Carousel Renderer (mặc định mở Phần 1: Mở đầu khi vừa vào trang)
+    let curTrackIdx = 0;
+    const stageGrid = document.getElementById('stStageGrid');
+    const renderTrackSlide = idx => {
+      curTrackIdx = (idx + tracksData.length) % tracksData.length;
+      const t = tracksData[curTrackIdx];
+      document.querySelectorAll('#stTrackTabs [data-st-tab]').forEach((b, bi) => b.classList.toggle('active', bi === curTrackIdx));
+      if (!stageGrid) return;
+      stageGrid.innerHTML = `
+        <div class="st-chap-info">
+          <div class="st-chap-meta">
+            <span>${isEn ? `Part ${curTrackIdx + 1}` : `Phần ${curTrackIdx + 1}`}</span>
+            <span class="st-lvl-badge ${t.lvl.cls}">${esc(t.lvl.lbl)}</span>
+            <span class="st-chap-prog">${t.gDone}/${t.gLessons.length} ${isEn ? 'done' : 'đã học'}</span>
+          </div>
+          <h2>${renderGrpTitle(t.grp)}</h2>
+          <p>${esc(t.desc)}</p>
+          <div class="st-chap-btns">
+            <a class="st-go-pill" href="#/lessons?group=${encodeURIComponent(t.grp.id)}">
+              ${isEn ? 'Open this section' : 'Vào học phần này'} (${t.gLessons.length} ${isEn ? 'lessons' : 'bài'})
+            </a>
+          </div>
+        </div>
+        <div class="st-chap-cards">
+          ${t.cards.map(c => `
+            <a class="st-white-card" href="${c.href}">
+              <span class="st-wc-circle">${renderCardMiniIconSvg(c.ic)}</span>
+              <span class="st-wc-text">
+                <strong>${esc(c.title)}</strong>
+                <small>${esc(c.sub)}</small>
+              </span>
+              ${c.done ? `<span class="st-wc-tick">${renderTickSvg(true)}</span>` : ''}
+            </a>`).join('')}
+        </div>
+      `;
+    };
+    renderTrackSlide(curTrackIdx);
+
+    document.querySelectorAll('#stTrackTabs [data-st-tab]').forEach(b => {
+      b.addEventListener('click', () => renderTrackSlide(Number(b.dataset.stTab)));
+    });
+    document.getElementById('btnStPrev')?.addEventListener('click', () => renderTrackSlide(curTrackIdx - 1));
+    document.getElementById('btnStNext')?.addEventListener('click', () => renderTrackSlide(curTrackIdx + 1));
+
+    const scrollToChapters = () => document.getElementById('stChaptersSec')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('btnStScrollStart')?.addEventListener('click', scrollToChapters);
+    document.getElementById('btnStChevron')?.addEventListener('click', scrollToChapters);
+
+    // Search Autocomplete on Hero
     const ocwInput = document.getElementById('ocwSearchInput');
     const ocwSugBox = document.getElementById('ocwSuggest');
     let ocwIdx = -1;
@@ -619,6 +630,125 @@
       hideOcwSug();
       location.hash = q ? `#/search?q=${encodeURIComponent(q)}` : '#/lessons';
     });
+
+    // Seeing-Theory Interactive Circle-Packing Physics Canvas (60fps, cursor repulsion + scroll shift)
+    const canvas = document.getElementById('stParticleCanvas');
+    const universe = document.getElementById('stUniverse');
+    if (canvas && universe) {
+      const ctx = canvas.getContext('2d');
+      const PALETTE = ['#38bdf8', '#0ea5e9', '#14b8a6', '#60a5fa', '#818cf8', '#2dd4bf', '#7dd3fc'];
+      let W = 1200, H = 800, rafId = null;
+      const mouse = { x: -9999, y: -9999, active: false };
+      const N = 185;
+      const nodes = [];
+
+      const resize = () => {
+        W = Math.max(320, universe.clientWidth || window.innerWidth);
+        H = Math.max(520, window.innerHeight);
+        canvas.width = W;
+        canvas.height = H;
+      };
+      resize();
+
+      for (let i = 0; i < N; i++) {
+        const ang = i * 2.39996; // Golden angle spiral initial packing
+        const dist = Math.sqrt(i) * 14;
+        const r = i % 11 === 0 ? 14.5 : (i % 4 === 0 ? 10.5 : (5.5 + (i % 5) * 1.3));
+        nodes.push({
+          x: W * 0.48 + Math.cos(ang) * dist,
+          y: H * 0.47 + Math.sin(ang) * dist,
+          vx: 0,
+          vy: 0,
+          r,
+          color: PALETTE[i % PALETTE.length]
+        });
+      }
+
+      const onMove = e => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+        mouse.active = mouse.y >= -40 && mouse.y <= H + 40;
+      };
+      const onLeave = () => { mouse.active = false; mouse.x = -9999; mouse.y = -9999; };
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('resize', resize);
+      universe.addEventListener('pointerleave', onLeave);
+
+      const tick = () => {
+        ctx.clearRect(0, 0, W, H);
+        const scrollRatio = Math.min(1, Math.max(0, (window.scrollY || 0) / Math.max(300, window.innerHeight * 0.85)));
+        const targetX = W * (0.48 - scrollRatio * 0.14);
+        const targetY = H * 0.48;
+
+        for (let i = 0; i < N; i++) {
+          const a = nodes[i];
+          a.vx += (targetX - a.x) * 0.0034;
+          a.vy += (targetY - a.y) * 0.0034;
+
+          if (mouse.active) {
+            const dx = a.x - mouse.x, dy = a.y - mouse.y;
+            const d2 = dx * dx + dy * dy;
+            const repR = 148;
+            if (d2 > 0.1 && d2 < repR * repR) {
+              const d = Math.sqrt(d2);
+              const f = ((repR - d) / repR) * 2.55;
+              a.vx += (dx / d) * f;
+              a.vy += (dy / d) * f;
+            }
+          }
+        }
+
+        // Pairwise circle collision separation
+        for (let i = 0; i < N; i++) {
+          const a = nodes[i];
+          for (let j = i + 1; j < N; j++) {
+            const b = nodes[j];
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const minDist = a.r + b.r + 2.4;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < minDist * minDist && d2 > 0.001) {
+              const d = Math.sqrt(d2);
+              const push = (minDist - d) * 0.16;
+              const nx = (dx / d) * push, ny = (dy / d) * push;
+              a.vx -= nx; a.vy -= ny;
+              b.vx += nx; b.vy += ny;
+            }
+          }
+        }
+
+        const isDarkNow = document.documentElement.getAttribute('data-theme') === 'dark';
+        const baseAlpha = isDarkNow ? 0.42 : 0.30;
+        const fadeAlpha = isDarkNow ? 0.16 : 0.11;
+        for (let i = 0; i < N; i++) {
+          const a = nodes[i];
+          a.vx *= 0.84;
+          a.vy *= 0.84;
+          a.x += a.vx;
+          a.y += a.vy;
+          ctx.fillStyle = a.color;
+          ctx.globalAlpha = Math.max(0.1, baseAlpha - scrollRatio * fadeAlpha);
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+
+      landingCleanup = () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('resize', resize);
+      };
+    }
+
+    if (jumpSec === 'chapters') {
+      setTimeout(() => document.getElementById('stChaptersSec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    } else if (jumpSec === 'labs') {
+      setTimeout(() => document.getElementById('stLabsSec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+    }
   }
 
   /* ===================== 1. DANH MỤC TOÀN BỘ BÀI HỌC (#/lessons) ===================== */
@@ -874,7 +1004,7 @@
     };
     if (window.MLFullCache[lesson.id]) { applyCached(); return; }
     const sc = document.createElement('script');
-    sc.src = `${file}?v=20261212h`;
+    sc.src = `${file}?v=20261213c`;
     sc.async = true;
     sc.onload = applyCached;
     sc.onerror = () => { lesson._fullMerged = true; cb(); };
@@ -910,8 +1040,14 @@
     let cellCounter = 0;
     let eqSeq = 0;
     const chapPrefix = String(lesson.num || '').replace(/[^\d.]/g, '') || String(Math.floor(lesson.chapter || 1));
-    const renderBlocks = blocks => (blocks || []).map(b => {
-      if (b.type === 'p') return `<p class="ml-p">${renderRichText(L(b.text, b.textEn))}</p>`;
+    const normEqCmp = s => String(s || '').trim().replace(/^\$\$|\$\$$/g, '').replace(/^\$|\$$/g, '').replace(/\s+/g, '').replace(/[.,;]+$/, '');
+    const renderBlocks = blocks => (blocks || []).map((b, bi, arr) => {
+      if (b.type === 'p') {
+        const rawTxt = L(b.text, b.textEn) || '';
+        const nxt = arr[bi + 1];
+        if (nxt && nxt.type === 'math' && normEqCmp(rawTxt) && normEqCmp(rawTxt) === normEqCmp(nxt.tex)) return '';
+        return `<p class="ml-p">${renderRichText(rawTxt)}</p>`;
+      }
       if (b.type === 'ul') return `<ul class="ml-ul">${(L(b.items, b.itemsEn) || []).map(x => `<li>${renderRichText(x)}</li>`).join('')}</ul>`;
       if (b.type === 'ol') return `<ol class="ml-ul ml-ol">${(L(b.items, b.itemsEn) || []).map(x => `<li>${renderRichText(x)}</li>`).join('')}</ol>`;
       if (b.type === 'math') {
@@ -1175,9 +1311,9 @@
             <h1 class="lesson-part-name">${esc(lesson.num)} ${esc(noAmp(L(lesson.title, lesson.titleEn)))}</h1>
           </header>
 
-          ${sectionsHtml}
-
           ${embeddedVizHtml}
+
+          ${sectionsHtml}
 
           <nav class="lesson-foot d2l-page-nav" aria-label="Lesson navigation">
             <div class="d2l-nav-left">
@@ -2262,17 +2398,17 @@
   }
 
   document.getElementById('btnSyncModal')?.addEventListener('click', openSyncModal);
-  document.querySelector('[data-foot-cmd]')?.addEventListener('click', openCmdPalette);
-  document.querySelector('[data-foot-sync]')?.addEventListener('click', openSyncModal);
-  document.querySelector('[data-foot-lang]')?.addEventListener('click', () => {
+  document.querySelectorAll('[data-foot-cmd]').forEach(b => b.addEventListener('click', openCmdPalette));
+  document.querySelectorAll('[data-foot-sync]').forEach(b => b.addEventListener('click', openSyncModal));
+  document.querySelectorAll('[data-foot-lang]').forEach(b => b.addEventListener('click', () => {
     setLang(getLang() === 'vi' ? 'en' : 'vi');
     applyLangChrome();
     route();
-  });
-  document.querySelector('[data-foot-theme]')?.addEventListener('click', () => {
+  }));
+  document.querySelectorAll('[data-foot-theme]').forEach(b => b.addEventListener('click', () => {
     applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
     if (window.MLVizV2) window.MLVizV2.mountAll(app);
-  });
+  }));
 
   /* ===================== ROUTER ===================== */
   function setActiveNav(key) {
@@ -2284,6 +2420,7 @@
     hidePopover();
     closeCmdPalette();
     if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
+    if (landingCleanup) { landingCleanup(); landingCleanup = null; }
     if (window.MLVizV2) window.MLVizV2.clearTimers();
 
     const raw = (location.hash || '#/').slice(1);
@@ -2292,7 +2429,7 @@
     const params = new URLSearchParams(qs || '');
 
     window.scrollTo(0, 0);
-    if (!parts.length) { setActiveNav('home'); renderLanding(); return; }
+    if (!parts.length) { setActiveNav('home'); renderLanding(params.get('sec') || ''); return; }
 
     switch (parts[0]) {
       case 'lessons': {

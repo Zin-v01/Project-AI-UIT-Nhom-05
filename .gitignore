@@ -1,6 +1,7 @@
 # Tài liệu PDF/PPTX nặng (~210MB) giữ cục bộ, không đẩy lên Git
 HocLieu/
 Sample/
+backup/
 .nojekyll
 netlify.toml
 vercel.json

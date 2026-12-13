@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="css/ml.css?v=20261212l">
+  <link rel="stylesheet" href="css/ml.css?v=20261213e">
   <script>
     (function(){try{var t=localStorage.getItem('ml_study_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
   </script>
@@ -64,13 +64,85 @@
     <div class="ml-lb-cap" id="mlLbCap"></div>
   </div>
 
-  <footer class="ml-footer" id="mlFooter">
-    <div class="ml-footer-bottom">
-      <div class="ml-footer-bottom-inner">
-        <span>© 2026 <strong>ML Study</strong> · <span data-i18n="foot_copy">Đồ án môn Trí tuệ nhân tạo · Nhóm 05 · GVHD: PGS.TS. Nguyễn Đình Hiển</span></span>
-        <span class="ml-foot-right">
-          <span data-i18n="foot_credit">Môn học: Máy Học (Machine Learning)</span>
-        </span>
+  <footer class="ml-footer mo-footer" id="mlFooter">
+    <div class="mo-footer-card">
+      <div class="mo-foot-grid">
+        <div class="mo-foot-brand">
+          <a class="mo-brand-link" href="#/">
+            <svg class="mo-brand-svg" width="38" height="26" viewBox="0 0 48 30" fill="none" aria-hidden="true">
+              <path d="M5 24V7L15 21L23 9" stroke="#0369a1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="33" cy="15" r="9.5" stroke="#0ea5e9" stroke-width="3.6"/>
+              <path d="M25 21C29 15 35 11 43 9" stroke="#0369a1" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+            <strong>ML Study</strong>
+          </a>
+          <p class="mo-foot-desc" data-i18n="foot_desc">
+            Hệ thống học tập Máy học và Học sâu tương tác với tính toán và minh họa trực tiếp ngay trên trình duyệt.
+          </p>
+          <div class="mo-foot-built">
+            <span data-i18n="foot_built_lbl">Thực hiện bởi</span>
+            <strong>Nhóm 05 · CS106.G11.CN2.TTNT</strong>
+          </div>
+          <div class="mo-foot-contact">
+            <strong data-i18n="foot_advisor_head">Giảng viên hướng dẫn</strong>
+            <span class="mo-foot-advisor-link">PGS.TS. Nguyễn Đình Hiển</span>
+            <small class="mo-foot-members-line">Đồng Phú Vinh · Lê Hoàng Lâm · Nguyễn Thanh Toàn</small>
+          </div>
+        </div>
+
+        <div class="mo-foot-col">
+          <h4 data-i18n="foot_col_explore">KHÁM PHÁ</h4>
+          <a href="#/lessons" data-i18n="foot_exp_all">Tất cả bài học</a>
+          <a href="#/?sec=chapters" data-i18n="foot_exp_paths">Lộ trình học</a>
+          <a href="#/?sec=labs" data-i18n="foot_exp_labs">Phòng thí nghiệm trực quan</a>
+          <a href="#/syllabus" data-i18n="foot_exp_syllabus">Đề cương môn học</a>
+          <a href="#/lesson/d2l-0-4" data-i18n="foot_exp_notation">Ký hiệu toán học</a>
+        </div>
+
+        <div class="mo-foot-col">
+          <h4 data-i18n="foot_col_cml">HỌC MÁY CỔ ĐIỂN</h4>
+          <a href="#/lesson/bai-3">Linear Regression</a>
+          <a href="#/lesson/bai-4">Logistic Regression</a>
+          <a href="#/lesson/cs-27-14">K-Nearest Neighbors</a>
+          <a href="#/lesson/cs-27-15">Decision Tree</a>
+          <a href="#/lesson/bai-4b">Support Vector Machine</a>
+          <a href="#/lesson/cs-27-16">Random Forest</a>
+        </div>
+
+        <div class="mo-foot-col">
+          <h4 data-i18n="foot_col_dl">HỌC SÂU</h4>
+          <a href="#/lesson/bai-5">Neural Network / MLP</a>
+          <a href="#/lesson/bai-8">CNN</a>
+          <a href="#/lesson/bai-16">RNN</a>
+          <a href="#/lesson/bai-17">LSTM</a>
+          <a href="#/lesson/d2l-12-1">GRU</a>
+          <a href="#/lesson/bai-19b">Transformer Attention</a>
+        </div>
+      </div>
+
+      <div class="mo-foot-bottom">
+        <div class="mo-foot-bottom-left">
+          <button type="button" class="mo-lang-pill" id="btnFootLang" data-foot-lang title="Chuyển đổi ngôn ngữ">
+            <span>🌐</span>
+            <span id="lblFootLang">Tiếng Việt</span>
+            <span class="mo-caret">▾</span>
+          </button>
+          <div class="mo-foot-mini-links">
+            <a href="#/syllabus" data-i18n="foot_about">Giới thiệu</a>
+            <button type="button" class="mo-mini-btn" data-foot-sync data-i18n="foot_backup">Sao lưu</button>
+            <a href="#/lesson/bai-20-1" data-i18n="foot_refs">Tham khảo</a>
+          </div>
+          <div class="mo-foot-socials">
+            <button type="button" class="mo-social-ic" data-foot-cmd title="Tra cứu nhanh (Ctrl + K)" aria-label="Search">⌕</button>
+            <button type="button" class="mo-social-ic" data-foot-theme title="Đổi chế độ Sáng / Tối" aria-label="Theme">◐</button>
+            <a class="mo-social-ic" href="https://github.com/Zin-v01/ml-study" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="mo-foot-bottom-right" data-i18n="foot_disclaimer">
+          Trang web hỗ trợ học tập môn Học máy
+        </div>
       </div>
     </div>
   </footer>
@@ -84,7 +156,7 @@
 
   <!-- Dữ liệu đầy đủ sách + CS114 + D2L PyTorch (VI/EN) + Xuất Slides/Notebook nội bộ -->
   <script src="js/ml/syllabus.js?v=20261212h"></script>
-  <script src="js/ml/book-part1.js?v=20261211g"></script>
+  <script src="js/ml/book-part1.js?v=20261213c"></script>
   <script src="js/ml/book-part2.js?v=20261211g"></script>
   <script src="js/ml/book-part3.js?v=20261211g"></script>
   <script src="js/ml/book-part4.js?v=20261211g"></script>
@@ -101,14 +173,14 @@
   <script src="data/search-index.js?v=20261212b"></script>
   <script src="data/d2l-resources.js?v=20261212h"></script>
   <script src="js/ml/cloud-sync.js?v=20261212b"></script>
-  <script src="js/ml/viz-v2.js?v=20261212h"></script>
-  <script src="js/ml/exporters.js?v=20261212m"></script>
+  <script src="js/ml/viz-v2.js?v=20261213e"></script>
+  <script src="js/ml/exporters.js?v=20261213e"></script>
   <script src="js/ml/knowledge.js?v=20261212h"></script>
   <script src="js/ml/references.js?v=20261212b"></script>
   <script src="js/ml/animator.js?v=20261212b"></script>
   <script src="js/ml/jupyter.js?v=20261212i"></script>
   <script src="js/ml/visualizers.js?v=20261212h"></script>
-  <script src="js/ml/app.js?v=20261212m"></script>
+  <script src="js/ml/app.js?v=20261213e"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
       window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
