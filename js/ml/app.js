@@ -71,9 +71,11 @@
     if (lbl) lbl.textContent = isEn ? 'EN' : 'VI';
     const navHome = document.querySelector('[data-i18n="nav_home"]');
     const navLessons = document.querySelector('[data-i18n="nav_lessons"]');
+    const navExp = document.querySelector('[data-i18n="nav_explainers"]');
     const navSyl = document.querySelector('[data-i18n="nav_syllabus"]');
     if (navHome) navHome.textContent = isEn ? 'Home' : 'Trang chủ';
     if (navLessons) navLessons.textContent = isEn ? 'Lessons' : 'Bài học';
+    if (navExp) navExp.textContent = isEn ? 'Visuals' : 'Minh họa';
     if (navSyl) navSyl.textContent = isEn ? 'Syllabus' : 'Đề Cương';
     const footLangLbl = document.getElementById('lblFootLang');
     if (footLangLbl) footLangLbl.textContent = isEn ? 'English' : 'Tiếng Việt';
@@ -197,12 +199,18 @@
       ? '<span class="ml-tick is-done" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9.5" fill="#6cc04a"/><path d="M5.8 10.3l2.7 2.8 5.8-6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
       : '<span class="ml-tick" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="8.8" stroke="currentColor" stroke-width="1.6"/></svg></span>';
   }
+  const EXCLUDED_PROG_GROUPS = new Set(['grp-math', 'grp-tools', 'grp-attic']);
+  function isCountedLesson(l) {
+    const p = partById[l.part];
+    return !p || !EXCLUDED_PROG_GROUPS.has(p.group);
+  }
   function getProgressStats() {
     const done = getDoneSet();
-    const total = ML.lessons.length;
-    const doneCount = ML.lessons.filter(l => done.has(l.id)).length;
+    const counted = ML.lessons.filter(isCountedLesson);
+    const total = counted.length;
+    const doneCount = counted.filter(l => done.has(l.id)).length;
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
-    const nextUnread = ML.lessons.find(l => !done.has(l.id)) || ML.lessons[0];
+    const nextUnread = counted.find(l => !done.has(l.id)) || counted[0] || ML.lessons[0];
     return { done, total, doneCount, pct, nextUnread };
   }
 
@@ -296,12 +304,12 @@
       const id = c ? `eq-${a}-${b}-${c}` : `eq-${a}-${b}`;
       return `<a class="eq-ref xref-link" href="javascript:void(0)" data-eq-jump="${id}">${full}</a>`;
     });
-    // 4. Gắn link trực tiếp cho trích dẫn tài liệu tham khảo [1]..[28]
+    // 4. Gắn link trực tiếp cho trích dẫn tài liệu tham khảo [1]..[28] (tránh nhận nhầm chỉ số ma trận như x[1])
     const refs = ML.references || {};
-    safe = safe.replace(/\[(\d{1,2})\]/g, (m, num) => {
+    safe = safe.replace(/(^|[\s(])\[(\d{1,2})\](?![(\[_])/g, (m, pre, num) => {
       const r = refs[Number(num)];
       if (!r) return m;
-      return `<a class="ref-link" href="${esc(r.url)}" target="_blank" rel="noopener" title="[${num}] ${esc(r.title)}">[${num}]</a>`;
+      return `${pre}<a class="ref-link" href="${esc(r.url)}" target="_blank" rel="noopener" title="[${num}] ${esc(r.title)}">[${num}]</a>`;
     });
     // 5. Gắn link trực tiếp cho tên file GitHub / công cụ nổi bật
     const fLinks = ML.fileLinks || {};
@@ -397,34 +405,37 @@
     };
 
     const getGroupLevel = gid => {
-      if (gid === 'grp-math' || gid === 'grp-tools' || gid === 'grp-attic') {
+      if (gid === 'grp-tools' || gid === 'grp-attic') {
         return { lbl: isEn ? 'Reference' : 'Tham khảo', cls: 'is-ref' };
+      }
+      if (gid === 'grp-math') {
+        return { lbl: isEn ? 'Intermediate' : 'Trung cấp', cls: 'is-mid' };
       }
       if (gid === 'grp-preface' || gid === 'grp-basics') {
         return { lbl: isEn ? 'Beginner' : 'Cơ bản', cls: 'is-beg' };
       }
-      if (gid === 'grp-advanced') {
+      if (gid === 'grp-advanced' || gid === 'grp-llm' || gid === 'grp-img') {
         return { lbl: isEn ? 'Advanced' : 'Nâng cao', cls: 'is-adv' };
       }
       return { lbl: isEn ? 'Intermediate' : 'Trung cấp', cls: 'is-mid' };
     };
 
     const TOPIC_LABS = [
-      { topic: 'Linear Regression',        algo: 'linreg',      lid: 'bai-3' },
-      { topic: 'Logistic Regression',      algo: 'logreg',      lid: 'bai-4' },
-      { topic: 'KNN',                      algo: 'knn',         lid: 'cs-27-14' },
-      { topic: 'K-Means Clustering',       algo: 'kmeans',      lid: 'bai-4c' },
-      { topic: 'Decision Tree',            algo: 'dtree',       lid: 'cs-27-15' },
-      { topic: isEn ? 'Basic Neural Network' : 'Neural Network cơ bản', algo: 'mlp', lid: 'bai-5' },
-      { topic: 'Gradient Descent',         algo: 'gd',          lid: 'bai-12b' },
-      { topic: 'Backpropagation',          algo: 'backprop',    lid: 'bai-6' },
-      { topic: 'CNN',                      algo: 'cnn',         lid: 'bai-8' },
-      { topic: 'RNN / LSTM',               algo: 'rnn',         lid: 'bai-17' },
-      { topic: 'GAN',                      algo: 'gan',         lid: 'bai-20' },
-      { topic: 'Transformer',              algo: 'transformer', lid: 'bai-19b' },
-      { topic: 'LLM Architecture',         algo: 'llm',         lid: 'd2l-11-2' },
-      { topic: 'Embedding',                algo: 'embedding',   lid: 'd2l-18-1' },
-      { topic: 'Model Interpretability',   algo: 'interpret',   lid: 'd2l-3-6' }
+      { topic: 'Neural Networks',          algo: 'mlp',         slug: 'neural-net' },
+      { topic: 'Self-Attention',           algo: 'transformer', slug: 'attention-mechanisms' },
+      { topic: 'Gradient Descent',         algo: 'gd',          slug: 'gradient-descent' },
+      { topic: 'KV Cache & LLM Serving',   algo: 'llm',         slug: 'kv-cache' },
+      { topic: 'Linear Regression & Loss', algo: 'linreg',      slug: 'loss-functions' },
+      { topic: 'Logistic & Decision Bounds', algo: 'logreg',    slug: 'bias-decision-boundaries' },
+      { topic: 'K-Nearest Neighbors',      algo: 'knn',         slug: 'knn' },
+      { topic: 'K-Means Clustering',       algo: 'kmeans',      slug: 'k-means' },
+      { topic: 'Decision Trees',           algo: 'dtree',       slug: 'decision-trees' },
+      { topic: 'Backpropagation',          algo: 'backprop',    slug: 'backprop' },
+      { topic: 'CNN & Convolution',        algo: 'cnn',         slug: 'cnn' },
+      { topic: 'RNN / LSTM',               algo: 'rnn',         slug: 'lstm' },
+      { topic: 'GANs & Diffusion',         algo: 'gan',         slug: 'gans' },
+      { topic: 'Word2Vec & Embeddings',    algo: 'embedding',   slug: 'word2vec' },
+      { topic: 'Evaluation & Calibration', algo: 'interpret',   slug: 'model-evaluation' }
     ];
 
     const mainGroups = (ML.groups || []).filter(g => g.id !== 'grp-refs');
@@ -523,15 +534,15 @@
                 <span class="st-sec-kicker">${isEn ? 'INTERACTIVE ALGORITHM SIMULATIONS' : 'MINH HỌA THUẬT TOÁN TƯƠNG TÁC'}</span>
                 <h2>${isEn ? 'Explore Lessons with Live Visual Labs' : 'Trực quan hóa thuật toán ngay trong bài học'}</h2>
                 <p>${isEn
-                  ? 'Click any topic below to open its lesson with a live interactive split-view simulation.'
-                  : 'Chọn một chủ đề để mở trực tiếp bài học kèm bàn thí nghiệm tương tác thời gian thực.'}</p>
+                  ? 'Click any topic below to open its lesson with an interactive visual simulation lab.'
+                  : 'Chọn một chủ đề để mở trực tiếp bài học kèm bản thí nghiệm tương tác trực quan.'}</p>
               </div>
-              <a class="st-outline-link" href="#/lessons">${isEn ? 'Full curriculum (222 lessons) →' : 'Toàn bộ mục lục (222 bài) →'}</a>
+              <a class="st-outline-link" href="#/explainers">${isEn ? 'All 108 Interactive Explainers →' : 'Mở toàn bộ 108 Minh họa trực quan →'}</a>
             </div>
 
             <div class="st-topics-grid">
               ${TOPIC_LABS.map(it => `
-                <a class="st-topic-card" href="#/lesson/${it.lid}">
+                <a class="st-topic-card" href="#/explainers/${it.slug}">
                   <span class="st-topic-ic">${renderAlgoIconSvg(it.algo)}</span>
                   <div class="st-topic-body">
                     <strong>${esc(it.topic)}</strong>
@@ -592,16 +603,41 @@
     document.getElementById('btnStScrollStart')?.addEventListener('click', scrollToChapters);
     document.getElementById('btnStChevron')?.addEventListener('click', scrollToChapters);
 
-    // Search Autocomplete on Hero
+    // Search Autocomplete on Hero + Recent Searches with delete
     const ocwInput = document.getElementById('ocwSearchInput');
     const ocwSugBox = document.getElementById('ocwSuggest');
     let ocwIdx = -1;
     const hideOcwSug = () => { if (ocwSugBox) ocwSugBox.classList.remove('open'); ocwIdx = -1; };
+    const renderOcwRecent = () => {
+      if (!ocwSugBox) return;
+      const recent = window.MLStore ? window.MLStore.getRecentSearches() : [];
+      if (!recent.length) { hideOcwSug(); return; }
+      ocwSugBox.innerHTML = `
+        <div class="ml-hist-head">
+          <span>${isEn ? 'Recent searches' : 'Lịch sử tìm kiếm'}</span>
+          <button type="button" class="ml-hist-clear" data-hist-clear="ocw">${isEn ? 'Clear all' : 'Xóa tất cả'}</button>
+        </div>
+        ${recent.map((r, i) => `
+          <div class="ml-hist-row">
+            <a class="ml-sug-item ml-hist-link" data-i="${i}" href="#/search?q=${encodeURIComponent(r)}">
+              <span class="ml-sug-num">🕘</span>
+              <span class="ml-sug-title">${esc(r)}</span>
+            </a>
+            <button type="button" class="ml-hist-del" data-hist-del="${esc(r)}" data-hist-src="ocw" title="${isEn ? 'Remove' : 'Xóa mục này'}" aria-label="Remove">✕</button>
+          </div>`).join('')}`;
+      ocwSugBox.classList.add('open');
+      ocwIdx = -1;
+    };
+
+    ocwInput?.addEventListener('focus', () => {
+      if (!ocwInput.value.trim()) renderOcwRecent();
+    });
 
     ocwInput?.addEventListener('input', () => {
       const q = ocwInput.value.trim();
+      if (!q) { renderOcwRecent(); return; }
       const list = SearchEngine.suggest(q, 8);
-      if (!q || !list.length) { hideOcwSug(); return; }
+      if (!list.length) { hideOcwSug(); return; }
       ocwSugBox.innerHTML = list.map((r, i) => `
         <a class="ml-sug-item" data-i="${i}" href="${r.href}">
           <span class="ml-sug-num ${r.cls || ''}">${esc(r.badge)}</span>
@@ -611,6 +647,21 @@
       `).join('') + `<a class="ml-sug-all" href="#/search?q=${encodeURIComponent(q)}">${isEn ? `View all search results for "${esc(q)}" →` : `Xem toàn bộ kết quả tra cứu cho "${esc(q)}" →`}</a>`;
       ocwSugBox.classList.add('open');
       ocwIdx = -1;
+    });
+
+    ocwSugBox?.addEventListener('click', e => {
+      const del = e.target.closest('[data-hist-del]');
+      if (del) {
+        e.preventDefault(); e.stopPropagation();
+        window.MLStore?.removeRecentSearch(del.dataset.histDel);
+        renderOcwRecent();
+        return;
+      }
+      if (e.target.closest('[data-hist-clear]')) {
+        e.preventDefault(); e.stopPropagation();
+        window.MLStore?.clearRecentSearches();
+        hideOcwSug();
+      }
     });
 
     ocwInput?.addEventListener('keydown', e => {
@@ -1034,6 +1085,7 @@
     const progNow = getProgressStats();
     const isSaved = window.MLStore ? window.MLStore.getBookmarks().has(lesson.id) : false;
     const hasNote = Boolean(window.MLStore && window.MLStore.getNote(lesson.id).trim());
+    const embeddedLensaSlug = window.LensaCatalog ? window.LensaCatalog.LESSON_TO_LENSA[lesson.id] : '';
     const embeddedVizId = window.MLVizV2 ? window.MLVizV2.LESSON_TO_VIZ[lesson.id] : '';
     let activeFw = getActiveFw();
 
@@ -1271,10 +1323,13 @@
 
     const tocHidden = isTocHidden();
     const rtocHidden = isRightTocHidden();
-    const embeddedVizHtml = embeddedVizId ? `
+    const embeddedVizHtml = embeddedLensaSlug ? `
+      <section class="v2-embed-sec">
+        <div data-lensa-embed="${esc(embeddedLensaSlug)}"></div>
+      </section>` : (embeddedVizId ? `
       <section class="v2-embed-sec">
         <div data-viz-v2="${esc(embeddedVizId)}"></div>
-      </section>` : '';
+      </section>` : '');
     const partCodeLbl = L(partObj.code, partObj.codeEn);
     const grpNameLbl = L(grpObj.title, grpObj.titleEn);
     const partTrail = partCodeLbl === grpNameLbl
@@ -1335,6 +1390,9 @@
 
     window.MLJupyter.mountNotebook(app);
     window.MLVisualizers.mountAll(app);
+    if (window.LensaUI) {
+      app.querySelectorAll('[data-lensa-embed]').forEach(el => window.LensaUI.mountEmbedded(el, el.dataset.lensaEmbed));
+    }
     if (window.MLVizV2) window.MLVizV2.mountAll(app);
 
     // Đồng bộ chuyển đổi 4 Framework (PyTorch | TensorFlow | JAX | MXNet) toàn bài và đồng bộ Slides / Run notebook 100% nội bộ (không redirect sang d2l.ai)
@@ -1809,6 +1867,22 @@
           <a class="btn btn-ghost btn-sm" href="#/">← Về danh sách bài học</a>
         </div>
 
+        ${(() => {
+          const recent = window.MLStore ? window.MLStore.getRecentSearches() : [];
+          if (!recent.length) return '';
+          const isEnNow = getLang() === 'en';
+          return `
+            <div class="sr-exp-bar sr-hist-bar" id="srHistBar">
+              <span>${isEnNow ? 'Recent searches:' : 'Lịch sử tìm kiếm:'}</span>
+              ${recent.map(r => `
+                <span class="qs-chip-wrap">
+                  <a class="qs-chip" href="#/search?q=${encodeURIComponent(r)}">${esc(r)}</a>
+                  <button type="button" class="qs-chip-del" data-sr-del="${esc(r)}" title="${isEnNow ? 'Delete' : 'Xóa'}" aria-label="Delete">✕</button>
+                </span>`).join('')}
+              <button type="button" class="sr-hist-clear-btn" id="btnSrClearHist">${isEnNow ? 'Clear history' : 'Xóa lịch sử'}</button>
+            </div>`;
+        })()}
+
         ${res.expansions.length ? `
           <div class="sr-exp-bar">
             <span>Từ khóa mở rộng:</span>
@@ -1917,14 +1991,58 @@
           </section>` : ''}
       </div>
     `;
+
+    const histBar = document.getElementById('srHistBar');
+    if (histBar) {
+      histBar.addEventListener('click', e => {
+        const del = e.target.closest('[data-sr-del]');
+        if (del) {
+          window.MLStore?.removeRecentSearch(del.dataset.srDel);
+          const wrap = del.closest('.qs-chip-wrap');
+          if (wrap) wrap.remove();
+          if (!histBar.querySelector('.qs-chip-wrap')) histBar.remove();
+          return;
+        }
+        if (e.target.closest('#btnSrClearHist')) {
+          window.MLStore?.clearRecentSearches();
+          histBar.remove();
+        }
+      });
+    }
   }
 
   /* ===================== AUTOCOMPLETE và SỰ KIỆN TOÀN CỤC ===================== */
   let sugIdx = -1;
   const hideSuggest = () => { suggestBox.classList.remove('open'); sugIdx = -1; };
 
+  const renderNavRecent = () => {
+    const recent = window.MLStore ? window.MLStore.getRecentSearches() : [];
+    if (!recent.length) { hideSuggest(); return; }
+    const isEnNow = getLang() === 'en';
+    suggestBox.innerHTML = `
+      <div class="ml-hist-head">
+        <span>${isEnNow ? 'Recent searches' : 'Lịch sử tìm kiếm'}</span>
+        <button type="button" class="ml-hist-clear" data-hist-clear="nav">${isEnNow ? 'Clear all' : 'Xóa tất cả'}</button>
+      </div>
+      ${recent.map((r, i) => `
+        <div class="ml-hist-row">
+          <a class="ml-sug-item ml-hist-link" data-i="${i}" href="#/search?q=${encodeURIComponent(r)}">
+            <span class="ml-sug-num">🕘</span>
+            <span class="ml-sug-title">${esc(r)}</span>
+          </a>
+          <button type="button" class="ml-hist-del" data-hist-del="${esc(r)}" data-hist-src="nav" title="${isEnNow ? 'Remove' : 'Xóa mục này'}" aria-label="Remove">✕</button>
+        </div>`).join('')}`;
+    suggestBox.classList.add('open');
+    sugIdx = -1;
+  };
+
+  searchInput.addEventListener('focus', () => {
+    if (!searchInput.value.trim()) renderNavRecent();
+  });
+
   searchInput.addEventListener('input', () => {
     const q = searchInput.value.trim();
+    if (!q) { renderNavRecent(); return; }
     const list = SearchEngine.suggest(q, 8);
     if (!list.length) { hideSuggest(); return; }
     suggestBox.innerHTML = list.map((r, i) => `
@@ -1936,6 +2054,21 @@
     `).join('') + `<a class="ml-sug-all" href="#/search?q=${encodeURIComponent(q)}">Tra cứu đầy đủ (Bài học · Phân loại · Liên quan) cho "${esc(q)}" →</a>`;
     suggestBox.classList.add('open');
     sugIdx = -1;
+  });
+
+  suggestBox.addEventListener('click', e => {
+    const del = e.target.closest('[data-hist-del]');
+    if (del) {
+      e.preventDefault(); e.stopPropagation();
+      window.MLStore?.removeRecentSearch(del.dataset.histDel);
+      renderNavRecent();
+      return;
+    }
+    if (e.target.closest('[data-hist-clear]')) {
+      e.preventDefault(); e.stopPropagation();
+      window.MLStore?.clearRecentSearches();
+      hideSuggest();
+    }
   });
 
   searchInput.addEventListener('keydown', e => {
@@ -2116,9 +2249,16 @@
         const quickLessons = ['bai-0', 'd2l-0-4', 'bai-2b', 'bai-3', 'bai-8', 'bai-19b'].map(id => lessonById[id]).filter(Boolean);
         body.innerHTML = `
           ${recent.length ? `
-            <div class="cmd-sec-lbl">${isEn ? 'Recent Searches' : 'Tìm kiếm gần đây'}</div>
+            <div class="cmd-sec-row">
+              <div class="cmd-sec-lbl">${isEn ? 'Recent Searches' : 'Tìm kiếm gần đây'}</div>
+              <button type="button" class="cmd-hist-clear" data-cmd-clear-hist>${isEn ? 'Clear all' : 'Xóa tất cả'}</button>
+            </div>
             <div class="cmd-chips">
-              ${recent.map(r => `<button type="button" class="cmd-chip" data-cmd-fill="${esc(r)}">${esc(r)}</button>`).join('')}
+              ${recent.map(r => `
+                <span class="cmd-chip-wrap">
+                  <button type="button" class="cmd-chip" data-cmd-fill="${esc(r)}">${esc(r)}</button>
+                  <button type="button" class="cmd-chip-del" data-cmd-del="${esc(r)}" title="${isEn ? 'Delete' : 'Xóa'}" aria-label="Delete">✕</button>
+                </span>`).join('')}
             </div>` : ''}
           <div class="cmd-sec-lbl">${isEn ? 'Quick Jump' : 'Truy cập nhanh'}</div>
           <div class="cmd-list">
@@ -2176,6 +2316,19 @@
     };
 
     body.onclick = e => {
+      const del = e.target.closest('[data-cmd-del]');
+      if (del) {
+        e.preventDefault(); e.stopPropagation();
+        window.MLStore?.removeRecentSearch(del.dataset.cmdDel);
+        renderCmdBody(inp.value);
+        return;
+      }
+      if (e.target.closest('[data-cmd-clear-hist]')) {
+        e.preventDefault(); e.stopPropagation();
+        window.MLStore?.clearRecentSearches();
+        renderCmdBody(inp.value);
+        return;
+      }
       const fill = e.target.closest('[data-cmd-fill]');
       if (fill) {
         inp.value = fill.dataset.cmdFill;
@@ -2422,6 +2575,7 @@
     if (scrollSpyCleanup) { scrollSpyCleanup(); scrollSpyCleanup = null; }
     if (landingCleanup) { landingCleanup(); landingCleanup = null; }
     if (window.MLVizV2) window.MLVizV2.clearTimers();
+    if (window.LensaUI) window.LensaUI.cleanup();
 
     const raw = (location.hash || '#/').slice(1);
     const [pathPart, qs] = raw.split('?');
@@ -2462,6 +2616,17 @@
       case 'lesson':
         setActiveNav('lessons');
         renderLesson(parts[1], params.get('sec') || '');
+        break;
+      case 'explainers':
+      case 'visuals':
+        setActiveNav('explainers');
+        if (window.LensaUI) {
+          window.LensaUI.mountWorkspace(app, {
+            slug: parts[1] || '',
+            tab: params.get('tab') || 'explainers',
+            game: params.get('game') || ''
+          });
+        }
         break;
       case 'syllabus':
       case 'docs':

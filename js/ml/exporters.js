@@ -344,12 +344,67 @@
     let showOverview = false;
     let showMenu = false;
     let drawMode = false;
+    let boardMode = false; // false | 'white' | 'dark'
+    let presenterMode = false;
+    let penColor = '#0ea5e9';
+    let eraserMode = false;
+    let penSize = 3;
+    let timerSecs = 0;
+    let timerRunning = true;
+    let timerInterval = null;
+    const slideCanvasData = {};
+    let boardCanvasData = null;
+
+    const PEN_COLORS = [
+      { id: 'gray',   hex: '#4b5563', darkHex: '#e2e8f0', name: isEn ? 'Gray / White' : 'Xám / Trắng' },
+      { id: 'blue',   hex: '#0ea5e9', darkHex: '#38bdf8', name: isEn ? 'Blue' : 'Xanh dương' },
+      { id: 'red',    hex: '#e11d48', darkHex: '#f43f5e', name: isEn ? 'Red' : 'Đỏ' },
+      { id: 'green',  hex: '#22c55e', darkHex: '#4ade80', name: isEn ? 'Green' : 'Xanh lá' },
+      { id: 'orange', hex: '#f97316', darkHex: '#fb923c', name: isEn ? 'Orange' : 'Cam' },
+      { id: 'purple', hex: '#9333ea', darkHex: '#a855f7', name: isEn ? 'Purple' : 'Tím' },
+      { id: 'yellow', hex: '#eab308', darkHex: '#facc15', name: isEn ? 'Yellow' : 'Vàng' }
+    ];
+
     let modal = document.getElementById('d2lSlidesModal');
     if (modal) modal.remove();
     modal = document.createElement('div');
     modal.id = 'd2lSlidesModal';
     modal.className = 'd2l-slides-overlay d2l-reveal-mode';
     document.body.appendChild(modal);
+
+    const fmtElapsed = sec => {
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `<span class="rv-t-dim">${h}:${m}:</span>${s}`;
+    };
+    const fmtClock = () => {
+      try { return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+      catch { return ''; }
+    };
+
+    const ensureTimer = () => {
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!document.body.contains(modal)) { clearInterval(timerInterval); timerInterval = null; return; }
+        if (presenterMode && timerRunning) timerSecs++;
+        const elT = modal.querySelector('#rvPresTimer');
+        const elC = modal.querySelector('#rvPresClock');
+        if (elT) elT.innerHTML = fmtElapsed(timerSecs);
+        if (elC) elC.textContent = fmtClock();
+      }, 1000);
+    };
+    ensureTimer();
+
+    const saveCurrentCanvas = () => {
+      const can = modal.querySelector('#d2lRvDrawCanvas');
+      if (!can || !can.width) return;
+      try {
+        const url = can.toDataURL('image/png');
+        if (boardMode) boardCanvasData = url;
+        else slideCanvasData[idx] = url;
+      } catch {}
+    };
 
     const mountDrawCanvas = () => {
       const can = modal.querySelector('#d2lRvDrawCanvas');
@@ -358,33 +413,103 @@
       can.width = Math.max(300, Math.round(rect.width));
       can.height = Math.max(200, Math.round(rect.height));
       const ctx = can.getContext('2d');
-      ctx.strokeStyle = '#0d85e6';
-      ctx.lineWidth = 2.6;
-      ctx.lineCap = 'round';
+      const saved = boardMode ? boardCanvasData : slideCanvasData[idx];
+      if (saved) {
+        const im = new Image();
+        im.onload = () => { ctx.drawImage(im, 0, 0, can.width, can.height); };
+        im.src = saved;
+      }
       let drawing = false;
       const getPos = e => {
         const r = can.getBoundingClientRect();
         return [e.clientX - r.left, e.clientY - r.top];
       };
       can.onpointerdown = e => {
-        if (!drawMode) return;
+        if (!drawMode && !boardMode) return;
+        can.setPointerCapture?.(e.pointerId);
         drawing = true;
         const [x, y] = getPos(e);
-        ctx.beginPath(); ctx.moveTo(x, y);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (eraserMode) {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.lineWidth = 22;
+        } else {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.strokeStyle = penColor;
+          ctx.lineWidth = penSize;
+        }
+        ctx.lineTo(x + 0.1, y + 0.1);
+        ctx.stroke();
       };
       can.onpointermove = e => {
-        if (!drawing || !drawMode) return;
+        if (!drawing || (!drawMode && !boardMode)) return;
         const [x, y] = getPos(e);
-        ctx.lineTo(x, y); ctx.stroke();
+        ctx.lineTo(x, y);
+        ctx.stroke();
       };
-      can.onpointerup = can.onpointerleave = () => { drawing = false; };
+      const endStroke = () => {
+        if (!drawing) return;
+        drawing = false;
+        ctx.globalCompositeOperation = 'source-over';
+        saveCurrentCanvas();
+      };
+      can.onpointerup = endStroke;
+      can.onpointercancel = endStroke;
+    };
+
+    const renderSlideContentHtml = sl => {
+      if (!sl) return `<div class="d2l-rv-cover"><p class="d2l-rv-sub">${isEn ? 'End of presentation' : 'Kết thúc bài trình chiếu'}</p></div>`;
+      if (sl.kind === 'cover') {
+        return `
+          <div class="d2l-rv-cover">
+            <h1 class="d2l-rv-title">${esc(cleanTitle)}</h1>
+            <div class="d2l-rv-kicker">ML STUDY · §${esc(lesson.num)}</div>
+            <p class="d2l-rv-sub">${esc(isEn ? `Machine Learning (${curFw})` : `Học Máy (${curFw})`)}</p>
+            ${sl.subtitle ? `<p class="d2l-rv-topics">${esc(sl.subtitle)}</p>` : ''}
+          </div>`;
+      }
+      const mathHtml = sl.math.map(m => `<div class="d2l-sl-math">${window.katex ? window.katex.renderToString(m.tex, { displayMode: true, throwOnError: false }) : `<code>${esc(m.tex)}</code>`}</div>`).join('');
+      const svgHtml = sl.svgs.map(s => getSvg(s.id) ? `<div class="d2l-sl-svg">${getSvg(s.id)}</div>` : '').join('');
+      const imgHtml = !svgHtml && sl.imgs.length ? `<div class="d2l-sl-img"><img src="${esc(sl.imgs[0].src)}" alt=""></div>` : '';
+      const codeHtml = sl.codes.map(c => `
+        <div class="bm-code-wrap">
+          <pre class="bm-code-light"><code>${highlightLightHtml(c.code)}</code></pre>
+          ${c.output ? `<pre class="bm-code-out">${esc(c.output)}</pre>` : ''}
+        </div>`).join('');
+      const tblHtml = sl.table ? `
+        <table class="bm-table">
+          ${sl.table.headers.length ? `<thead><tr>${sl.table.headers.map(h => `<th>${renderInlineMath(h)}</th>`).join('')}</tr></thead>` : ''}
+          <tbody>${sl.table.rows.map(r => `<tr>${r.map(c => `<td>${renderInlineMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+        </table>` : '';
+      const hasRight = Boolean(codeHtml || svgHtml || imgHtml);
+      return `
+        <div class="d2l-rv-content">
+          <div class="bm-frame-title">${esc(sl.title)}</div>
+          <div class="bm-frame-rule"></div>
+          <div class="bm-frame-kicker">${esc(sl.kicker)}</div>
+          <div class="d2l-sl-grid ${hasRight && (sl.paras.length || mathHtml || tblHtml) ? 'has-media' : ''}">
+            ${(sl.paras.length || mathHtml || tblHtml) ? `
+              <div class="d2l-sl-text">
+                ${sl.paras.length ? `<ul class="bm-bullets">${sl.paras.map(p => `<li>${renderInlineMath(p)}</li>`).join('')}</ul>` : ''}
+                ${mathHtml}
+                ${tblHtml}
+              </div>` : ''}
+            ${hasRight ? `<div class="d2l-sl-media">${svgHtml}${imgHtml}${codeHtml}</div>` : ''}
+          </div>
+        </div>`;
     };
 
     const renderSlide = () => {
       slides = collectLessonSlides(lesson, curFw, lang);
       if (idx >= slides.length) idx = Math.max(0, slides.length - 1);
       const sl = slides[idx];
+      const nextSl = idx + 1 < slides.length ? slides[idx + 1] : null;
       const pct = Math.round(((idx + 1) / slides.length) * 100);
+      const canDraw = (drawMode || Boolean(boardMode)) && !showOverview;
+
       let bodyHtml = '';
       if (showOverview) {
         bodyHtml = `
@@ -396,45 +521,22 @@
                 <small>${esc(s.kind === 'cover' ? (isEn ? 'Title Slide' : 'Trang tiêu đề') : (s.paras[0] ? stripMd(s.paras[0]).slice(0, 72) : ''))}</small>
               </button>`).join('')}
           </div>`;
-      } else if (sl.kind === 'cover') {
-        bodyHtml = `
-          <div class="d2l-rv-cover">
-            <h1 class="d2l-rv-title">${esc(cleanTitle)}</h1>
-            <div class="d2l-rv-kicker">ML STUDY · §${esc(lesson.num)}</div>
-            <p class="d2l-rv-sub">${esc(isEn ? `Machine Learning (${curFw})` : `Học Máy (${curFw})`)}</p>
-            ${sl.subtitle ? `<p class="d2l-rv-topics">${esc(sl.subtitle)}</p>` : ''}
-          </div>`;
+      } else if (boardMode) {
+        bodyHtml = `<div class="rv-board-surface ${boardMode === 'dark' ? 'is-chalk' : 'is-white'}"></div>`;
       } else {
-        const mathHtml = sl.math.map(m => `<div class="d2l-sl-math">${window.katex ? window.katex.renderToString(m.tex, { displayMode: true, throwOnError: false }) : `<code>${esc(m.tex)}</code>`}</div>`).join('');
-        const svgHtml = sl.svgs.map(s => getSvg(s.id) ? `<div class="d2l-sl-svg">${getSvg(s.id)}</div>` : '').join('');
-        const imgHtml = !svgHtml && sl.imgs.length ? `<div class="d2l-sl-img"><img src="${esc(sl.imgs[0].src)}" alt=""></div>` : '';
-        const codeHtml = sl.codes.map(c => `
-          <div class="bm-code-wrap">
-            <pre class="bm-code-light"><code>${highlightLightHtml(c.code)}</code></pre>
-            ${c.output ? `<pre class="bm-code-out">${esc(c.output)}</pre>` : ''}
-          </div>`).join('');
-        const tblHtml = sl.table ? `
-          <table class="bm-table">
-            ${sl.table.headers.length ? `<thead><tr>${sl.table.headers.map(h => `<th>${renderInlineMath(h)}</th>`).join('')}</tr></thead>` : ''}
-            <tbody>${sl.table.rows.map(r => `<tr>${r.map(c => `<td>${renderInlineMath(c)}</td>`).join('')}</tr>`).join('')}</tbody>
-          </table>` : '';
-        const hasRight = Boolean(codeHtml || svgHtml || imgHtml);
-        bodyHtml = `
-          <div class="d2l-rv-content">
-            <div class="bm-frame-title">${esc(sl.title)}</div>
-            <div class="bm-frame-rule"></div>
-            <div class="bm-frame-kicker">${esc(sl.kicker)}</div>
-            <div class="d2l-sl-grid ${hasRight && (sl.paras.length || mathHtml || tblHtml) ? 'has-media' : ''}">
-              ${(sl.paras.length || mathHtml || tblHtml) ? `
-                <div class="d2l-sl-text">
-                  ${sl.paras.length ? `<ul class="bm-bullets">${sl.paras.map(p => `<li>${renderInlineMath(p)}</li>`).join('')}</ul>` : ''}
-                  ${mathHtml}
-                  ${tblHtml}
-                </div>` : ''}
-              ${hasRight ? `<div class="d2l-sl-media">${svgHtml}${imgHtml}${codeHtml}</div>` : ''}
-            </div>
-          </div>`;
+        bodyHtml = renderSlideContentHtml(sl);
       }
+
+      const paletteHtml = canDraw ? `
+        <div class="rv-pen-dock" role="toolbar" aria-label="${isEn ? 'Drawing tools' : 'Công cụ vẽ'}">
+          ${PEN_COLORS.map(c => {
+            const swatch = boardMode === 'dark' ? c.darkHex : c.hex;
+            const isAct = !eraserMode && penColor.toLowerCase() === swatch.toLowerCase();
+            return `<button type="button" class="rv-pen-swatch ${isAct ? 'active' : ''}" data-pen-color="${swatch}" title="${esc(c.name)}" style="background:${swatch}"></button>`;
+          }).join('')}
+          <button type="button" class="rv-pen-eraser ${eraserMode ? 'active' : ''}" data-pen-eraser title="${isEn ? 'Eraser' : 'Tẩy xóa'}"></button>
+          <button type="button" class="rv-pen-clear" data-pen-clear title="${isEn ? 'Clear all drawings' : 'Xóa toàn bộ nét vẽ'}">🗑</button>
+        </div>` : '';
 
       const menuDrawerHtml = showMenu ? `
         <aside class="d2l-rv-drawer">
@@ -450,8 +552,53 @@
           </div>
         </aside>` : '';
 
+      const boardSwitchHtml = boardMode ? `
+        <div class="rv-board-switch">
+          <button type="button" class="rv-bsw-btn ${boardMode === 'white' ? 'active' : ''}" data-board-theme="white">${isEn ? 'Whiteboard' : 'Bảng trắng'}</button>
+          <button type="button" class="rv-bsw-btn ${boardMode === 'dark' ? 'active' : ''}" data-board-theme="dark">${isEn ? 'Chalkboard' : 'Bảng đen'}</button>
+          <button type="button" class="rv-bsw-btn" data-sl-board>${isEn ? 'Close Board' : 'Đóng bảng'}</button>
+        </div>` : '';
+
+      const stageCoreHtml = `
+        <div class="d2l-rv-stage ${boardMode ? 'has-board' : ''}">
+          ${menuDrawerHtml}
+          ${paletteHtml}
+          ${bodyHtml}
+          ${canDraw ? `<canvas id="d2lRvDrawCanvas" class="d2l-rv-draw-canvas ${eraserMode ? 'is-eraser' : ''}"></canvas>` : ''}
+          ${boardSwitchHtml}
+        </div>`;
+
+      const presenterPaneHtml = presenterMode ? `
+        <aside class="rv-presenter-side">
+          <div class="rv-pres-upcoming">
+            <div class="rv-pres-tag">${isEn ? 'Upcoming' : 'Slide kế tiếp'}</div>
+            <div class="rv-pres-preview">
+              ${nextSl
+                ? `<h4>${esc(nextSl.kind === 'cover' ? cleanTitle : `${nextSl.num} ${nextSl.title}`)}</h4>
+                   ${nextSl.paras?.length ? `<ul>${nextSl.paras.slice(0, 3).map(p => `<li>${esc(stripMd(p).slice(0, 95))}</li>`).join('')}</ul>` : ''}`
+                : `<p class="rv-pres-end">${isEn ? 'End of slides' : 'Đã đến slide cuối cùng'}</p>`}
+            </div>
+          </div>
+          <div class="rv-pres-timebar">
+            <div class="rv-pres-tcol">
+              <small>TIME</small>
+              <button type="button" class="rv-pres-timer" id="rvPresTimer" title="${isEn ? 'Click to pause/resume' : 'Bấm để tạm dừng / tiếp tục'}">${fmtElapsed(timerSecs)}</button>
+            </div>
+            <div class="rv-pres-tcol is-right">
+              <button type="button" class="rv-pres-rst" id="rvPresRst" title="${isEn ? 'Reset timer' : 'Đặt lại giờ'}">↻</button>
+              <span class="rv-pres-clock" id="rvPresClock">${fmtClock()}</span>
+            </div>
+          </div>
+          <div class="rv-pres-notes">
+            <div class="rv-pres-notes-lbl">${isEn ? 'Speaker Notes' : 'Ghi chú thuyết trình'}</div>
+            <p>${esc(sl.kind === 'cover'
+              ? `${cleanTitle} (${slides.length} slides)`
+              : (sl.paras?.length ? sl.paras.map(p => stripMd(p)).join(' · ') : sl.title))}</p>
+          </div>
+        </aside>` : '';
+
       modal.innerHTML = `
-        <div class="d2l-rv-shell">
+        <div class="d2l-rv-shell ${presenterMode ? 'is-presenter' : ''}">
           <header class="d2l-rv-topbar">
             <div class="d2l-rv-brand" data-sl-close title="${isEn ? 'Back to lesson' : 'Quay về bài học'}">
               ${renderLogoMarkSvg(34, 22)}
@@ -470,16 +617,21 @@
               <button type="button" class="d2l-rv-fs" data-sl-fs>⛶ ${isEn ? 'Fullscreen' : 'Toàn màn hình'}</button>
             </div>
           </header>
-          <div class="d2l-rv-stage">
-            ${menuDrawerHtml}
-            ${bodyHtml}
-            ${drawMode ? '<canvas id="d2lRvDrawCanvas" class="d2l-rv-draw-canvas"></canvas>' : ''}
+          <div class="rv-main-layout ${presenterMode ? 'is-split' : ''}">
+            ${stageCoreHtml}
+            ${presenterPaneHtml}
           </div>
           <footer class="d2l-rv-foot">
             <div class="d2l-rv-icons">
               <button type="button" class="d2l-rv-ic ${showMenu ? 'active' : ''}" data-sl-menu title="${isEn ? 'Slide menu' : 'Mục lục slide'}">☰</button>
+              <button type="button" class="d2l-rv-ic ${boardMode ? 'active' : ''}" data-sl-board title="${isEn ? 'Whiteboard / Chalkboard (B)' : 'Chế độ bảng trắng / bảng đen (B)'}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20l4-4 4 4M12 2v2"/></svg>
+              </button>
+              <button type="button" class="d2l-rv-ic ${drawMode ? 'active' : ''}" data-sl-draw title="${isEn ? 'Multi-color pen & eraser (C)' : 'Bút nhiều màu & tẩy xóa (C)'}">✎</button>
+              <button type="button" class="d2l-rv-ic ${presenterMode ? 'active' : ''}" data-sl-presenter title="${isEn ? 'Presenter mode (S)' : 'Chế độ thuyết trình (S)'}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><circle cx="12" cy="9" r="2"/><path d="M9 14c.8-1.5 5.2-1.5 6 0M8 21h8M12 17v4"/></svg>
+              </button>
               <button type="button" class="d2l-rv-ic ${showOverview ? 'active' : ''}" data-sl-overview title="${isEn ? 'Overview grid (O)' : 'Tổng quan lưới (O)'}">▦</button>
-              <button type="button" class="d2l-rv-ic ${drawMode ? 'active' : ''}" data-sl-draw title="${isEn ? 'Annotate / Pen' : 'Bút ghi chú trên slide'}">✎</button>
               <button type="button" class="d2l-rv-ic" data-sl-prev ${idx === 0 ? 'disabled' : ''} title="${isEn ? 'Previous slide' : 'Slide trước'}">‹</button>
               <button type="button" class="d2l-rv-ic" data-sl-next ${idx === slides.length - 1 ? 'disabled' : ''} title="${isEn ? 'Next slide' : 'Slide tiếp'}">›</button>
               <button type="button" class="d2l-rv-ic" data-sl-fs title="${isEn ? 'Fullscreen (F)' : 'Toàn màn hình (F)'}">⛶</button>
@@ -490,34 +642,76 @@
         </div>`;
 
       modal.querySelectorAll('[data-sl-close]').forEach(b => b.addEventListener('click', close));
-      modal.querySelectorAll('[data-sl-menu]').forEach(b => b.addEventListener('click', () => { showMenu = !showMenu; renderSlide(); }));
-      modal.querySelectorAll('[data-sl-overview]').forEach(b => b.addEventListener('click', () => { showOverview = !showOverview; showMenu = false; drawMode = false; renderSlide(); }));
-      modal.querySelector('[data-sl-draw]')?.addEventListener('click', () => { drawMode = !drawMode; showOverview = false; renderSlide(); });
-      modal.querySelectorAll('[data-sl-jump]').forEach(b => b.addEventListener('click', () => { idx = Number(b.dataset.slJump); showOverview = false; showMenu = false; renderSlide(); }));
+      modal.querySelectorAll('[data-sl-menu]').forEach(b => b.addEventListener('click', () => { saveCurrentCanvas(); showMenu = !showMenu; renderSlide(); }));
+      modal.querySelectorAll('[data-sl-overview]').forEach(b => b.addEventListener('click', () => { saveCurrentCanvas(); showOverview = !showOverview; showMenu = false; boardMode = false; renderSlide(); }));
+      modal.querySelector('[data-sl-draw]')?.addEventListener('click', () => { saveCurrentCanvas(); drawMode = !drawMode; showOverview = false; renderSlide(); });
+      modal.querySelectorAll('[data-sl-board]').forEach(b => b.addEventListener('click', () => {
+        saveCurrentCanvas();
+        boardMode = boardMode ? false : 'white';
+        if (boardMode) { showOverview = false; drawMode = true; }
+        renderSlide();
+      }));
+      modal.querySelectorAll('[data-board-theme]').forEach(b => b.addEventListener('click', () => {
+        saveCurrentCanvas();
+        boardMode = b.dataset.boardTheme;
+        if (boardMode === 'dark' && penColor === '#4b5563') penColor = '#e2e8f0';
+        if (boardMode === 'white' && penColor === '#e2e8f0') penColor = '#4b5563';
+        renderSlide();
+      }));
+      modal.querySelector('[data-sl-presenter]')?.addEventListener('click', () => { saveCurrentCanvas(); presenterMode = !presenterMode; renderSlide(); });
+      modal.querySelectorAll('[data-pen-color]').forEach(b => b.addEventListener('click', () => {
+        penColor = b.dataset.penColor;
+        eraserMode = false;
+        modal.querySelectorAll('.rv-pen-swatch').forEach(s => s.classList.toggle('active', s === b));
+        modal.querySelector('.rv-pen-eraser')?.classList.remove('active');
+        modal.querySelector('#d2lRvDrawCanvas')?.classList.remove('is-eraser');
+      }));
+      modal.querySelector('[data-pen-eraser]')?.addEventListener('click', ev => {
+        eraserMode = !eraserMode;
+        ev.currentTarget.classList.toggle('active', eraserMode);
+        modal.querySelectorAll('.rv-pen-swatch').forEach(s => s.classList.toggle('active', !eraserMode && s.dataset.penColor === penColor));
+        modal.querySelector('#d2lRvDrawCanvas')?.classList.toggle('is-eraser', eraserMode);
+      });
+      modal.querySelector('[data-pen-clear]')?.addEventListener('click', () => {
+        const can = modal.querySelector('#d2lRvDrawCanvas');
+        if (can) can.getContext('2d').clearRect(0, 0, can.width, can.height);
+        if (boardMode) boardCanvasData = null; else delete slideCanvasData[idx];
+      });
+      modal.querySelector('#rvPresTimer')?.addEventListener('click', () => { timerRunning = !timerRunning; });
+      modal.querySelector('#rvPresRst')?.addEventListener('click', () => {
+        timerSecs = 0;
+        const elT = modal.querySelector('#rvPresTimer');
+        if (elT) elT.innerHTML = fmtElapsed(0);
+      });
+      modal.querySelectorAll('[data-sl-jump]').forEach(b => b.addEventListener('click', () => { saveCurrentCanvas(); idx = Number(b.dataset.slJump); showOverview = false; showMenu = false; boardMode = false; renderSlide(); }));
       modal.querySelector('#rvFwSelect')?.addEventListener('change', e => { curFw = e.target.value; renderSlide(); });
       modal.querySelector('[data-sl-pdf]')?.addEventListener('click', () => openBeamerPdf(lesson, curFw, lang));
       modal.querySelector('[data-sl-pptx]')?.addEventListener('click', () => downloadPptx(lesson, curFw, lang));
       modal.querySelector('[data-sl-tex]')?.addEventListener('click', () => downloadLatex(lesson, curFw, lang));
-      modal.querySelector('[data-sl-prev]')?.addEventListener('click', () => { if (idx > 0) { idx--; showOverview = false; renderSlide(); } });
-      modal.querySelector('[data-sl-next]')?.addEventListener('click', () => { if (idx < slides.length - 1) { idx++; showOverview = false; renderSlide(); } });
+      modal.querySelector('[data-sl-prev]')?.addEventListener('click', () => { if (idx > 0) { saveCurrentCanvas(); idx--; showOverview = false; renderSlide(); } });
+      modal.querySelector('[data-sl-next]')?.addEventListener('click', () => { if (idx < slides.length - 1) { saveCurrentCanvas(); idx++; showOverview = false; renderSlide(); } });
       modal.querySelectorAll('[data-sl-fs]').forEach(b => b.addEventListener('click', () => {
         if (!document.fullscreenElement) modal.requestFullscreen?.().catch(() => {});
         else document.exitFullscreen?.().catch(() => {});
       }));
-      if (drawMode) setTimeout(mountDrawCanvas, 15);
+      if (canDraw) setTimeout(mountDrawCanvas, 15);
     };
 
     const onKey = e => {
       if (e.key === 'Escape') close();
-      else if (e.key === 'ArrowRight' || e.key === ' ') { if (idx < slides.length - 1) { e.preventDefault(); idx++; showOverview = false; renderSlide(); } }
-      else if (e.key === 'ArrowLeft') { if (idx > 0) { idx--; showOverview = false; renderSlide(); } }
-      else if (e.key.toLowerCase() === 'o') { showOverview = !showOverview; renderSlide(); }
+      else if (e.key === 'ArrowRight' || e.key === ' ') { if (idx < slides.length - 1) { e.preventDefault(); saveCurrentCanvas(); idx++; showOverview = false; renderSlide(); } }
+      else if (e.key === 'ArrowLeft') { if (idx > 0) { saveCurrentCanvas(); idx--; showOverview = false; renderSlide(); } }
+      else if (e.key.toLowerCase() === 'o') { saveCurrentCanvas(); showOverview = !showOverview; renderSlide(); }
+      else if (e.key.toLowerCase() === 'b') { saveCurrentCanvas(); boardMode = boardMode ? false : 'white'; if (boardMode) drawMode = true; renderSlide(); }
+      else if (e.key.toLowerCase() === 'c') { saveCurrentCanvas(); drawMode = !drawMode; renderSlide(); }
+      else if (e.key.toLowerCase() === 's') { saveCurrentCanvas(); presenterMode = !presenterMode; renderSlide(); }
       else if (e.key.toLowerCase() === 'f') {
         if (!document.fullscreenElement) modal.requestFullscreen?.().catch(() => {});
         else document.exitFullscreen?.().catch(() => {});
       }
     };
     const close = () => {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       document.removeEventListener('keydown', onKey);
       modal.remove();

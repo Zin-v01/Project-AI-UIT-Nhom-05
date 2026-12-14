@@ -59,23 +59,39 @@
     'recsys-anomaly': 'anomaly'
   };
 
-  /* Thanh điều khiển chuẩn cho MỌI khung Minh họa: VisuAlgo Progress Bar + chọn bước tùy ý */
+  /* Thanh điều khiển chuẩn phong cách trực quan hiện đại: Chấm tiến độ + Tự động / Thủ công + Code & Tính tay */
   function renderStepControls(stepLabels, activeIdx, isPlaying, isLoop = false, speed = 1) {
-    const vaBar = window.MLAnimator
-      ? window.MLAnimator.renderPlayerBar({ step: activeIdx, total: stepLabels.length, playing: isPlaying, loop: isLoop, speed })
-      : '';
+    const curStep = activeIdx < 0 ? 0 : activeIdx + 1;
+    const total = Math.max(1, stepLabels.length);
     return `
-      <div class="viz-player-wrap">
+      <div class="viz-player-wrap viz-studio-bar" data-va-bar>
+        <div class="viz-studio-top">
+          <div class="lm-mode-switch" role="group">
+            <button type="button" class="lm-mode-btn ${isPlaying ? 'active' : ''}" data-va-auto>⚡ Tự động</button>
+            <button type="button" class="lm-mode-btn ${!isPlaying ? 'active' : ''}" data-va-manual>✋ Thủ công</button>
+          </div>
+          <div class="viz-studio-nav">
+            <button type="button" class="viz-cir-btn" data-va-prev title="Bước trước" aria-label="Bước trước">‹</button>
+            <span class="lm-step-badge viz-step-cnt">Bước ${curStep} / ${total}</span>
+            <button type="button" class="viz-cir-btn is-pri" data-va-next title="Bước tiếp theo" aria-label="Bước tiếp theo">›</button>
+            <button type="button" class="lm-mini-ctl" data-va-speed title="Đổi tốc độ">${speed}×</button>
+            <button type="button" class="lm-mini-ctl ${isLoop ? 'is-on' : ''}" data-va-loop title="Lặp lại">↻</button>
+          </div>
+        </div>
+        <div class="lm-dots viz-studio-dots">
+          ${stepLabels.map((lbl, idx) =>
+            `<button type="button" class="lm-dot ${idx === activeIdx ? 'active' : ''} ${idx < activeIdx ? 'visited' : ''}" data-pick-step="${idx}" title="${lbl}"></button>`
+          ).join('')}
+        </div>
         <div class="viz-step-pills">
           ${stepLabels.map((lbl, idx) =>
             `<button type="button" class="viz-sp ${idx === activeIdx ? 'active' : ''}" data-pick-step="${idx}">${lbl}</button>`
           ).join('')}
         </div>
-        ${vaBar}
       </div>`;
   }
 
-  function bindStepPlayer(el, totalSteps, getState, setState, onRender, intervalMs = 1500, animCustom = null) {
+  function bindStepPlayer(el, totalSteps, getState, setState, onRender, intervalMs = 1700, animCustom = null) {
     const SPEEDS = [0.7, 1, 1.5, 2];
     const stop = () => {
       const st = getState();
@@ -107,7 +123,7 @@
       onRender();
     };
 
-    // Chèn sân khấu hoạt ảnh SONG SONG (trái: Minh họa, phải: Code) để xem đồng thời không bị khuất
+    // Chèn sân khấu hoạt ảnh + Code cân đối, không bị khuất
     const vizId = el.dataset.viz;
     const animKind = VIZ_ANIM_KIND[vizId];
     const macWrap = el.querySelector('.mac-wrap');
@@ -134,7 +150,7 @@
         custom.dr = (st.dr ?? 0.9).toFixed(2); custom.df = (st.df ?? 0.2).toFixed(2);
       }
       const split = document.createElement('div');
-      split.className = 'viz-split';
+      split.className = 'viz-split viz-studio-split';
       const slot = document.createElement('div');
       slot.className = 'viz-anim-slot';
       slot.innerHTML = window.MLAnimator.renderStage(animKind, {
@@ -158,29 +174,41 @@
       el._prevMacGlideTop = macBody._prevGlideTop;
     }
 
-    // Gắn sự kiện cho thanh điều khiển và thanh tiến trình VisuAlgo
+    // Gắn sự kiện thanh điều khiển phong cách trực quan
     const vaBar = el.querySelector('[data-va-bar]');
-    if (window.MLAnimator && vaBar) {
-      window.MLAnimator.bindPlayerBar(vaBar, {
-        total: totalSteps,
-        getState,
-        setStep: idx => { stop(); setState(idx); onRender(); },
-        onTogglePlay: () => {
-          const st = getState();
-          if (st.playing) { stop(); onRender(); }
-          else { start(); }
-        },
-        onToggleLoop: () => {
-          const st = getState();
-          st.loop = !st.loop;
-          onRender();
-        },
-        onCycleSpeed: () => {
-          const st = getState();
-          const curIdx = SPEEDS.indexOf(st.speed || 1);
-          st.speed = SPEEDS[(curIdx + 1) % SPEEDS.length];
-          if (st.playing) start(); else onRender();
-        }
+    if (vaBar) {
+      vaBar.querySelector('[data-va-auto]')?.addEventListener('click', () => {
+        const st = getState();
+        if (!st.playing) { st.loop = true; start(); }
+      });
+      vaBar.querySelector('[data-va-manual]')?.addEventListener('click', () => {
+        stop();
+        const st = getState();
+        if (st.step < 0) setState(0);
+        onRender();
+      });
+      vaBar.querySelector('[data-va-prev]')?.addEventListener('click', () => {
+        stop();
+        const st = getState();
+        setState(st.step <= 0 ? totalSteps - 1 : st.step - 1);
+        onRender();
+      });
+      vaBar.querySelector('[data-va-next]')?.addEventListener('click', () => {
+        stop();
+        const st = getState();
+        setState(st.step < 0 ? 0 : (st.step + 1) % totalSteps);
+        onRender();
+      });
+      vaBar.querySelector('[data-va-loop]')?.addEventListener('click', () => {
+        const st = getState();
+        st.loop = !st.loop;
+        onRender();
+      });
+      vaBar.querySelector('[data-va-speed]')?.addEventListener('click', () => {
+        const st = getState();
+        const curIdx = SPEEDS.indexOf(st.speed || 1);
+        st.speed = SPEEDS[(curIdx + 1) % SPEEDS.length];
+        if (st.playing) start(); else onRender();
       });
     }
 

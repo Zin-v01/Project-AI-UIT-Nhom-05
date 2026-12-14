@@ -63,7 +63,17 @@
     if (clean.length < 2) return;
     const list = getRecentSearches().filter(x => x.toLowerCase() !== clean.toLowerCase());
     list.unshift(clean);
-    writeJson(KEYS.RECENT_SEARCH, list.slice(0, 6));
+    writeJson(KEYS.RECENT_SEARCH, list.slice(0, 8));
+  }
+  function removeRecentSearch(q) {
+    const clean = String(q || '').trim().toLowerCase();
+    const list = getRecentSearches().filter(x => x.toLowerCase() !== clean);
+    writeJson(KEYS.RECENT_SEARCH, list);
+    return list;
+  }
+  function clearRecentSearches() {
+    writeJson(KEYS.RECENT_SEARCH, []);
+    return [];
   }
 
   /* ---------- QUIZ SCORES ---------- */
@@ -227,7 +237,7 @@
     getBookmarks, toggleBookmark,
     getNotesMap, getNote, saveNote,
     getLastRead, saveLastRead,
-    getRecentSearches, addRecentSearch,
+    getRecentSearches, addRecentSearch, removeRecentSearch, clearRecentSearches,
     getQuizScores, saveQuizScore,
     exportBackupJson, importBackupJson,
     getConfig, saveConfig, getSession, clearSession,

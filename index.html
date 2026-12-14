@@ -10,9 +10,10 @@
   <title>ML Study – Machine Learning and Deep Learning (CS114)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="css/ml.css?v=20261213e">
+  <link rel="stylesheet" href="css/ml.css?v=20261214c">
+  <link rel="stylesheet" href="css/lensa.css?v=20261214c">
   <script>
     (function(){try{var t=localStorage.getItem('ml_study_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
   </script>
@@ -31,6 +32,7 @@
       <nav class="ml-nav" aria-label="Điều hướng chính">
         <a href="#/" data-nav="home" data-i18n="nav_home">Trang chủ</a>
         <a href="#/lessons" data-nav="lessons" data-i18n="nav_lessons">Bài học</a>
+        <a href="#/explainers" data-nav="explainers" data-i18n="nav_explainers">Minh họa</a>
         <a href="#/syllabus" data-nav="syllabus" data-i18n="nav_syllabus">Đề Cương</a>
       </nav>
 
@@ -135,7 +137,7 @@
           <div class="mo-foot-socials">
             <button type="button" class="mo-social-ic" data-foot-cmd title="Tra cứu nhanh (Ctrl + K)" aria-label="Search">⌕</button>
             <button type="button" class="mo-social-ic" data-foot-theme title="Đổi chế độ Sáng / Tối" aria-label="Theme">◐</button>
-            <a class="mo-social-ic" href="https://github.com/Zin-v01/ml-study" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub">
+            <a class="mo-social-ic" href="https://github.com/Zin-v01/Project-AI-UIT-Nhom-05" target="_blank" rel="noopener noreferrer" title="GitHub Repository" aria-label="GitHub">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12.3c0 5.2 3.3 9.6 7.9 11.2.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.4-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.3 11.3 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.7 5.6-5.3 5.9.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6a11.8 11.8 0 0 0 7.9-11.2A11.5 11.5 0 0 0 12 .5Z"/></svg>
             </a>
           </div>
@@ -156,10 +158,10 @@
 
   <!-- Dữ liệu đầy đủ sách + CS114 + D2L PyTorch (VI/EN) + Xuất Slides/Notebook nội bộ -->
   <script src="js/ml/syllabus.js?v=20261212h"></script>
-  <script src="js/ml/book-part1.js?v=20261213c"></script>
-  <script src="js/ml/book-part2.js?v=20261211g"></script>
-  <script src="js/ml/book-part3.js?v=20261211g"></script>
-  <script src="js/ml/book-part4.js?v=20261211g"></script>
+  <script src="js/ml/book-part1.js?v=20261214c"></script>
+  <script src="js/ml/book-part2.js?v=20261214c"></script>
+  <script src="js/ml/book-part3.js?v=20261214b"></script>
+  <script src="js/ml/book-part4.js?v=20261214b"></script>
   <script src="js/ml/cs114-extra.js?v=20261212h"></script>
   <script src="js/ml/d2l-diagrams.js?v=20261211g"></script>
   <script src="js/ml/d2l-content.js?v=20261212h"></script>
@@ -172,15 +174,18 @@
   <script src="data/d2l-full/manifest.js?v=20261212h"></script>
   <script src="data/search-index.js?v=20261212b"></script>
   <script src="data/d2l-resources.js?v=20261212h"></script>
-  <script src="js/ml/cloud-sync.js?v=20261212b"></script>
-  <script src="js/ml/viz-v2.js?v=20261213e"></script>
-  <script src="js/ml/exporters.js?v=20261213e"></script>
+  <script src="js/ml/cloud-sync.js?v=20261214a"></script>
+  <script src="js/ml/lensa-catalog.js?v=20261214a"></script>
+  <script src="js/ml/lensa-engines.js?v=20261214a"></script>
+  <script src="js/ml/lensa-ui.js?v=20261214b"></script>
+  <script src="js/ml/viz-v2.js?v=20261214a"></script>
+  <script src="js/ml/exporters.js?v=20261214c"></script>
   <script src="js/ml/knowledge.js?v=20261212h"></script>
   <script src="js/ml/references.js?v=20261212b"></script>
   <script src="js/ml/animator.js?v=20261212b"></script>
   <script src="js/ml/jupyter.js?v=20261212i"></script>
-  <script src="js/ml/visualizers.js?v=20261212h"></script>
-  <script src="js/ml/app.js?v=20261213e"></script>
+  <script src="js/ml/visualizers.js?v=20261214c"></script>
+  <script src="js/ml/app.js?v=20261214c"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
       window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); });
