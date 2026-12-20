@@ -1057,6 +1057,10 @@ html[data-theme="dark"] .ml-foot-action:hover { color: #58a6ff; }
 .ml-acc summary::after { content: '+ Mở xem'; font-size: 0.78rem; font-weight: 600; color: var(--accent); }
 .ml-acc[open] summary { border-bottom: 1px solid var(--border); background: var(--bg-soft); }
 .ml-acc[open] summary::after { content: '− Thu gọn'; color: var(--muted); }
+.ml-quiz-bank summary { gap: 12px; }
+.ml-quiz-bank summary > span:first-child { flex: 1 1 auto; min-width: 0; }
+.ml-quiz-bank .quiz-score-badge { flex: 0 0 auto; margin-left: auto; min-width: 58px; text-align: center; }
+.ml-quiz-bank summary::after { flex: 0 0 auto; min-width: 72px; text-align: right; }
 .ml-acc-body { padding: 14px 18px; font-size: 0.9rem; color: var(--text-soft); }
 .ml-acc-body ul { margin: 0; padding-left: 18px; }
 .ml-acc-body li { margin-bottom: 6px; }
