@@ -2141,18 +2141,44 @@
         const partObj = partById[lesson.part] || { code: '', title: '' };
         const fullHref = `#/lesson/${lesson.id}${targetSec ? `?sec=${encodeURIComponent(targetSec)}` : ''}`;
 
-        const MAX_PREVIEW_BLOCKS = 4;
-        const renderPartialBlocks = (blocks, limit = MAX_PREVIEW_BLOCKS) => {
+        const extractExcerptBlocks = (blocks, maxBlocks = 3, maxChars = 700) => {
           const list = Array.isArray(blocks) ? blocks : [];
+          const picked = [];
+          let chars = 0;
+          let skipped = false;
+          for (const b of list) {
+            if (!b || !b.type) continue;
+            // Prioritize readable summary content: paragraphs, lists, callouts, key formulas
+            if (b.type === 'code' || b.type === 'notebook' || b.type === 'viz' || b.type === 'img') {
+              skipped = true;
+              continue;
+            }
+            const rawText = b.text || (Array.isArray(b.items) ? b.items.join(' ') : '') || b.tex || '';
+            if (picked.length > 0 && chars + rawText.length > maxChars) {
+              skipped = true;
+              break;
+            }
+            picked.push(b);
+            chars += rawText.length;
+            if (picked.length >= maxBlocks) {
+              if (list.length > picked.length) skipped = true;
+              break;
+            }
+          }
+          // Fallback if section only has non-text blocks (e.g. an image or formula)
+          if (!picked.length && list.length) {
+            picked.push(list[0]);
+            skipped = list.length > 1;
+          }
           return {
-            html: renderBlocks(list.slice(0, limit)),
-            truncated: list.length > limit
+            html: renderBlocks(picked),
+            truncated: skipped || list.length > picked.length
           };
         };
 
         let previewHtml = '';
         let previewLabel = '';
-        let hasMore = false;
+        let subLinksHtml = '';
         const secMatch = String(targetSec || '').match(/^sec-(\d+)(?:-(\d+))?$/);
 
         if (secMatch) {
@@ -2162,32 +2188,39 @@
           if (s && ssi >= 0 && s.subsections && s.subsections[ssi]) {
             const ss = s.subsections[ssi];
             previewLabel = `${ss.num} ${L(ss.title, ss.titleEn)}`.trim();
-            const part = renderPartialBlocks(ss.blocks, MAX_PREVIEW_BLOCKS);
-            hasMore = part.truncated || secs.length > 1 || (s.subsections.length > 1);
+            const part = extractExcerptBlocks(ss.blocks, 3, 700);
             previewHtml = `
-              <section class="sec-block sr-pv-sec sr-pv-highlight" id="sr-pv-sec-${si}-${ssi}">
+              <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}-${ssi}">
                 <h3><span class="sec-num">${esc(ss.num)}</span><span>${renderTitleText(L(ss.title, ss.titleEn))}</span></h3>
-                ${part.html}
+                ${part.html || `<p class="sr-pv-empty">${isEnNow ? 'Click "View details" to read the full content of this subsection.' : 'Nhấn "Xem chi tiết" để đọc đầy đủ nội dung mục này.'}</p>`}
               </section>`;
           } else if (s) {
             previewLabel = s.num.endsWith('.0') ? L(s.title, s.titleEn) : `${s.num} ${L(s.title, s.titleEn)}`.trim();
-            const mainPart = renderPartialBlocks(s.blocks, MAX_PREVIEW_BLOCKS);
+            const mainPart = extractExcerptBlocks(s.blocks, 3, 700);
             let subHtml = '';
             const subs = s.subsections || [];
-            if ((!s.blocks || s.blocks.length < 2) && subs.length) {
+            if (!mainPart.html && subs.length) {
               const firstSub = subs[0];
-              const subPart = renderPartialBlocks(firstSub.blocks, 2);
+              const subPart = extractExcerptBlocks(firstSub.blocks, 2, 550);
               subHtml = `
                 <div class="subsec-block sr-pv-subsec">
                   <h3><span class="sec-num">${esc(firstSub.num)}</span><span>${renderTitleText(L(firstSub.title, firstSub.titleEn))}</span></h3>
                   ${subPart.html}
                 </div>`;
-              hasMore = true;
-            } else {
-              hasMore = mainPart.truncated || subs.length > 0 || secs.length > 1;
+            }
+            if (subs.length) {
+              subLinksHtml = `
+                <div class="sr-pv-subchips">
+                  <span class="sr-pv-subchips-lbl">${isEnNow ? 'Subsections:' : 'Các mục con:'}</span>
+                  ${subs.slice(0, 6).map((ss, idx) => `
+                    <button type="button" class="sr-pv-chip" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="sec-${si}-${idx}">
+                      <b>${esc(ss.num)}</b> ${esc(L(ss.title, ss.titleEn))}
+                    </button>
+                  `).join('')}
+                </div>`;
             }
             previewHtml = `
-              <section class="sec-block sr-pv-sec sr-pv-highlight" id="sr-pv-sec-${si}">
+              <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}">
                 ${s.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(s.num)}</span><span>${renderTitleText(L(s.title, s.titleEn))}</span></h2>`}
                 ${mainPart.html}
                 ${subHtml}
@@ -2196,47 +2229,54 @@
         }
 
         if (!previewHtml && secs.length) {
-          const firstSec = secs.find(s => (s.blocks && s.blocks.length) || (s.subsections && s.subsections.length)) || secs[0];
-          const mainPart = renderPartialBlocks(firstSec.blocks, MAX_PREVIEW_BLOCKS);
-          let subHtml = '';
-          if ((!firstSec.blocks || !firstSec.blocks.length) && firstSec.subsections && firstSec.subsections.length) {
-            const firstSub = firstSec.subsections[0];
-            subHtml = `
-              <div class="subsec-block sr-pv-subsec">
-                <h3><span class="sec-num">${esc(firstSub.num)}</span><span>${renderTitleText(L(firstSub.title, firstSub.titleEn))}</span></h3>
-                ${renderPartialBlocks(firstSub.blocks, 3).html}
-              </div>`;
+          const introBlocks = [];
+          for (const s of secs) {
+            if (s.blocks && s.blocks.length) {
+              introBlocks.push(...s.blocks);
+              if (introBlocks.length >= 3) break;
+            }
           }
-          hasMore = true;
+          const summaryText = L(lesson.summary || '', lesson.summaryEn || '');
+          const mainPart = extractExcerptBlocks(introBlocks, 3, 700);
           previewHtml = `
             <section class="sec-block sr-pv-sec">
-              ${firstSec.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(firstSec.num)}</span><span>${renderTitleText(L(firstSec.title, firstSec.titleEn))}</span></h2>`}
+              ${summaryText ? `<p class="sr-pv-lead">${renderRichText(summaryText)}</p>` : ''}
               ${mainPart.html}
-              ${subHtml}
             </section>`;
+          const nonZeroSecs = secs.map((s, idx) => ({ s, idx })).filter(({ s }) => !s.num.endsWith('.0'));
+          if (nonZeroSecs.length) {
+            subLinksHtml = `
+              <div class="sr-pv-subchips">
+                <span class="sr-pv-subchips-lbl">${isEnNow ? 'Sections in this lesson:' : 'Nội dung chính trong bài:'}</span>
+                ${nonZeroSecs.slice(0, 6).map(({ s, idx }) => `
+                  <button type="button" class="sr-pv-chip" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="sec-${idx}">
+                    <b>${esc(s.num)}</b> ${esc(L(s.title, s.titleEn))}
+                  </button>
+                `).join('')}
+              </div>`;
+          }
         }
 
         rightPane.innerHTML = `
-          <div class="sr-pv-wrap">
+          <div class="sr-pv-wrap sr-pv-summary-card">
             <div class="sr-pv-bar">
               <button type="button" class="btn btn-ghost btn-sm" id="btnSrBackClass">← ${isEnNow ? 'Knowledge summary' : 'Phân loại kiến thức'}</button>
-              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết →'}</a>
+              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View details →' : 'Xem chi tiết →'}</a>
             </div>
             <div class="sr-pv-head">
               ${partObj.title ? `<span class="sr-pv-crumb">${esc(partObj.code ? `${partObj.code} · ` : '')}${esc(L(partObj.title, partObj.titleEn))}</span>` : ''}
               <h2 class="sr-pv-title">${esc(lesson.num)} ${esc(L(lesson.title, lesson.titleEn))}</h2>
-              ${previewLabel ? `<div class="sr-pv-tag">${isEnNow ? 'Previewing section:' : 'Xem trước mục:'} <strong>${esc(previewLabel)}</strong></div>` : ''}
+              ${previewLabel ? `<div class="sr-pv-tag">${isEnNow ? 'Summary of:' : 'Tóm tắt mục:'} <strong>${esc(previewLabel)}</strong></div>` : ''}
             </div>
-            <div class="sr-pv-body lesson-article${hasMore ? ' is-partial' : ''}">${previewHtml}</div>
+            <div class="sr-pv-body lesson-article sr-pv-excerpt">${previewHtml}</div>
+            ${subLinksHtml}
             <div class="sr-pv-footer">
-              <span class="sr-pv-hint">${isEnNow ? 'Showing a concise preview of this section.' : 'Đang hiển thị trích đoạn nội dung của mục đã chọn.'}</span>
-              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết toàn bài học →'}</a>
+              <span class="sr-pv-hint">${isEnNow ? 'Opening excerpt of the selected topic.' : 'Đoạn tóm tắt nội dung mục đang chọn.'}</span>
+              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết bài học →'}</a>
             </div>
           </div>`;
 
-        window.MLJupyter?.mountNotebook(rightPane);
-        window.MLVisualizers?.mountAll(rightPane);
-        if (window.MLVizV2) window.MLVizV2.mountAll(rightPane);
+        bindPreviewButtons(rightPane);
 
         document.getElementById('btnSrBackClass')?.addEventListener('click', () => {
           rightPane.innerHTML = defaultRightSaved;
@@ -2244,7 +2284,10 @@
           bindPreviewButtons(rightPane);
         });
 
-        rightPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const topY = rightPane.getBoundingClientRect().top + window.scrollY - 78;
+        if (Math.abs(window.scrollY - topY) > 40) {
+          window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
+        }
       };
 
       if (window.MLFullManifest && window.MLFullManifest[lesson.id] && !lesson._fullMerged) {

@@ -2335,3 +2335,69 @@ html[data-theme="dark"] .lm-hub-prog-bar i {
   font-size: 12.5px;
   color: var(--lm-muted);
 }
+
+/* Thẻ tóm tắt đoạn đầu bài học ở khung phải khi chọn tiêu đề cây thư mục */
+.sr-pv-summary-card {
+  position: sticky;
+  top: 76px;
+}
+@media (max-width: 960px) {
+  .sr-pv-summary-card {
+    position: static;
+  }
+}
+.sr-pv-excerpt {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  font-size: 14.5px;
+  line-height: 1.65;
+}
+.sr-pv-excerpt h2,
+.sr-pv-excerpt h3 {
+  margin-top: 0;
+  font-size: 16.5px;
+}
+.sr-pv-lead {
+  font-weight: 500;
+  color: var(--lm-text);
+}
+.sr-pv-empty {
+  color: var(--lm-muted);
+  font-style: italic;
+}
+.sr-pv-subchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--lm-border);
+}
+.sr-pv-subchips-lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--lm-muted);
+  margin-right: 4px;
+}
+.sr-pv-chip {
+  border: 1px solid var(--lm-border);
+  background: var(--lm-bg);
+  color: var(--lm-text-soft);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.sr-pv-chip b {
+  color: var(--lm-accent-text);
+  margin-right: 3px;
+}
+.sr-pv-chip:hover {
+  border-color: var(--lm-accent);
+  color: var(--lm-accent-text);
+  background: var(--lm-hover-bg);
+}
