@@ -1049,8 +1049,8 @@
         lesson._origSections = lesson.sections || [];
         lesson._sectionsVi = Array.isArray(payload.sectionsVi) && payload.sectionsVi.length ? payload.sectionsVi : null;
         lesson._sectionsEn = Array.isArray(payload.sectionsEn) && payload.sectionsEn.length ? payload.sectionsEn : null;
-        lesson._fullMerged = true;
       }
+      lesson._fullMerged = true;
       cb();
     };
     if (window.MLFullCache[lesson.id]) { applyCached(); return; }
@@ -2118,191 +2118,15 @@
       </div>
     `;
 
-    // Bind live preview in the right pane when clicking any item in the left folder tree
-    const rightPane = document.getElementById('srRightPane');
-    const folderTree = document.getElementById('srFolderTree');
-    const defaultRightSaved = rightPane ? rightPane.innerHTML : '';
-
-    const openPreviewInRightPane = (lessonId, targetSec) => {
-      if (!rightPane) return;
-      const lesson = lessonById[lessonId];
-      if (!lesson) return;
-      if (folderTree) {
-        folderTree.querySelectorAll('.ft-link.is-active').forEach(el => el.classList.remove('is-active'));
-        const activeBtn = folderTree.querySelector(`[data-sr-preview-lesson="${CSS.escape(lessonId)}"][data-sr-preview-sec="${CSS.escape(targetSec || '')}"]`)
-          || folderTree.querySelector(`[data-sr-preview-lesson="${CSS.escape(lessonId)}"]`);
-        if (activeBtn) activeBtn.classList.add('is-active');
-      }
-
-      const paintLesson = () => {
-        const isEnNow = getLang() === 'en';
-        const L = (vi, en) => (isEnNow && en) ? en : vi;
-        const secs = getActiveSections(lesson);
-        const partObj = partById[lesson.part] || { code: '', title: '' };
-        const fullHref = `#/lesson/${lesson.id}${targetSec ? `?sec=${encodeURIComponent(targetSec)}` : ''}`;
-
-        const extractExcerptBlocks = (blocks, maxBlocks = 3, maxChars = 700) => {
-          const list = Array.isArray(blocks) ? blocks : [];
-          const picked = [];
-          let chars = 0;
-          let skipped = false;
-          for (const b of list) {
-            if (!b || !b.type) continue;
-            // Prioritize readable summary content: paragraphs, lists, callouts, key formulas
-            if (b.type === 'code' || b.type === 'notebook' || b.type === 'viz' || b.type === 'img') {
-              skipped = true;
-              continue;
-            }
-            const rawText = b.text || (Array.isArray(b.items) ? b.items.join(' ') : '') || b.tex || '';
-            if (picked.length > 0 && chars + rawText.length > maxChars) {
-              skipped = true;
-              break;
-            }
-            picked.push(b);
-            chars += rawText.length;
-            if (picked.length >= maxBlocks) {
-              if (list.length > picked.length) skipped = true;
-              break;
-            }
-          }
-          // Fallback if section only has non-text blocks (e.g. an image or formula)
-          if (!picked.length && list.length) {
-            picked.push(list[0]);
-            skipped = list.length > 1;
-          }
-          return {
-            html: renderBlocks(picked),
-            truncated: skipped || list.length > picked.length
-          };
-        };
-
-        let previewHtml = '';
-        let previewLabel = '';
-        let subLinksHtml = '';
-        const secMatch = String(targetSec || '').match(/^sec-(\d+)(?:-(\d+))?$/);
-
-        if (secMatch) {
-          const si = parseInt(secMatch[1], 10);
-          const ssi = secMatch[2] !== undefined ? parseInt(secMatch[2], 10) : -1;
-          const s = secs[si];
-          if (s && ssi >= 0 && s.subsections && s.subsections[ssi]) {
-            const ss = s.subsections[ssi];
-            previewLabel = `${ss.num} ${L(ss.title, ss.titleEn)}`.trim();
-            const part = extractExcerptBlocks(ss.blocks, 3, 700);
-            previewHtml = `
-              <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}-${ssi}">
-                <h3><span class="sec-num">${esc(ss.num)}</span><span>${renderTitleText(L(ss.title, ss.titleEn))}</span></h3>
-                ${part.html || `<p class="sr-pv-empty">${isEnNow ? 'Click "View details" to read the full content of this subsection.' : 'Nhấn "Xem chi tiết" để đọc đầy đủ nội dung mục này.'}</p>`}
-              </section>`;
-          } else if (s) {
-            previewLabel = s.num.endsWith('.0') ? L(s.title, s.titleEn) : `${s.num} ${L(s.title, s.titleEn)}`.trim();
-            const mainPart = extractExcerptBlocks(s.blocks, 3, 700);
-            let subHtml = '';
-            const subs = s.subsections || [];
-            if (!mainPart.html && subs.length) {
-              const firstSub = subs[0];
-              const subPart = extractExcerptBlocks(firstSub.blocks, 2, 550);
-              subHtml = `
-                <div class="subsec-block sr-pv-subsec">
-                  <h3><span class="sec-num">${esc(firstSub.num)}</span><span>${renderTitleText(L(firstSub.title, firstSub.titleEn))}</span></h3>
-                  ${subPart.html}
-                </div>`;
-            }
-            if (subs.length) {
-              subLinksHtml = `
-                <div class="sr-pv-subchips">
-                  <span class="sr-pv-subchips-lbl">${isEnNow ? 'Subsections:' : 'Các mục con:'}</span>
-                  ${subs.slice(0, 6).map((ss, idx) => `
-                    <button type="button" class="sr-pv-chip" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="sec-${si}-${idx}">
-                      <b>${esc(ss.num)}</b> ${esc(L(ss.title, ss.titleEn))}
-                    </button>
-                  `).join('')}
-                </div>`;
-            }
-            previewHtml = `
-              <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}">
-                ${s.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(s.num)}</span><span>${renderTitleText(L(s.title, s.titleEn))}</span></h2>`}
-                ${mainPart.html}
-                ${subHtml}
-              </section>`;
-          }
-        }
-
-        if (!previewHtml && secs.length) {
-          const introBlocks = [];
-          for (const s of secs) {
-            if (s.blocks && s.blocks.length) {
-              introBlocks.push(...s.blocks);
-              if (introBlocks.length >= 3) break;
-            }
-          }
-          const summaryText = L(lesson.summary || '', lesson.summaryEn || '');
-          const mainPart = extractExcerptBlocks(introBlocks, 3, 700);
-          previewHtml = `
-            <section class="sec-block sr-pv-sec">
-              ${summaryText ? `<p class="sr-pv-lead">${renderRichText(summaryText)}</p>` : ''}
-              ${mainPart.html}
-            </section>`;
-          const nonZeroSecs = secs.map((s, idx) => ({ s, idx })).filter(({ s }) => !s.num.endsWith('.0'));
-          if (nonZeroSecs.length) {
-            subLinksHtml = `
-              <div class="sr-pv-subchips">
-                <span class="sr-pv-subchips-lbl">${isEnNow ? 'Sections in this lesson:' : 'Nội dung chính trong bài:'}</span>
-                ${nonZeroSecs.slice(0, 6).map(({ s, idx }) => `
-                  <button type="button" class="sr-pv-chip" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="sec-${idx}">
-                    <b>${esc(s.num)}</b> ${esc(L(s.title, s.titleEn))}
-                  </button>
-                `).join('')}
-              </div>`;
-          }
-        }
-
-        rightPane.innerHTML = `
-          <div class="sr-pv-wrap sr-pv-summary-card">
-            <div class="sr-pv-bar">
-              <button type="button" class="btn btn-ghost btn-sm" id="btnSrBackClass">← ${isEnNow ? 'Knowledge summary' : 'Phân loại kiến thức'}</button>
-              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View details →' : 'Xem chi tiết →'}</a>
-            </div>
-            <div class="sr-pv-head">
-              ${partObj.title ? `<span class="sr-pv-crumb">${esc(partObj.code ? `${partObj.code} · ` : '')}${esc(L(partObj.title, partObj.titleEn))}</span>` : ''}
-              <h2 class="sr-pv-title">${esc(lesson.num)} ${esc(L(lesson.title, lesson.titleEn))}</h2>
-              ${previewLabel ? `<div class="sr-pv-tag">${isEnNow ? 'Summary of:' : 'Tóm tắt mục:'} <strong>${esc(previewLabel)}</strong></div>` : ''}
-            </div>
-            <div class="sr-pv-body lesson-article sr-pv-excerpt">${previewHtml}</div>
-            ${subLinksHtml}
-            <div class="sr-pv-footer">
-              <span class="sr-pv-hint">${isEnNow ? 'Opening excerpt of the selected topic.' : 'Đoạn tóm tắt nội dung mục đang chọn.'}</span>
-              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết bài học →'}</a>
-            </div>
-          </div>`;
-
-        bindPreviewButtons(rightPane);
-
-        document.getElementById('btnSrBackClass')?.addEventListener('click', () => {
-          rightPane.innerHTML = defaultRightSaved;
-          if (folderTree) folderTree.querySelectorAll('.ft-link.is-active').forEach(el => el.classList.remove('is-active'));
-          bindPreviewButtons(rightPane);
-        });
-
-        const topY = rightPane.getBoundingClientRect().top + window.scrollY - 78;
-        if (Math.abs(window.scrollY - topY) > 40) {
-          window.scrollTo({ top: Math.max(0, topY), behavior: 'smooth' });
-        }
-      };
-
-      if (window.MLFullManifest && window.MLFullManifest[lesson.id] && !lesson._fullMerged) {
-        rightPane.innerHTML = `<div class="ml-panel" style="text-align:center;padding:36px 20px;color:var(--muted)">Đang tải nội dung bài học...</div>`;
-        ensureFullLessonLoaded(lesson, paintLesson);
-      } else {
-        paintLesson();
-      }
-    };
-
+    // Navigate directly to the selected lesson / section when clicking any item in the folder tree
     const bindPreviewButtons = root => {
       if (!root) return;
       root.querySelectorAll('[data-sr-preview-lesson]').forEach(btn => {
         btn.addEventListener('click', () => {
-          openPreviewInRightPane(btn.dataset.srPreviewLesson, btn.dataset.srPreviewSec || '');
+          const lid = btn.dataset.srPreviewLesson;
+          const sec = btn.dataset.srPreviewSec || '';
+          if (!lid) return;
+          location.hash = `#/lesson/${lid}${sec ? `?sec=${encodeURIComponent(sec)}` : ''}`;
         });
       });
     };
