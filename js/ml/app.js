@@ -706,8 +706,8 @@
         const dist = Math.sqrt(i) * 14;
         const r = i % 11 === 0 ? 14.5 : (i % 4 === 0 ? 10.5 : (5.5 + (i % 5) * 1.3));
         nodes.push({
-          x: W * 0.48 + Math.cos(ang) * dist,
-          y: H * 0.47 + Math.sin(ang) * dist,
+          x: W * 0.5 + Math.cos(ang) * dist,
+          y: H * 0.5 + Math.sin(ang) * dist,
           vx: 0,
           vy: 0,
           r,
@@ -729,8 +729,8 @@
       const tick = () => {
         ctx.clearRect(0, 0, W, H);
         const scrollRatio = Math.min(1, Math.max(0, (window.scrollY || 0) / Math.max(300, window.innerHeight * 0.85)));
-        const targetX = W * (0.48 - scrollRatio * 0.14);
-        const targetY = H * 0.48;
+        const targetX = W * 0.5;
+        const targetY = H * 0.5;
 
         for (let i = 0; i < N; i++) {
           const a = nodes[i];
