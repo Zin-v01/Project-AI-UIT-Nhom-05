@@ -2224,3 +2224,114 @@ html[data-theme="dark"] .lm-tick-icon {
 html[data-theme="dark"] .lm-hub-prog-bar i {
   background: #22c55e;
 }
+
+/* Ẩn/hiện cây thư mục tìm kiếm và khung xem trước trích đoạn */
+.sr-split-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sr-tree-toggle-btn,
+.sr-tree-reopen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--lm-border-strong);
+  background: var(--lm-surface);
+  color: var(--lm-text-soft);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.sr-tree-toggle-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+.sr-tree-toggle-btn:hover,
+.sr-tree-reopen-btn:hover {
+  border-color: var(--lm-accent);
+  color: var(--lm-accent-text);
+  background: var(--lm-hover-bg);
+}
+.sr-tree-reopen-col {
+  display: none;
+}
+.sr-split-shell.tree-hidden {
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+}
+.sr-split-shell.tree-hidden .sr-split-left,
+.sr-split-shell.tree-hidden .sr-split-resizer {
+  display: none;
+}
+.sr-split-shell.tree-hidden .sr-tree-reopen-col {
+  display: block;
+  position: sticky;
+  top: 76px;
+}
+.sr-tree-reopen-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+.sr-reopen-lbl {
+  display: none;
+  font-size: 13px;
+  font-weight: 600;
+}
+@media (max-width: 960px) {
+  .sr-split-shell.tree-hidden {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sr-split-shell.tree-hidden .sr-tree-reopen-col {
+    position: static;
+  }
+  .sr-tree-reopen-btn {
+    width: auto;
+    height: auto;
+    padding: 7px 12px;
+  }
+  .sr-reopen-lbl {
+    display: inline;
+  }
+}
+.sr-pv-tag {
+  font-size: 12.5px;
+  color: var(--lm-muted);
+  margin: -8px 0 14px;
+}
+.sr-pv-tag strong {
+  color: var(--lm-accent-text);
+}
+.sr-pv-body.is-partial {
+  position: relative;
+  max-height: 460px;
+  overflow: hidden;
+}
+.sr-pv-body.is-partial::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 72px;
+  background: linear-gradient(to bottom, transparent, var(--lm-card));
+  pointer-events: none;
+}
+.sr-pv-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lm-border);
+}
+.sr-pv-hint {
+  font-size: 12.5px;
+  color: var(--lm-muted);
+}

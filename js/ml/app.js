@@ -2078,17 +2078,30 @@
             `;
 
             let savedTreeW = '';
+            let treeHidden = false;
             try {
               const w = parseInt(localStorage.getItem('ml_sr_tree_w') || '', 10);
               if (w >= 220 && w <= 760) savedTreeW = `--sr-left-w:${w}px`;
+              treeHidden = localStorage.getItem('ml_sr_tree_hidden') === '1';
             } catch {}
 
             return `
-              <div class="sr-split-shell" id="srSplitShell" style="${savedTreeW}">
+              <div class="sr-split-shell${treeHidden ? ' tree-hidden' : ''}" id="srSplitShell" style="${savedTreeW}">
+                <div class="sr-tree-reopen-col">
+                  <button type="button" class="sr-tree-reopen-btn" id="btnSrShowTree" title="Hiện cây thư mục bài học" aria-label="Hiện cây thư mục bài học">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    <span class="sr-reopen-lbl">Hiện cây thư mục</span>
+                  </button>
+                </div>
                 <aside class="sr-split-left">
                   <div class="sr-split-head">
                     <strong>Cây thư mục bài học</strong>
-                    <span>${res.lessons.length} mục</span>
+                    <div class="sr-split-head-right">
+                      <span>${res.lessons.length} mục</span>
+                      <button type="button" class="sr-tree-toggle-btn" id="btnSrHideTree" title="Ẩn cây thư mục" aria-label="Ẩn cây thư mục">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="11 17 6 12 11 7"></polyline><polyline points="18 17 13 12 18 7"></polyline></svg>
+                      </button>
+                    </div>
                   </div>
                   <div class="ft-box sr-ft-pane" id="srFolderTree">
                     ${res.lessons.length
@@ -2128,29 +2141,97 @@
         const partObj = partById[lesson.part] || { code: '', title: '' };
         const fullHref = `#/lesson/${lesson.id}${targetSec ? `?sec=${encodeURIComponent(targetSec)}` : ''}`;
 
-        const secsHtml = secs.map((s, si) => `
-          <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}">
-            ${s.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(s.num)}</span><span>${renderTitleText(L(s.title, s.titleEn))}</span></h2>`}
-            ${renderBlocks(s.blocks)}
-            ${(s.subsections || []).map((ss, ssi) => `
-              <div class="subsec-block sr-pv-subsec" id="sr-pv-sec-${si}-${ssi}">
+        const MAX_PREVIEW_BLOCKS = 4;
+        const renderPartialBlocks = (blocks, limit = MAX_PREVIEW_BLOCKS) => {
+          const list = Array.isArray(blocks) ? blocks : [];
+          return {
+            html: renderBlocks(list.slice(0, limit)),
+            truncated: list.length > limit
+          };
+        };
+
+        let previewHtml = '';
+        let previewLabel = '';
+        let hasMore = false;
+        const secMatch = String(targetSec || '').match(/^sec-(\d+)(?:-(\d+))?$/);
+
+        if (secMatch) {
+          const si = parseInt(secMatch[1], 10);
+          const ssi = secMatch[2] !== undefined ? parseInt(secMatch[2], 10) : -1;
+          const s = secs[si];
+          if (s && ssi >= 0 && s.subsections && s.subsections[ssi]) {
+            const ss = s.subsections[ssi];
+            previewLabel = `${ss.num} ${L(ss.title, ss.titleEn)}`.trim();
+            const part = renderPartialBlocks(ss.blocks, MAX_PREVIEW_BLOCKS);
+            hasMore = part.truncated || secs.length > 1 || (s.subsections.length > 1);
+            previewHtml = `
+              <section class="sec-block sr-pv-sec sr-pv-highlight" id="sr-pv-sec-${si}-${ssi}">
                 <h3><span class="sec-num">${esc(ss.num)}</span><span>${renderTitleText(L(ss.title, ss.titleEn))}</span></h3>
-                ${renderBlocks(ss.blocks)}
-              </div>
-            `).join('')}
-          </section>`).join('');
+                ${part.html}
+              </section>`;
+          } else if (s) {
+            previewLabel = s.num.endsWith('.0') ? L(s.title, s.titleEn) : `${s.num} ${L(s.title, s.titleEn)}`.trim();
+            const mainPart = renderPartialBlocks(s.blocks, MAX_PREVIEW_BLOCKS);
+            let subHtml = '';
+            const subs = s.subsections || [];
+            if ((!s.blocks || s.blocks.length < 2) && subs.length) {
+              const firstSub = subs[0];
+              const subPart = renderPartialBlocks(firstSub.blocks, 2);
+              subHtml = `
+                <div class="subsec-block sr-pv-subsec">
+                  <h3><span class="sec-num">${esc(firstSub.num)}</span><span>${renderTitleText(L(firstSub.title, firstSub.titleEn))}</span></h3>
+                  ${subPart.html}
+                </div>`;
+              hasMore = true;
+            } else {
+              hasMore = mainPart.truncated || subs.length > 0 || secs.length > 1;
+            }
+            previewHtml = `
+              <section class="sec-block sr-pv-sec sr-pv-highlight" id="sr-pv-sec-${si}">
+                ${s.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(s.num)}</span><span>${renderTitleText(L(s.title, s.titleEn))}</span></h2>`}
+                ${mainPart.html}
+                ${subHtml}
+              </section>`;
+          }
+        }
+
+        if (!previewHtml && secs.length) {
+          const firstSec = secs.find(s => (s.blocks && s.blocks.length) || (s.subsections && s.subsections.length)) || secs[0];
+          const mainPart = renderPartialBlocks(firstSec.blocks, MAX_PREVIEW_BLOCKS);
+          let subHtml = '';
+          if ((!firstSec.blocks || !firstSec.blocks.length) && firstSec.subsections && firstSec.subsections.length) {
+            const firstSub = firstSec.subsections[0];
+            subHtml = `
+              <div class="subsec-block sr-pv-subsec">
+                <h3><span class="sec-num">${esc(firstSub.num)}</span><span>${renderTitleText(L(firstSub.title, firstSub.titleEn))}</span></h3>
+                ${renderPartialBlocks(firstSub.blocks, 3).html}
+              </div>`;
+          }
+          hasMore = true;
+          previewHtml = `
+            <section class="sec-block sr-pv-sec">
+              ${firstSec.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(firstSec.num)}</span><span>${renderTitleText(L(firstSec.title, firstSec.titleEn))}</span></h2>`}
+              ${mainPart.html}
+              ${subHtml}
+            </section>`;
+        }
 
         rightPane.innerHTML = `
           <div class="sr-pv-wrap">
             <div class="sr-pv-bar">
-              <button type="button" class="btn btn-ghost btn-sm" id="btnSrBackClass">← Phân loại kiến thức</button>
-              <a class="btn btn-primary btn-sm" href="${fullHref}">Mở toàn trang ↗</a>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnSrBackClass">← ${isEnNow ? 'Knowledge summary' : 'Phân loại kiến thức'}</button>
+              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết →'}</a>
             </div>
             <div class="sr-pv-head">
               ${partObj.title ? `<span class="sr-pv-crumb">${esc(partObj.code ? `${partObj.code} · ` : '')}${esc(L(partObj.title, partObj.titleEn))}</span>` : ''}
               <h2 class="sr-pv-title">${esc(lesson.num)} ${esc(L(lesson.title, lesson.titleEn))}</h2>
+              ${previewLabel ? `<div class="sr-pv-tag">${isEnNow ? 'Previewing section:' : 'Xem trước mục:'} <strong>${esc(previewLabel)}</strong></div>` : ''}
             </div>
-            <div class="sr-pv-body lesson-article">${secsHtml}</div>
+            <div class="sr-pv-body lesson-article${hasMore ? ' is-partial' : ''}">${previewHtml}</div>
+            <div class="sr-pv-footer">
+              <span class="sr-pv-hint">${isEnNow ? 'Showing a concise preview of this section.' : 'Đang hiển thị trích đoạn nội dung của mục đã chọn.'}</span>
+              <a class="btn btn-primary btn-sm" href="${fullHref}">${isEnNow ? 'View full lesson →' : 'Xem chi tiết toàn bài học →'}</a>
+            </div>
           </div>`;
 
         window.MLJupyter?.mountNotebook(rightPane);
@@ -2163,15 +2244,7 @@
           bindPreviewButtons(rightPane);
         });
 
-        if (targetSec) {
-          const pvTarget = rightPane.querySelector(`#sr-pv-${targetSec}`);
-          if (pvTarget) {
-            pvTarget.classList.add('sr-pv-highlight');
-            pvTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        } else {
-          rightPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        rightPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       };
 
       if (window.MLFullManifest && window.MLFullManifest[lesson.id] && !lesson._fullMerged) {
@@ -2192,9 +2265,18 @@
     };
     bindPreviewButtons(app);
 
-    // Draggable splitter to resize the left Folder Tree pane
+    // Toggle hide/show left Folder Tree pane
     const splitShell = document.getElementById('srSplitShell');
     const resizer = document.getElementById('srSplitResizer');
+    document.getElementById('btnSrHideTree')?.addEventListener('click', () => {
+      splitShell?.classList.add('tree-hidden');
+      try { localStorage.setItem('ml_sr_tree_hidden', '1'); } catch {}
+    });
+    document.getElementById('btnSrShowTree')?.addEventListener('click', () => {
+      splitShell?.classList.remove('tree-hidden');
+      try { localStorage.removeItem('ml_sr_tree_hidden'); } catch {}
+    });
+    // Draggable splitter to resize the left Folder Tree pane
     if (splitShell && resizer) {
       let dragging = false;
       const setWidth = clientX => {
