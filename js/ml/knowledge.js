@@ -17,34 +17,107 @@
     .replace(/\s+/g, ' ')
     .trim();
 
+  /* Mở rộng từ viết tắt <-> tên đầy đủ (ưu tiên tương đương từ khóa gốc) */
+  const ABBREV_FULL = {
+    'cnn': ['convolutional neural network', 'mang tich chap'],
+    'rnn': ['recurrent neural network', 'mang hoi quy'],
+    'lstm': ['long short-term memory', 'long short term memory', 'bo nho dai ngan'],
+    'gru': ['gated recurrent unit'],
+    'mlp': ['multilayer perceptron', 'multi-layer perceptron', 'mang no-ron da tang'],
+    'nn': ['neural network', 'mang no-ron'],
+    'dl': ['deep learning', 'hoc sau'],
+    'ml': ['machine learning', 'may hoc', 'hoc may'],
+    'ai': ['artificial intelligence', 'tri tue nhan tao'],
+    'svm': ['support vector machine', 'may vector ho tro'],
+    'knn': ['k-nearest neighbors', 'k nearest neighbors', 'k lang gieng gan nhat'],
+    'pca': ['principal component analysis', 'phan tich thanh phan chinh'],
+    'svd': ['singular value decomposition', 'phan tich gia tri ky di'],
+    'gan': ['generative adversarial network', 'mang sinh doi khang'],
+    'vae': ['variational autoencoder', 'tu ma hoa bien phan'],
+    'ae': ['autoencoder', 'tu ma hoa'],
+    'nlp': ['natural language processing', 'xu ly ngon ngu tu nhien'],
+    'llm': ['large language model', 'mo hinh ngon ngu lon'],
+    'rag': ['retrieval-augmented generation', 'retrieval augmented generation', 'tao sinh tang cuong truy xuat'],
+    'lora': ['low-rank adaptation', 'low rank adaptation'],
+    'bpe': ['byte pair encoding', 'ma hoa cap byte'],
+    'gd': ['gradient descent', 'ha gradient'],
+    'sgd': ['stochastic gradient descent', 'ha gradient ngau nhien'],
+    'bn': ['batch normalization', 'chuan hoa theo lo'],
+    'ln': ['layer normalization', 'chuan hoa lop'],
+    'moe': ['mixture of experts', 'hon hop chuyen gia'],
+    'rlhf': ['reinforcement learning from human feedback'],
+    'hnsw': ['hierarchical navigable small world'],
+    'mle': ['maximum likelihood estimation', 'uoc luong hop ly cuc dai'],
+    'map': ['maximum a posteriori'],
+    'kl': ['kl divergence', 'kullback-leibler', 'phan ky kl'],
+    'mse': ['mean squared error', 'sai so binh phuong trung binh'],
+    'mae': ['mean absolute error', 'sai so tuyet doi trung binh'],
+    'ce': ['cross-entropy', 'cross entropy'],
+    'bce': ['binary cross-entropy', 'binary cross entropy'],
+    'roc': ['receiver operating characteristic'],
+    'auc': ['area under the curve'],
+    'iou': ['intersection over union'],
+    'nms': ['non-maximum suppression', 'non maximum suppression'],
+    'ner': ['named entity recognition', 'nhan dien thuc the'],
+    'cv': ['computer vision', 'cross-validation', 'cross validation', 'thi giac may tinh'],
+    'gbdt': ['gradient boosting', 'gradient boosted decision trees'],
+    'rf': ['random forest', 'rung ngau nhien'],
+    'mha': ['multi-head attention', 'multi head attention'],
+    'ffn': ['feed-forward network', 'feed forward network'],
+    'pe': ['positional encoding', 'ma hoa vi tri'],
+    'rcnn': ['r-cnn', 'faster r-cnn', 'fast r-cnn'],
+    'vit': ['vision transformer'],
+    'bert': ['bidirectional encoder representations from transformers'],
+    'gpt': ['generative pre-trained transformer', 'decoder-only']
+  };
+
   /* Mở rộng từ đồng nghĩa Việt <-> Anh và thuật ngữ viết tắt */
   const SYNONYMS = {
     'deep learning': ['hoc sau', 'dl', 'neural network', 'cnn', 'rnn', 'lstm', 'gan', 'backpropagation'],
+    'dl': ['deep learning', 'hoc sau', 'neural network'],
     'hoc sau': ['deep learning', 'dl', 'neural network'],
-    'machine learning': ['may hoc', 'ml', 'supervised', 'unsupervised', 'regression', 'classification'],
+    'machine learning': ['may hoc', 'hoc may', 'ml', 'supervised', 'unsupervised', 'regression', 'classification'],
+    'ml': ['machine learning', 'may hoc', 'hoc may'],
     'may hoc': ['machine learning', 'ml'],
-    'cnn': ['convolutional neural network', 'mang tich chap', 'convolution', 'pooling', 'vgg', 'mnist', 'xu ly anh'],
-    'rnn': ['recurrent neural network', 'mang hoi quy', 'chuoi', 'sequence', 'bptt', 'lstm'],
-    'lstm': ['long short term memory', 'rnn', 'vanishing gradient', 'cell state', 'forget gate'],
-    'transformer': ['attention', 'seq2seq', 'self-attention', 'query key value', 'encoder decoder', 'nlp', 'rnn'],
-    'attention': ['transformer', 'seq2seq', 'query key value', 'chu y'],
+    'cnn': ['convolutional neural network', 'mang tich chap', 'convolution', 'pooling', 'lenet', 'vgg', 'resnet', 'mnist', 'xu ly anh'],
+    'rnn': ['recurrent neural network', 'mang hoi quy', 'chuoi', 'sequence', 'bptt', 'lstm', 'gru'],
+    'lstm': ['long short term memory', 'long short-term memory', 'rnn', 'vanishing gradient', 'cell state', 'forget gate'],
+    'gru': ['gated recurrent unit', 'rnn', 'lstm'],
+    'mlp': ['multilayer perceptron', 'neural network', 'mang no-ron', 'hidden layer'],
+    'transformer': ['attention', 'seq2seq', 'self-attention', 'query key value', 'encoder decoder', 'nlp', 'llm'],
+    'attention': ['transformer', 'seq2seq', 'query key value', 'self-attention', 'chu y'],
     'linear regression': ['hoi quy tuyen tinh', 'mse', 'mae', 'gradient descent', 'normal equation'],
     'logistic regression': ['hoi quy logistic', 'phan loai nhi phan', 'sigmoid', 'binary cross entropy', 'chain rule'],
     'sigmoid': ['logistic regression', 'activation', 'ham kich hoat', 'vanishing gradient'],
-    'gradient descent': ['toi uu', 'dao ham', 'learning rate', 'mini-batch', 'sgd'],
+    'gradient descent': ['gd', 'toi uu', 'dao ham', 'learning rate', 'mini-batch', 'sgd'],
+    'gd': ['gradient descent', 'ha gradient', 'sgd', 'toi uu'],
+    'sgd': ['stochastic gradient descent', 'gradient descent', 'mini-batch'],
     'backpropagation': ['lan truyen nguoc', 'chain rule', 'neural network', 'gradient'],
     'neural network': ['mang no-ron', 'nn', 'mlp', 'feedforward', 'xor', 'hidden layer', 'backpropagation'],
+    'nn': ['neural network', 'mang no-ron', 'mlp'],
     'overfitting': ['qua khop', 'high variance', 'dropout', 'regularization', 'data augmentation', 'bias variance'],
     'underfitting': ['chua khop', 'high bias', 'bias variance'],
-    'svm': ['support vector machine', 'margin', 'kernel', 'hinge loss'],
+    'svm': ['support vector machine', 'may vector ho tro', 'margin', 'kernel', 'hinge loss'],
+    'knn': ['k-nearest neighbors', 'k nearest neighbors', 'k lang gieng gan nhat'],
     'kmeans': ['k-means', 'clustering', 'gom cum', 'unsupervised'],
     'k-means': ['kmeans', 'clustering', 'gom cum', 'unsupervised'],
-    'pca': ['giam chieu', 'dimensionality reduction', 'unsupervised', 'covariance'],
-    'gan': ['generative adversarial network', 'dcgan', 'cgan', 'generator', 'discriminator'],
+    'pca': ['principal component analysis', 'giam chieu', 'dimensionality reduction', 'unsupervised', 'covariance'],
+    'svd': ['singular value decomposition', 'phan tich gia tri ky di', 'pca'],
+    'gan': ['generative adversarial network', 'mang sinh doi khang', 'dcgan', 'cgan', 'generator', 'discriminator'],
+    'vae': ['variational autoencoder', 'autoencoder', 'kl divergence'],
+    'nlp': ['natural language processing', 'xu ly ngon ngu', 'word2vec', 'tokenization', 'bert', 'transformer'],
+    'llm': ['large language model', 'mo hinh ngon ngu lon', 'transformer', 'gpt', 'kv cache', 'rag', 'lora'],
+    'rag': ['retrieval-augmented generation', 'retrieval augmented generation', 'vector search', 'embeddings'],
+    'lora': ['low-rank adaptation', 'fine-tuning', 'peft'],
+    'bpe': ['byte pair encoding', 'tokenization'],
+    'bn': ['batch normalization', 'chuan hoa'],
+    'ln': ['layer normalization', 'chuan hoa'],
+    'moe': ['mixture of experts', 'router'],
     'yolo': ['object detection', 'faster r-cnn', 'bien so xe', 'bounding box'],
+    'rcnn': ['r-cnn', 'faster r-cnn', 'fast r-cnn', 'object detection'],
     'unet': ['u-net', 'image segmentation', 'phan vung anh'],
     'u-net': ['unet', 'image segmentation', 'phan vung anh'],
-    'word2vec': ['word embedding', 'nlp', 'skip-gram', 'image captioning'],
+    'word2vec': ['word embedding', 'nlp', 'skip-gram', 'cbow'],
     'python': ['numpy', 'matplotlib', 'list', 'slicing', 'dictionary', 'colab', 'anaconda', 'pytorch', 'tensor'],
     'tensor': ['pytorch', 'ndarray', 'broadcasting', 'reshape', 'slicing', 'data manipulation', 'autograd'],
     'pytorch': ['tensor', 'autograd', 'd2l', 'broadcasting', 'torch', 'deep learning'],
@@ -483,6 +556,7 @@
         lessonEntries.push({
           kind: 'section',
           lessonId: l.id,
+          part: l.part,
           label: s.num,
           title: s.title,
           titleEn: s.titleEn || s.title,
@@ -494,6 +568,7 @@
           lessonEntries.push({
             kind: 'section',
             lessonId: l.id,
+            part: l.part,
             label: ss.num,
             title: ss.title,
             titleEn: ss.titleEn || ss.title,
@@ -507,17 +582,30 @@
 
     function expandQuery(rawQ) {
       const q = norm(rawQ);
-      const terms = new Set([q]);
-      q.split(' ').filter(Boolean).forEach(t => terms.add(t));
+      if (!q) return { q: '', tokens: [], terms: [], fullNames: [], expansions: [] };
+      const tokens = q.split(' ').filter(Boolean);
+      const terms = new Set([q, ...tokens]);
+      const fullNames = [];
       const expansions = [];
+      const checkKeys = new Set([q, ...tokens]);
+      checkKeys.forEach(k => {
+        if (ABBREV_FULL[k]) {
+          ABBREV_FULL[k].forEach(fn => {
+            const nf = norm(fn);
+            if (!fullNames.includes(nf)) fullNames.push(nf);
+            if (!terms.has(nf)) { terms.add(nf); expansions.push(fn); }
+          });
+        }
+      });
       for (const [key, list] of Object.entries(SYNONYMS)) {
-        if (q.includes(key) || key.includes(q) && q.length >= 3) {
+        if (q === key || (q.length >= 3 && (q.includes(key) || key.includes(q)))) {
           list.forEach(syn => {
-            if (!terms.has(syn)) { terms.add(syn); expansions.push(syn); }
+            const ns = norm(syn);
+            if (!terms.has(ns)) { terms.add(ns); expansions.push(syn); }
           });
         }
       }
-      return { q, tokens: q.split(' ').filter(Boolean), terms: [...terms], expansions: expansions.slice(0, 8) };
+      return { q, tokens, terms: [...terms], fullNames, expansions: expansions.slice(0, 10) };
     }
 
     function detectIntent(q) {
@@ -555,6 +643,10 @@
       let sc = 0;
       if (titleNorm.includes(qInfo.q)) sc += 24;
       if (haystack.includes(qInfo.q)) sc += 12;
+      for (const fn of (qInfo.fullNames || [])) {
+        if (titleNorm.includes(fn)) sc += 22;
+        else if (haystack.includes(fn)) sc += 11;
+      }
       for (const tk of qInfo.tokens) {
         if (tk.length < 2) continue;
         if (titleNorm.includes(tk)) sc += 7;
@@ -563,29 +655,38 @@
         else if (fuzzyWordMatch(tk, haystack)) sc += 2;
       }
       for (const ex of qInfo.expansions) {
-        if (titleNorm.includes(ex)) sc += 5;
-        else if (haystack.includes(ex)) sc += 2;
+        const nex = norm(ex);
+        if (titleNorm.includes(nex)) sc += 6;
+        else if (haystack.includes(nex)) sc += 2;
       }
       return sc;
     }
 
     function search(rawQuery) {
       const qInfo = expandQuery(rawQuery);
-      if (!qInfo.q) return { query: rawQuery, intent: '', expansions: [], lessons: [], concepts: [], properties: [], exercises: [], relatedTopics: [], matchedTopics: [] };
+      if (!qInfo.q) return { query: rawQuery, intent: '', fullNames: [], expansions: [], lessons: [], concepts: [], properties: [], exercises: [], relatedTopics: [], matchedTopics: [] };
 
       const intent = detectIntent(qInfo.q);
 
-      // 1. Tra cứu theo nội dung bài học
+      // 1. Tra cứu theo nội dung bài học (ưu tiên khớp Tiêu đề & tên đầy đủ viết tắt trước, sau đó đến Nội dung)
       const matchedLessons = [];
       const seenHref = new Set();
       for (const e of lessonEntries) {
-        const sc = scoreText(e.haystack, norm(`${e.title} ${e.titleEn || ''}`), qInfo);
+        const tNorm = norm(`${e.title} ${e.titleEn || ''}`);
+        const sc = scoreText(e.haystack, tNorm, qInfo);
         if (sc >= 4 && !seenHref.has(e.href)) {
           seenHref.add(e.href);
-          matchedLessons.push({ ...e, score: sc });
+          const isTitleMatch = tNorm.includes(qInfo.q) ||
+            (qInfo.fullNames || []).some(fn => tNorm.includes(fn)) ||
+            (qInfo.tokens.length > 0 && qInfo.tokens.every(tk => tk.length < 2 || tNorm.includes(tk))) ||
+            qInfo.tokens.some(tk => tk.length >= 3 && (tNorm.includes(tk) || fuzzyWordMatch(tk, tNorm)));
+          matchedLessons.push({ ...e, score: sc, matchTier: isTitleMatch ? 'title' : 'content' });
         }
       }
-      matchedLessons.sort((a, b) => b.score - a.score);
+      matchedLessons.sort((a, b) => {
+        if (a.matchTier !== b.matchTier) return a.matchTier === 'title' ? -1 : 1;
+        return b.score - a.score;
+      });
 
       // 2. Tra cứu theo phân loại kiến thức (Khái niệm, Tính chất, Bài tập + Phương pháp giải)
       const concepts = [], properties = [], exercises = [];
@@ -623,8 +724,9 @@
       return {
         query: rawQuery,
         intent,
+        fullNames: qInfo.fullNames || [],
         expansions: qInfo.expansions,
-        lessons: matchedLessons.slice(0, 14),
+        lessons: matchedLessons.slice(0, 48),
         concepts: concepts.slice(0, 8),
         properties: properties.slice(0, 8),
         exercises: exercises.slice(0, 8),

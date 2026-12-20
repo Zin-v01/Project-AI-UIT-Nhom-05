@@ -126,7 +126,7 @@
     const isIdle = step < 0;
     const progress = isIdle ? 0 : (total > 1 ? (step + 1) / total : 1);
     const ln = String(lineText || '');
-    const pillText = isIdle ? 'Trạng thái ban đầu · Bấm ▶ để chạy từng bước' : (desc || `Bước ${step + 1} / ${total}`);
+    const pillText = isIdle ? 'Trạng thái ban đầu · Bấm › hoặc chọn bước bên trên' : (desc || `Bước ${step + 1} / ${total}`);
 
     // 1. ARRAY / LIST / SLICING
     if (kind === 'array') {

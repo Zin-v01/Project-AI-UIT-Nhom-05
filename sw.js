@@ -1,7 +1,7 @@
 /* =========================================================================
  * ML STUDY – SERVICE WORKER (PWA OFFLINE CACHE · STALE-WHILE-REVALIDATE)
  * ========================================================================= */
-const CACHE_NAME = 'ml-study-v20261214c';
+const CACHE_NAME = 'ml-study-v20261220e';
 const CORE_ASSETS = [
   './',
   './index.html',

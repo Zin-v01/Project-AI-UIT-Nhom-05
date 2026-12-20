@@ -1,7 +1,7 @@
 /* =========================================================================
- * LENSA ML ENGINES – HỆ THỐNG MÔ PHỎNG TRỰC QUAN 6 BƯỚC & 4 TRÒ CHƠI TƯƠNG TÁC
- * Phong cách đồ họa tối giản sắc nét kiểu Lensa ML (#020617 / #0f172a / #4f46e5)
- * + Chuyển động mượt mà, công thức màu trực tiếp và điều khiển tương tác thời gian thực
+ * INTERACTIVE SIMULATION ENGINES – 6-STEP VISUAL STAGES & 4 GAMES
+ * Minimal high-contrast visual style (#020617 / #0f172a / #4f46e5)
+ * + Smooth animations, live KaTeX formulas, and real-time interactive controls
  * ========================================================================= */
 (function () {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -113,13 +113,21 @@
       {
         title: L('Một nơ-ron vẽ một đường thẳng', 'One Neuron Draws a Line'),
         sub: L('Vì sao một ranh giới tuyến tính duy nhất không bao bọc nổi cụm ở giữa', 'Why a single linear boundary cannot enclose an interior cluster'),
-        caption: L('Kéo thanh góc xoay và độ lệch bias: đường thẳng luôn để sót một bên chó.', 'Drag angle & bias: a single straight line can never separate dogs on both sides of cats.'),
+        caption: L('Kéo thanh góc xoay và độ lệch bias: đường thẳng luôn để sót một bên chó.', 'Drag angle and bias: a single straight line can never separate dogs on both sides of cats.'),
         prose: L(
           'Một nơ-ron tính tổng có trọng số z = w₁x₁ + w₂x₂ + b rồi đi qua hàm Sigmoid. Đường z = 0 chia mặt phẳng thành đúng hai nửa, nên không thể tách cụm mèo bị kẹp giữa hai nhóm chó.',
           'A single neuron computes z = w₁x₁ + w₂x₂ + b and passes it through sigmoid. Because z = 0 is a straight line, it always misclassifies dogs on the opposite flank.'
         ),
         render(el) {
           let angle = -25, bias = 0.2;
+          el.innerHTML = `<div class="lm-slot-top"></div>
+            <div class="lm-sliders">
+              <label><span>${L('Góc đường biên', 'Boundary angle')}</span><input type="range" id="nn2A" min="-180" max="180" value="${angle}"><b id="nn2Av">${angle}°</b></label>
+              <label><span>Bias (b)</span><input type="range" id="nn2B" min="-2.5" max="2.5" step="0.1" value="${bias}"><b id="nn2Bv">${bias.toFixed(1)}</b></label>
+            </div>
+            <div class="lm-slot-bot"></div>`;
+          const topEl = el.querySelector('.lm-slot-top'), botEl = el.querySelector('.lm-slot-bot');
+          const avEl = el.querySelector('#nn2Av'), bvEl = el.querySelector('#nn2Bv');
           const renderView = () => {
             const rad = angle * Math.PI / 180;
             const w1 = Math.cos(rad) * 3.2, w2 = Math.sin(rad) * 3.2;
@@ -128,7 +136,6 @@
               const p = sig(w1 * normW(w) + w2 * normS(s) + bias);
               if ((p >= 0.5 ? 1 : 0) === c) ok++;
             });
-            // Draw heat grid 24x14
             let cells = '';
             const gw = 390 / 24, gh = 204 / 14;
             for (let i = 0; i < 24; i++) for (let j = 0; j < 14; j++) {
@@ -138,26 +145,23 @@
               const col = p >= 0.5 ? `rgba(251,191,36,${(0.08 + (p - 0.5) * 0.42).toFixed(2)})` : `rgba(56,189,248,${(0.08 + (0.5 - p) * 0.42).toFixed(2)})`;
               cells += `<rect x="${(58 + i * gw).toFixed(1)}" y="${(24 + j * gh).toFixed(1)}" width="${(gw + 0.6).toFixed(1)}" height="${(gh + 0.6).toFixed(1)}" fill="${col}"/>`;
             }
-            el.innerHTML = `
-              <svg class="lm-svg" viewBox="0 0 490 250">
-                <rect x="58" y="24" width="390" height="204" fill="#0b1222" stroke="#1e293b" rx="6"/>
-                ${cells}
-                ${ANIMALS.map(([w, s, c]) => c
-                  ? `<circle cx="${toX(w).toFixed(1)}" cy="${toY(s).toFixed(1)}" r="4.6" fill="#fbbf24" stroke="#020617" stroke-width="1.2"/>`
-                  : `<rect x="${(toX(w) - 4.2).toFixed(1)}" y="${(toY(s) - 4.2).toFixed(1)}" width="8.4" height="8.4" rx="1.4" fill="#38bdf8" stroke="#020617" stroke-width="1.2"/>`
-                ).join('')}
-              </svg>
-              <div class="lm-sliders">
-                <label><span>${L('Góc đường biên', 'Boundary angle')}</span><input type="range" id="nn2A" min="-180" max="180" value="${angle}"><b>${angle}°</b></label>
-                <label><span>Bias (b)</span><input type="range" id="nn2B" min="-2.5" max="2.5" step="0.1" value="${bias}"><b>${bias.toFixed(1)}</b></label>
-              </div>
-              ${kpiHtml([
-                { lbl: L('Độ chính xác', 'Accuracy'), val: `${ok}/${ANIMALS.length} (${Math.round(ok / ANIMALS.length * 100)}%)`, color: ok >= 24 ? '#4ade80' : '#fbbf24' },
-                { lbl: L('Trọng số (w₁, w₂)', 'Weights (w₁, w₂)'), val: `(${w1.toFixed(1)}, ${w2.toFixed(1)})`, color: '#a78bfa' }
-              ])}`;
-            el.querySelector('#nn2A').oninput = e => { angle = +e.target.value; renderView(); };
-            el.querySelector('#nn2B').oninput = e => { bias = +e.target.value; renderView(); };
+            avEl.textContent = `${angle}°`;
+            bvEl.textContent = bias.toFixed(1);
+            topEl.innerHTML = `<svg class="lm-svg" viewBox="0 0 490 250">
+              <rect x="58" y="24" width="390" height="204" fill="#0b1222" stroke="#1e293b" rx="6"/>
+              ${cells}
+              ${ANIMALS.map(([w, s, c]) => c
+                ? `<circle cx="${toX(w).toFixed(1)}" cy="${toY(s).toFixed(1)}" r="4.6" fill="#fbbf24" stroke="#020617" stroke-width="1.2"/>`
+                : `<rect x="${(toX(w) - 4.2).toFixed(1)}" y="${(toY(s) - 4.2).toFixed(1)}" width="8.4" height="8.4" rx="1.4" fill="#38bdf8" stroke="#020617" stroke-width="1.2"/>`
+              ).join('')}
+            </svg>`;
+            botEl.innerHTML = kpiHtml([
+              { lbl: L('Độ chính xác', 'Accuracy'), val: `${ok}/${ANIMALS.length} (${Math.round(ok / ANIMALS.length * 100)}%)`, color: ok >= 24 ? '#4ade80' : '#fbbf24' },
+              { lbl: L('Trọng số (w₁, w₂)', 'Weights (w₁, w₂)'), val: `(${w1.toFixed(1)}, ${w2.toFixed(1)})`, color: '#a78bfa' }
+            ]);
           };
+          el.querySelector('#nn2A').addEventListener('input', e => { angle = +e.target.value; renderView(); });
+          el.querySelector('#nn2B').addEventListener('input', e => { bias = +e.target.value; renderView(); });
           renderView();
         }
       },
@@ -224,6 +228,20 @@
         ),
         render(el) {
           let w = 4.5, s = 2.5, layer = 2;
+          el.innerHTML = `<div class="lm-slot-top"></div>
+            <div class="lm-pills">
+              <button type="button" class="lm-pill" data-ly="0">inputs</button>
+              <button type="button" class="lm-pill" data-ly="1">+ hidden layer</button>
+              <button type="button" class="lm-pill is-green" data-ly="2">+ output</button>
+            </div>
+            <div class="lm-slot-mid"></div>
+            <div class="lm-sliders">
+              <label><span>${L('Cân nặng', 'Body weight')}</span><input type="range" id="nn4W" min="1.2" max="35" step="0.1" value="${w}"><b id="nn4Wv">${w.toFixed(1)} kg</b></label>
+              <label><span>${L('Độ dài mõm', 'Snout length')}</span><input type="range" id="nn4S" min="0.8" max="11" step="0.1" value="${s}"><b id="nn4Sv">${s.toFixed(1)} cm</b></label>
+            </div>
+            <div class="lm-slot-bot"></div>`;
+          const topEl = el.querySelector('.lm-slot-top'), midEl = el.querySelector('.lm-slot-mid'), botEl = el.querySelector('.lm-slot-bot');
+          const wvEl = el.querySelector('#nn4Wv'), svEl = el.querySelector('#nn4Sv');
           const draw = () => {
             const x1 = normW(w), x2 = normS(s);
             const z1 = -12.29 * x1 + 1.29 * x2 + 4.07;
@@ -232,69 +250,67 @@
             const zOut = 15.7 * h1 - 16.3 * h2 - 7.4;
             const pCat = sig(zOut);
             const showH = layer >= 1, showO = layer >= 2;
-            el.innerHTML = `
-              <svg class="lm-svg" viewBox="0 0 490 198">
-                ${showH ? `
-                  <line x1="108" y1="62" x2="245" y2="62" stroke="#38bdf8" stroke-width="3.4" opacity="0.88"/>
-                  <text x="165" y="54" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-12.3</text>
-                  <line x1="108" y1="62" x2="245" y2="146" stroke="#38bdf8" stroke-width="2.6" opacity="0.85"/>
-                  <text x="155" y="92" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-8.5</text>
-                  <line x1="108" y1="146" x2="245" y2="62" stroke="#fbbf24" stroke-width="1.4" opacity="0.85"/>
-                  <text x="158" y="128" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">1.3</text>
-                  <line x1="108" y1="146" x2="245" y2="146" stroke="#fbbf24" stroke-width="3.0" opacity="0.88"/>
-                  <text x="168" y="140" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">10.1</text>
-                ` : ''}
-                ${showO ? `
-                  <line x1="275" y1="62" x2="395" y2="104" stroke="#fbbf24" stroke-width="3.6" opacity="0.9"/>
-                  <text x="335" y="72" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">15.7</text>
-                  <line x1="275" y1="146" x2="395" y2="104" stroke="#38bdf8" stroke-width="3.6" opacity="0.9"/>
-                  <text x="330" y="145" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-16.3</text>
-                ` : ''}
-                <g>
-                  <text x="84" y="28" text-anchor="middle" fill="#94a3b8" font-size="11">x₁ body</text>
-                  <circle cx="84" cy="62" r="24" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-                  <text x="84" y="66" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${x1.toFixed(2)}</text>
-                  <text x="84" y="114" text-anchor="middle" fill="#94a3b8" font-size="11">x₂ snout</text>
-                  <circle cx="84" cy="146" r="24" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
-                  <text x="84" y="150" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${x2.toFixed(2)}</text>
-                </g>
-                <g opacity="${showH ? 1 : 0.25}">
-                  <text x="260" y="28" text-anchor="middle" fill="#a78bfa" font-size="11">h₁</text>
-                  <circle cx="260" cy="62" r="24" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.2"/>
-                  <text x="260" y="66" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${h1.toFixed(2)}</text>
-                  <text x="260" y="114" text-anchor="middle" fill="#f472b6" font-size="11">h₂</text>
-                  <circle cx="260" cy="146" r="24" fill="#3b0764" stroke="#f472b6" stroke-width="2.2"/>
-                  <text x="260" y="150" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${h2.toFixed(2)}</text>
-                </g>
-                <g opacity="${showO ? 1 : 0.25}">
-                  <text x="414" y="70" text-anchor="middle" fill="#4ade80" font-size="11">P(cat)</text>
-                  <circle cx="414" cy="104" r="24" fill="#052e1c" stroke="#4ade80" stroke-width="2.4"/>
-                  <text x="414" y="108" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${pCat.toFixed(2)}</text>
-                </g>
-              </svg>
-              <div class="lm-pills">
-                <button type="button" class="lm-pill ${layer === 0 ? 'is-active' : ''}" data-ly="0">inputs</button>
-                <button type="button" class="lm-pill ${layer === 1 ? 'is-purple' : ''}" data-ly="1">+ hidden layer</button>
-                <button type="button" class="lm-pill ${layer === 2 ? 'is-green' : ''}" data-ly="2">+ output</button>
-              </div>
-              <div class="lm-formula-lines">
-                <div><span style="color:#a78bfa">h₁</span> = σ((-12.29)·(${x1.toFixed(2)}) + 1.29·(${x2.toFixed(2)}) + 4.07) = σ(${z1.toFixed(2)}) = <b>${h1.toFixed(2)}</b></div>
-                <div><span style="color:#f472b6">h₂</span> = σ((-8.51)·(${x1.toFixed(2)}) + 10.09·(${x2.toFixed(2)}) - 0.17) = σ(${z2.toFixed(2)}) = <b>${h2.toFixed(2)}</b></div>
-                <div><span style="color:#4ade80">P</span> = σ(15.7·${h1.toFixed(2)} + (-16.3)·${h2.toFixed(2)} - 7.4) = σ(${zOut.toFixed(2)}) = <b>${pCat.toFixed(3)}</b></div>
-              </div>
-              <div class="lm-sliders">
-                <label><span>${L('Cân nặng', 'Body weight')}</span><input type="range" id="nn4W" min="1.2" max="35" step="0.1" value="${w}"><b>${w.toFixed(1)} kg</b></label>
-                <label><span>${L('Độ dài mõm', 'Snout length')}</span><input type="range" id="nn4S" min="0.8" max="11" step="0.1" value="${s}"><b>${s.toFixed(1)} cm</b></label>
-              </div>
-              ${kpiHtml([
-                { lbl: 'h₁ · h₂', val: `${h1.toFixed(2)} · ${h2.toFixed(2)}`, color: '#a78bfa' },
-                { lbl: 'P(cat)', val: pCat.toFixed(3), color: pCat >= 0.5 ? '#fbbf24' : '#38bdf8' },
-                { lbl: L('Dự đoán', 'Verdict'), val: pCat >= 0.5 ? L('Mèo (cat)', 'cat') : L('Chó (dog)', 'dog'), color: pCat >= 0.5 ? '#fbbf24' : '#38bdf8' }
-              ])}`;
-            el.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { layer = +b.dataset.ly; draw(); });
-            el.querySelector('#nn4W').oninput = e => { w = +e.target.value; draw(); };
-            el.querySelector('#nn4S').oninput = e => { s = +e.target.value; draw(); };
+            el.querySelectorAll('[data-ly]').forEach(b => {
+              const lv = +b.dataset.ly;
+              b.classList.toggle('is-active', lv === 0 && layer === 0);
+              b.classList.toggle('is-purple', lv === 1 && layer === 1);
+              b.classList.toggle('is-green', lv === 2 && layer === 2);
+            });
+            wvEl.textContent = `${w.toFixed(1)} kg`;
+            svEl.textContent = `${s.toFixed(1)} cm`;
+            topEl.innerHTML = `<svg class="lm-svg" viewBox="0 0 490 198">
+              ${showH ? `
+                <line x1="108" y1="62" x2="245" y2="62" stroke="#38bdf8" stroke-width="3.4" opacity="0.88"/>
+                <text x="165" y="54" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-12.3</text>
+                <line x1="108" y1="62" x2="245" y2="146" stroke="#38bdf8" stroke-width="2.6" opacity="0.85"/>
+                <text x="155" y="92" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-8.5</text>
+                <line x1="108" y1="146" x2="245" y2="62" stroke="#fbbf24" stroke-width="1.4" opacity="0.85"/>
+                <text x="158" y="128" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">1.3</text>
+                <line x1="108" y1="146" x2="245" y2="146" stroke="#fbbf24" stroke-width="3.0" opacity="0.88"/>
+                <text x="168" y="140" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">10.1</text>
+              ` : ''}
+              ${showO ? `
+                <line x1="275" y1="62" x2="395" y2="104" stroke="#fbbf24" stroke-width="3.6" opacity="0.9"/>
+                <text x="335" y="72" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">15.7</text>
+                <line x1="275" y1="146" x2="395" y2="104" stroke="#38bdf8" stroke-width="3.6" opacity="0.9"/>
+                <text x="330" y="145" fill="#94a3b8" font-size="10.5" font-family="JetBrains Mono">-16.3</text>
+              ` : ''}
+              <g>
+                <text x="84" y="28" text-anchor="middle" fill="#94a3b8" font-size="11">x₁ body</text>
+                <circle cx="84" cy="62" r="24" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                <text x="84" y="66" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${x1.toFixed(2)}</text>
+                <text x="84" y="114" text-anchor="middle" fill="#94a3b8" font-size="11">x₂ snout</text>
+                <circle cx="84" cy="146" r="24" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                <text x="84" y="150" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${x2.toFixed(2)}</text>
+              </g>
+              <g opacity="${showH ? 1 : 0.25}">
+                <text x="260" y="28" text-anchor="middle" fill="#a78bfa" font-size="11">h₁</text>
+                <circle cx="260" cy="62" r="24" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2.2"/>
+                <text x="260" y="66" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${h1.toFixed(2)}</text>
+                <text x="260" y="114" text-anchor="middle" fill="#f472b6" font-size="11">h₂</text>
+                <circle cx="260" cy="146" r="24" fill="#3b0764" stroke="#f472b6" stroke-width="2.2"/>
+                <text x="260" y="150" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${h2.toFixed(2)}</text>
+              </g>
+              <g opacity="${showO ? 1 : 0.25}">
+                <text x="414" y="70" text-anchor="middle" fill="#4ade80" font-size="11">P(cat)</text>
+                <circle cx="414" cy="104" r="24" fill="#052e1c" stroke="#4ade80" stroke-width="2.4"/>
+                <text x="414" y="108" text-anchor="middle" fill="#f8fafc" font-size="12" font-family="JetBrains Mono">${pCat.toFixed(2)}</text>
+              </g>
+            </svg>`;
+            midEl.innerHTML = `<div class="lm-formula-lines">
+              <div><span style="color:#a78bfa">h₁</span> = σ((-12.29)·(${x1.toFixed(2)}) + 1.29·(${x2.toFixed(2)}) + 4.07) = σ(${z1.toFixed(2)}) = <b>${h1.toFixed(2)}</b></div>
+              <div><span style="color:#f472b6">h₂</span> = σ((-8.51)·(${x1.toFixed(2)}) + 10.09·(${x2.toFixed(2)}) - 0.17) = σ(${z2.toFixed(2)}) = <b>${h2.toFixed(2)}</b></div>
+              <div><span style="color:#4ade80">P</span> = σ(15.7·${h1.toFixed(2)} + (-16.3)·${h2.toFixed(2)} - 7.4) = σ(${zOut.toFixed(2)}) = <b>${pCat.toFixed(3)}</b></div>
+            </div>`;
+            botEl.innerHTML = kpiHtml([
+              { lbl: 'h₁ · h₂', val: `${h1.toFixed(2)} · ${h2.toFixed(2)}`, color: '#a78bfa' },
+              { lbl: 'P(cat)', val: pCat.toFixed(3), color: pCat >= 0.5 ? '#fbbf24' : '#38bdf8' },
+              { lbl: L('Dự đoán', 'Verdict'), val: pCat >= 0.5 ? L('Mèo (cat)', 'cat') : L('Chó (dog)', 'dog'), color: pCat >= 0.5 ? '#fbbf24' : '#38bdf8' }
+            ]);
           };
+          el.querySelectorAll('[data-ly]').forEach(b => b.onclick = () => { layer = +b.dataset.ly; draw(); });
+          el.querySelector('#nn4W').addEventListener('input', e => { w = +e.target.value; draw(); });
+          el.querySelector('#nn4S').addEventListener('input', e => { s = +e.target.value; draw(); });
           draw();
         }
       },
@@ -373,7 +389,7 @@
       {
         title: L('Cần bao nhiêu nơ-ron ẩn?', 'How Many Hidden Neurons?'),
         sub: L('So sánh độ rộng tầng ẩn (1–4 nơ-ron) và 5 hạt giống khởi tạo ngẫu nhiên', 'Width vs local minima across 5 random initializations'),
-        caption: L('Chọn số nơ-ron ẩn và seed: quá ít nơ-ron sẽ dưới khớp, đủ nơ-ron sẽ vượt qua cực tiểu cục bộ.', 'Pick hidden width & random seed: 1 neuron underfits; 2–4 neurons reliably enclose the cluster.'),
+        caption: L('Chọn số nơ-ron ẩn và seed: quá ít nơ-ron sẽ dưới khớp, đủ nơ-ron sẽ vượt qua cực tiểu cục bộ.', 'Pick hidden width and random seed: 1 neuron underfits; 2–4 neurons reliably enclose the cluster.'),
         prose: L(
           'Với 1 nơ-ron ẩn, mạng chỉ vẽ được 1 đường thẳng (dưới khớp). Với 2–4 nơ-ron ẩn, đa số lần khởi tạo ngẫu nhiên đều đạt 96–100% độ chính xác trên tập kiểm thử.',
           'With 1 hidden neuron, the network is stuck with a single line. With 2–4 hidden neurons, most random seeds converge to clean nonlinear boundaries.'
@@ -563,7 +579,7 @@
         }
       },
       {
-        title: L('Chuẩn hóa √d_k & Softmax', 'Attention Score & Softmax'),
+        title: L('Chuẩn hóa √d_k và Softmax', 'Attention Score and Softmax'),
         sub: L('Chia cho √d_k để tránh bão hòa Softmax, rồi chuyển thành phân phối xác suất tổng bằng 1', 'Scale by 1/√d_k and normalize into probabilities'),
         caption: L('Thay đổi kích thước chiều d_k để thấy tác dụng giữ ổn định phân phối xác suất.', 'Adjust d_k to see how scaling prevents Softmax from collapsing into a one-hot spike.'),
         prose: L(
@@ -573,31 +589,36 @@
         render(el) {
           let scaled = true, temp = 1.0;
           const raw = [1.8, 2.3, 1.4, 0.5, 1.6, 1.1];
+          el.innerHTML = `<div class="lm-pills">
+              <button type="button" class="lm-pill is-green" data-sc="1">${L('Có chia √d_k (chuẩn)', 'Scaled ÷ √d_k')}</button>
+              <button type="button" class="lm-pill" data-sc="0">${L('Không chia (bão hòa)', 'Unscaled (peaky)')}</button>
+            </div>
+            <div class="lm-slot-top"></div>
+            <div class="lm-sliders">
+              <label><span>Temperature T</span><input type="range" id="atT" min="0.4" max="2.5" step="0.1" value="${temp}"><b id="atTv">${temp.toFixed(1)}</b></label>
+            </div>`;
+          const topEl = el.querySelector('.lm-slot-top'), tvEl = el.querySelector('#atTv');
           const draw = () => {
             const denom = (scaled ? 2.0 : 0.65) * temp;
             const exps = raw.map(v => Math.exp(v / denom));
             const s = exps.reduce((a, b) => a + b, 0);
             const probs = exps.map(e => e / s);
-            el.innerHTML = `
-              <div class="lm-pills">
-                <button type="button" class="lm-pill ${scaled ? 'is-green' : ''}" data-sc="1">${L('Có chia √d_k (chuẩn)', 'Scaled ÷ √d_k')}</button>
-                <button type="button" class="lm-pill ${!scaled ? 'is-amber' : ''}" data-sc="0">${L('Không chia (bão hòa)', 'Unscaled (peaky)')}</button>
-              </div>
-              <svg class="lm-svg" viewBox="0 0 490 160">
-                ${probs.map((p, i) => {
-                  const x = 42 + i * 72, h = p * 108;
-                  return `
-                    <rect x="${x}" y="${(132 - h).toFixed(1)}" width="46" height="${h.toFixed(1)}" rx="5" fill="${p === Math.max(...probs) ? '#4ade80' : '#818cf8'}"/>
-                    <text x="${x + 23}" y="${(126 - h).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="JetBrains Mono">${(p * 100).toFixed(0)}%</text>
-                    <text x="${x + 23}" y="150" text-anchor="middle" fill="#94a3b8" font-size="11">${ATTN_TOKENS[i]}</text>`;
-                }).join('')}
-              </svg>
-              <div class="lm-sliders">
-                <label><span>Temperature T</span><input type="range" id="atT" min="0.4" max="2.5" step="0.1" value="${temp}"><b>${temp.toFixed(1)}</b></label>
-              </div>`;
-            el.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { scaled = b.dataset.sc === '1'; draw(); });
-            el.querySelector('#atT').oninput = e => { temp = +e.target.value; draw(); };
+            el.querySelectorAll('[data-sc]').forEach(b => {
+              b.classList.toggle('is-green', scaled && b.dataset.sc === '1');
+              b.classList.toggle('is-amber', !scaled && b.dataset.sc === '0');
+            });
+            tvEl.textContent = temp.toFixed(1);
+            topEl.innerHTML = `<svg class="lm-svg" viewBox="0 0 490 160">
+              ${probs.map((p, i) => {
+                const x = 42 + i * 72, h = p * 108;
+                return `<rect x="${x}" y="${(132 - h).toFixed(1)}" width="46" height="${h.toFixed(1)}" rx="5" fill="${p === Math.max(...probs) ? '#4ade80' : '#818cf8'}"/>
+                  <text x="${x + 23}" y="${(126 - h).toFixed(1)}" text-anchor="middle" fill="#f8fafc" font-size="10.5" font-family="JetBrains Mono">${(p * 100).toFixed(0)}%</text>
+                  <text x="${x + 23}" y="150" text-anchor="middle" fill="#94a3b8" font-size="11">${ATTN_TOKENS[i]}</text>`;
+              }).join('')}
+            </svg>`;
           };
+          el.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { scaled = b.dataset.sc === '1'; draw(); });
+          el.querySelector('#atT').addEventListener('input', e => { temp = +e.target.value; draw(); });
           draw();
         }
       },
@@ -728,16 +749,20 @@
         ),
         render(el) {
           let th = 0.4;
+          el.innerHTML = `<div class="lm-slot-top"></div>
+            <div class="lm-sliders"><label><span>${L('Độ dốc θ', 'Slope θ')}</span><input type="range" id="gd1T" min="0" max="3.2" step="0.05" value="${th}"><b id="gd1Tv">${th.toFixed(2)}</b></label></div>
+            <div class="lm-slot-bot"></div>`;
+          const topEl = el.querySelector('.lm-slot-top'), botEl = el.querySelector('.lm-slot-bot'), tvEl = el.querySelector('#gd1Tv');
           const draw = () => {
-            el.innerHTML = `${dualPlotSvg(th)}
-              <div class="lm-sliders"><label><span>${L('Độ dốc θ', 'Slope θ')}</span><input type="range" id="gd1T" min="0" max="3.2" step="0.05" value="${th}"><b>${th.toFixed(2)}</b></label></div>
-              ${kpiHtml([
-                { lbl: 'θ', val: th.toFixed(2), color: '#818cf8' },
-                { lbl: 'Loss L(θ)', val: lossOf(th).toFixed(3), color: '#fbbf24' },
-                { lbl: "Gradient L'(θ)", val: gradOf(th).toFixed(2), color: '#38bdf8' }
-              ])}`;
-            el.querySelector('#gd1T').oninput = e => { th = +e.target.value; draw(); };
+            tvEl.textContent = th.toFixed(2);
+            topEl.innerHTML = dualPlotSvg(th);
+            botEl.innerHTML = kpiHtml([
+              { lbl: 'θ', val: th.toFixed(2), color: '#818cf8' },
+              { lbl: 'Loss L(θ)', val: lossOf(th).toFixed(3), color: '#fbbf24' },
+              { lbl: "Gradient L'(θ)", val: gradOf(th).toFixed(2), color: '#38bdf8' }
+            ]);
           };
+          el.querySelector('#gd1T').addEventListener('input', e => { th = +e.target.value; draw(); });
           draw();
         }
       },
@@ -751,16 +776,20 @@
         ),
         render(el) {
           let th = 0.6;
+          el.innerHTML = `<div class="lm-slot-top"></div>
+            <div class="lm-sliders"><label><span>${L('Vị trí θ', 'Position θ')}</span><input type="range" id="gd2T" min="0.1" max="3.1" step="0.05" value="${th}"><b id="gd2Tv">${th.toFixed(2)}</b></label></div>
+            <div class="lm-slot-bot"></div>`;
+          const topEl = el.querySelector('.lm-slot-top'), botEl = el.querySelector('.lm-slot-bot'), tvEl = el.querySelector('#gd2Tv');
           const draw = () => {
             const g = gradOf(th);
-            el.innerHTML = `${dualPlotSvg(th)}
-              <div class="lm-sliders"><label><span>${L('Vị trí θ', 'Position θ')}</span><input type="range" id="gd2T" min="0.1" max="3.1" step="0.05" value="${th}"><b>${th.toFixed(2)}</b></label></div>
-              ${kpiHtml([
-                { lbl: "L'(θ)", val: g.toFixed(2), color: g < 0 ? '#4ade80' : '#f87171' },
-                { lbl: L('Hướng bước', 'Step direction'), val: g < 0 ? '→ (+Δθ)' : '← (−Δθ)', color: '#fbbf24' }
-              ])}`;
-            el.querySelector('#gd2T').oninput = e => { th = +e.target.value; draw(); };
+            tvEl.textContent = th.toFixed(2);
+            topEl.innerHTML = dualPlotSvg(th);
+            botEl.innerHTML = kpiHtml([
+              { lbl: "L'(θ)", val: g.toFixed(2), color: g < 0 ? '#4ade80' : '#f87171' },
+              { lbl: L('Hướng bước', 'Step direction'), val: g < 0 ? '→ (+Δθ)' : '← (−Δθ)', color: '#fbbf24' }
+            ]);
           };
+          el.querySelector('#gd2T').addEventListener('input', e => { th = +e.target.value; draw(); });
           draw();
         }
       },
@@ -775,25 +804,29 @@
         render(el) {
           let alpha = 0.18;
           const crit = 2 / L2nd;
+          el.innerHTML = `<div class="lm-slot-top"></div>
+            <div class="lm-zone-bar">
+              <span style="width:40%;background:#166534">safe</span>
+              <span style="width:25%;background:#854d0e">oscillate</span>
+              <span style="width:35%;background:#7f1d1d">diverge (&gt; ${crit.toFixed(2)})</span>
+            </div>
+            <div class="lm-sliders"><label><span>Learning rate α</span><input type="range" id="gd3A" min="0.02" max="0.52" step="0.01" value="${alpha}"><b id="gd3Av">${alpha.toFixed(2)}</b></label></div>
+            <div class="lm-slot-bot"></div>`;
+          const topEl = el.querySelector('.lm-slot-top'), botEl = el.querySelector('.lm-slot-bot'), avEl = el.querySelector('#gd3Av');
           const draw = () => {
             let th = 0.25, hist = [th];
             for (let i = 0; i < 8; i++) { th = clamp(th - alpha * gradOf(th), -0.2, 3.4); hist.push(th); }
-            const zone = alpha < crit * 0.45 ? L('Chậm nhưng chắc', 'Slow & steady') : (alpha <= crit ? L('Hội tụ nhanh', 'Fast convergence') : L('Phân kỳ / Dao động!', 'Overshoot / Diverging!'));
+            const zone = alpha < crit * 0.45 ? L('Chậm nhưng chắc', 'Slow and steady') : (alpha <= crit ? L('Hội tụ nhanh', 'Fast convergence') : L('Phân kỳ / Dao động!', 'Overshoot / Diverging!'));
             const zCol = alpha < crit * 0.45 ? '#38bdf8' : (alpha <= crit ? '#4ade80' : '#f87171');
-            el.innerHTML = `${dualPlotSvg(th, hist)}
-              <div class="lm-zone-bar">
-                <span style="width:40%;background:#166534">safe</span>
-                <span style="width:25%;background:#854d0e">oscillate</span>
-                <span style="width:35%;background:#7f1d1d">diverge (&gt; ${crit.toFixed(2)})</span>
-              </div>
-              <div class="lm-sliders"><label><span>Learning rate α</span><input type="range" id="gd3A" min="0.02" max="0.52" step="0.01" value="${alpha}"><b>${alpha.toFixed(2)}</b></label></div>
-              ${kpiHtml([
-                { lbl: 'α', val: alpha.toFixed(2), color: zCol },
-                { lbl: L('Trạng thái', 'Regime'), val: zone, color: zCol },
-                { lbl: 'Loss (8 steps)', val: lossOf(th).toFixed(3), color: '#fbbf24' }
-              ])}`;
-            el.querySelector('#gd3A').oninput = e => { alpha = +e.target.value; draw(); };
+            avEl.textContent = alpha.toFixed(2);
+            topEl.innerHTML = dualPlotSvg(th, hist);
+            botEl.innerHTML = kpiHtml([
+              { lbl: 'α', val: alpha.toFixed(2), color: zCol },
+              { lbl: L('Trạng thái', 'Regime'), val: zone, color: zCol },
+              { lbl: 'Loss (8 steps)', val: lossOf(th).toFixed(3), color: '#fbbf24' }
+            ]);
           };
+          el.querySelector('#gd3A').addEventListener('input', e => { alpha = +e.target.value; draw(); });
           draw();
         }
       },
@@ -891,7 +924,7 @@
         }
       },
       {
-        title: L('SGD, Mini-Batch và Full Batch', 'Stochastic & Mini-Batch'),
+        title: L('SGD, Mini-Batch và Full Batch', 'Stochastic and Mini-Batch'),
         sub: L('Đánh đổi giữa độ mượt của gradient và tốc độ cập nhật trên mỗi lần duyệt dữ liệu', 'Comparing convergence speed vs gradient noise'),
         caption: L('Bấm Xáo trộn lô (Reshuffle) để thấy dao động ngẫu nhiên của SGD và độ mượt của Mini-Batch.', 'Click Reshuffle to compare noisy SGD (batch=1), smooth mini-batch (20), and slow full-batch (200).'),
         prose: L(
@@ -1023,7 +1056,7 @@
         }
       },
       {
-        title: L('Lưu trữ bộ đệm K và V', 'Caching Keys & Values'),
+        title: L('Lưu trữ bộ đệm K và V', 'Caching Keys and Values'),
         sub: L('Lưu K, V vào VRAM để mỗi bước chỉ tính đúng 1 cột mới — giảm từ O(N²) xuống O(N)', 'Append only the new K,V slice to GPU memory — dropping work to O(N)'),
         caption: L('Các khối xanh lá nằm cố định trong KV Cache; GPU chỉ tính thêm 1 khối xanh dương mỗi bước.', 'Green blocks stay pinned in VRAM; only one new cyan vector is projected per token.'),
         prose: L(
@@ -1069,14 +1102,20 @@
       },
       {
         title: L('Hóa đơn bộ nhớ VRAM (The Memory Bill)', 'The Memory Bill'),
-        sub: L('Điều chỉnh độ dài ngữ cảnh & batch size để xem KV Cache lấp đầy GPU 24 GB / 80 GB', 'See how context length & batch size blow up GPU VRAM'),
+        sub: L('Điều chỉnh độ dài ngữ cảnh và batch size để xem KV Cache lấp đầy GPU 24 GB / 80 GB', 'See how context length and batch size blow up GPU VRAM'),
         caption: L('Với mô hình 7B (FP16), mỗi token tiêu tốn 512 KiB KV Cache.', 'On a 7B FP16 model, every token consumes 512 KiB of KV Cache.'),
         prose: L(
-          'Công thức: 2 (K & V) × 32 lớp × 32 đầu × 128 chiều × 2 byte = 512 KiB/token. Khi tăng batch size hoặc ngữ cảnh lên 32K, KV Cache vượt cả trọng số 13.5 GB!',
+          'Công thức: 2 (K và V) × 32 lớp × 32 đầu × 128 chiều × 2 byte = 512 KiB/token. Khi tăng batch size hoặc ngữ cảnh lên 32K, KV Cache vượt cả trọng số 13.5 GB!',
           '2 × 32 layers × 32 heads × 128 dim × 2 B = 512 KiB per token. Long contexts and large batches quickly eclipse the 13.5 GB model weights.'
         ),
         render(el) {
           let ctxLen = 4096, batch = 1;
+          el.innerHTML = `<div class="lm-sliders">
+              <label><span>${L('Ngữ cảnh (tokens)', 'Context length')}</span><input type="range" id="kv5C" min="512" max="32768" step="512" value="${ctxLen}"><b id="kv5Cv">${ctxLen.toLocaleString()}</b></label>
+              <label><span>${L('Kích thước lô (batch)', 'Batch size')}</span><input type="range" id="kv5B" min="1" max="32" step="1" value="${batch}"><b id="kv5Bv">${batch}</b></label>
+            </div>
+            <div class="lm-slot-bot"></div>`;
+          const botEl = el.querySelector('.lm-slot-bot'), cvEl = el.querySelector('#kv5Cv'), bvEl = el.querySelector('#kv5Bv');
           const draw = () => {
             const weightsGb = 13.5;
             const kvGb = (512 * ctxLen * batch) / (1024 * 1024);
@@ -1084,11 +1123,9 @@
             const maxBar = 85;
             const wPct = clamp((weightsGb / maxBar) * 100, 2, 100);
             const kvPct = clamp((kvGb / maxBar) * 100, 0.5, 100 - wPct);
-            el.innerHTML = `
-              <div class="lm-sliders">
-                <label><span>${L('Ngữ cảnh (tokens)', 'Context length')}</span><input type="range" id="kv5C" min="512" max="32768" step="512" value="${ctxLen}"><b>${ctxLen.toLocaleString()}</b></label>
-                <label><span>${L('Kích thước lô (batch)', 'Batch size')}</span><input type="range" id="kv5B" min="1" max="32" step="1" value="${batch}"><b>${batch}</b></label>
-              </div>
+            cvEl.textContent = ctxLen.toLocaleString();
+            bvEl.textContent = String(batch);
+            botEl.innerHTML = `
               <div class="lm-formula-lines">
                 2 × 32 layers × 32 heads × 128 × 2 B = <span style="color:#38bdf8">512 KiB/tok</span> × ${ctxLen.toLocaleString()} × ${batch} = <b style="color:#fbbf24">${kvGb.toFixed(2)} GB</b>
               </div>
@@ -1103,9 +1140,9 @@
                 { lbl: 'KV Cache', val: `${kvGb.toFixed(2)} GB`, color: '#fbbf24' },
                 { lbl: L('Tổng VRAM', 'Total VRAM'), val: `${total.toFixed(2)} GB`, color: total > 80 ? '#f87171' : (total > 24 ? '#fbbf24' : '#4ade80') }
               ])}`;
-            el.querySelector('#kv5C').oninput = e => { ctxLen = +e.target.value; draw(); };
-            el.querySelector('#kv5B').oninput = e => { batch = +e.target.value; draw(); };
           };
+          el.querySelector('#kv5C').addEventListener('input', e => { ctxLen = +e.target.value; draw(); });
+          el.querySelector('#kv5B').addEventListener('input', e => { batch = +e.target.value; draw(); });
           draw();
         }
       },
@@ -1158,9 +1195,21 @@
     const cat = exp.cat;
     const v = exp.variant;
 
-    // Interactive stage renderer tuned to each domain family
+    // Interactive stage renderer tuned to each domain family (persistent sliders!)
     function renderInteractiveCanvas(stepIdx, el) {
-      let p1 = 50, p2 = 50, mode = 0;
+      let p1 = 50, p2 = 50;
+      el.innerHTML = `
+        <div class="lm-dm-svg"></div>
+        <div class="lm-formula-lines" style="text-align:center">${tex(exp.formula || '', false)}</div>
+        <div class="lm-sliders">
+          <label><span id="dmL1"></span><input type="range" id="dmP1" min="5" max="95" value="${p1}"><b id="dmV1">${p1}%</b></label>
+          <label><span id="dmL2"></span><input type="range" id="dmP2" min="5" max="95" value="${p2}"><b id="dmV2">${p2}%</b></label>
+        </div>
+        <div class="lm-dm-kpis"></div>`;
+      const svgHost = el.querySelector('.lm-dm-svg');
+      const kpiHost = el.querySelector('.lm-dm-kpis');
+      const l1El = el.querySelector('#dmL1'), l2El = el.querySelector('#dmL2');
+      const v1El = el.querySelector('#dmV1'), v2El = el.querySelector('#dmV2');
 
       const draw = () => {
         const a = p1 / 100, b = p2 / 100;
@@ -1267,7 +1316,6 @@
             { lbl: L('Bước hiện tại', 'Stage'), val: `${stepIdx + 1} / 6`, color: '#fbbf24' }
           ];
         } else {
-          // NLP, LLM Inference, LLM Training, GenAI
           lbl1 = v === 'sampling' ? 'Temperature T' : (v === 'lora' ? 'LoRA Rank r' : L('Mức kiểm soát', 'Control knob'));
           lbl2 = v === 'sampling' ? 'Top-p cutoff' : L('Ngữ cảnh / Quy mô', 'Context / Scale');
           const T = 0.25 + a * 1.75;
@@ -1293,17 +1341,16 @@
           ];
         }
 
-        el.innerHTML = `
-          <svg class="lm-svg" viewBox="0 0 490 210">${svgBody}</svg>
-          <div class="lm-formula-lines" style="text-align:center">${tex(exp.formula || '', false)}</div>
-          <div class="lm-sliders">
-            <label><span>${lbl1}</span><input type="range" id="dmP1" min="5" max="95" value="${p1}"><b>${p1}%</b></label>
-            <label><span>${lbl2}</span><input type="range" id="dmP2" min="5" max="95" value="${p2}"><b>${p2}%</b></label>
-          </div>
-          ${kpiHtml(kpis)}`;
-        el.querySelector('#dmP1').oninput = e => { p1 = +e.target.value; draw(); };
-        el.querySelector('#dmP2').oninput = e => { p2 = +e.target.value; draw(); };
+        l1El.textContent = lbl1;
+        l2El.textContent = lbl2;
+        v1El.textContent = `${p1}%`;
+        v2El.textContent = `${p2}%`;
+        svgHost.innerHTML = `<svg class="lm-svg" viewBox="0 0 490 210">${svgBody}</svg>`;
+        kpiHost.innerHTML = kpiHtml(kpis);
       };
+
+      el.querySelector('#dmP1').addEventListener('input', e => { p1 = +e.target.value; draw(); });
+      el.querySelector('#dmP2').addEventListener('input', e => { p2 = +e.target.value; draw(); });
       draw();
     }
 
@@ -1323,7 +1370,7 @@
         pEn: 'Drag the live controls above to observe how the governing equation responds instantaneously to parameter changes.'
       },
       {
-        tVi: 'Hành vi khi thay đổi tham số', tEn: 'Parameter Sensitivity & Tradeoffs',
+        tVi: 'Hành vi khi thay đổi tham số', tEn: 'Parameter Sensitivity and Tradeoffs',
         sVi: 'Khám phá vùng hoạt động ổn định và điểm tới hạn của thuật toán',
         sEn: 'Exploring stable operating regimes and critical thresholds',
         pVi: 'Mỗi siêu tham số tạo ra sự đánh đổi rõ rệt giữa độ chính xác trên tập huấn luyện, khả năng tổng quát hóa và chi phí tính toán.',
@@ -1337,7 +1384,7 @@
         pEn: 'In Auto mode (default), steps progress smoothly; switch to Manual mode anytime to explore at your own pace.'
       },
       {
-        tVi: 'Bẫy thường gặp & Giới hạn', tEn: 'Failure Modes & Edge Cases',
+        tVi: 'Bẫy thường gặp và Giới hạn', tEn: 'Failure Modes and Edge Cases',
         sVi: 'Nhận diện sớm dấu hiệu nhiễu, quá khớp hoặc mất ổn định số học',
         sEn: 'Spotting noise, overfitting, or numerical instability early',
         pVi: 'Hiểu rõ khi nào phương pháp thất bại giúp bạn chọn đúng kỹ thuật chuẩn hóa, điều chuẩn hoặc kiến trúc thay thế.',
@@ -1346,7 +1393,7 @@
       {
         tVi: 'Ứng dụng trong hệ thống AI hiện đại', tEn: 'Role in Modern AI Systems',
         sVi: 'Kết nối khái niệm này vào dây chuyền huấn luyện và vận hành thực tế',
-        sEn: 'How this building block fits into production ML & LLM pipelines',
+        sEn: 'How this building block fits into production ML and LLM pipelines',
         pVi: `${title} là mắt xích quan trọng kết nối trực tiếp với các bài học tiếp theo trong lộ trình học máy và kỹ thuật AI.`,
         pEn: `${exp.titleEn} connects directly to downstream architectures and real-world AI engineering workflows.`
       }
@@ -1363,10 +1410,22 @@
 
   function getSteps(exp, isEn) {
     if (!exp) return [];
+    if (exp.engine === 'case-study' && window.LensaCaseStudies) {
+      const csSteps = window.LensaCaseStudies.getSteps(exp, isEn);
+      if (csSteps && csSteps.length) return csSteps;
+    }
+    if (window.LensaTrack1) {
+      const t1Steps = window.LensaTrack1.getSteps(exp, isEn);
+      if (t1Steps && t1Steps.length) return t1Steps;
+    }
     if (exp.engine === 'neural-net') return buildNeuralNetSteps(exp, isEn);
     if (exp.engine === 'attention') return buildAttentionSteps(exp, isEn);
     if (exp.engine === 'gradient-descent') return buildGradientDescentSteps(exp, isEn);
     if (exp.engine === 'kv-cache') return buildKvCacheSteps(exp, isEn);
+    if (window.LensaTracks25) {
+      const t25Steps = window.LensaTracks25.getSteps(exp, isEn);
+      if (t25Steps && t25Steps.length) return t25Steps;
+    }
     return buildDomainSteps(exp, isEn);
   }
 

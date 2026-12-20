@@ -1657,6 +1657,7 @@
                 <tr><td>1</td><td><strong>Đồng Phú Vinh</strong></td><td><code>26210109</code></td><td>CS106.G11.CN2.TTNT</td><td>Nhóm trưởng</td></tr>
                 <tr><td>2</td><td><strong>Lê Hoàng Lâm</strong></td><td><code>26210042</code></td><td>CS106.G11.CN2.TTNT</td><td>Thành viên</td></tr>
                 <tr><td>3</td><td><strong>Nguyễn Thanh Toàn</strong></td><td><code>26210091</code></td><td>CS106.G11.CN2.TTNT</td><td>Thành viên</td></tr>
+                <tr><td>4</td><td><strong>Nguyễn Đình Nhật</strong></td><td><code>26210056</code></td><td>CS106.G11.CN2.TTNT</td><td>Thành viên</td></tr>
               </tbody>
             </table>
           </div>
@@ -1891,11 +1892,10 @@
 
         <div class="sr-tabs">
           <a class="ml-pill ${tab === 'all' ? 'active' : ''}" href="${tabHref('all')}">Tất cả (${totalFound})</a>
-          <a class="ml-pill ${tab === 'lesson' ? 'active' : ''}" href="${tabHref('lesson')}">1. Nội dung bài học (${res.lessons.length})</a>
-          <a class="ml-pill ${tab === 'concept' ? 'active' : ''}" href="${tabHref('concept')}">2a. Khái niệm (${res.concepts.length})</a>
-          <a class="ml-pill ${tab === 'property' ? 'active' : ''}" href="${tabHref('property')}">2b. Tính chất (${res.properties.length})</a>
-          <a class="ml-pill ${tab === 'exercise' ? 'active' : ''}" href="${tabHref('exercise')}">2c. Bài tập &amp; Phương pháp giải (${res.exercises.length})</a>
-          <a class="ml-pill ${tab === 'related' ? 'active' : ''}" href="${tabHref('related')}">3. Kiến thức liên quan (${prereqs.length + related.length})</a>
+          <a class="ml-pill ${tab === 'concept' ? 'active' : ''}" href="${tabHref('concept')}">Khái niệm (${res.concepts.length})</a>
+          <a class="ml-pill ${tab === 'property' ? 'active' : ''}" href="${tabHref('property')}">Tính chất (${res.properties.length})</a>
+          <a class="ml-pill ${tab === 'exercise' ? 'active' : ''}" href="${tabHref('exercise')}">Bài tập &amp; Phương pháp giải (${res.exercises.length})</a>
+          <a class="ml-pill ${tab === 'related' ? 'active' : ''}" href="${tabHref('related')}">Kiến thức liên quan (${prereqs.length + related.length})</a>
         </div>
 
         ${totalFound === 0 ? `
@@ -1906,91 +1906,327 @@
                 `<a class="qs-chip" href="#/search?q=${encodeURIComponent(kw)}">${kw}</a>`
               ).join('')}
             </div>
-          </div>` : ''}
+          </div>` : (() => {
+            const rawTerms = [
+              ...query.trim().split(/\s+/).filter(t => t.length >= 2),
+              ...(res.fullNames || [])
+            ];
+            const hlText = txt => {
+              let out = esc(txt);
+              rawTerms.forEach(tk => {
+                const safe = tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                out = out.replace(new RegExp(`(${safe})`, 'gi'), '<mark class="sr-hl-mark">$1</mark>');
+              });
+              return out;
+            };
+            const cmpNum = (a, b) => {
+              const pa = String(a || '').split(/[^0-9]+/).filter(Boolean).map(Number);
+              const pb = String(b || '').split(/[^0-9]+/).filter(Boolean).map(Number);
+              const len = Math.max(pa.length, pb.length);
+              for (let i = 0; i < len; i++) {
+                const na = pa[i] ?? -1, nb = pb[i] ?? -1;
+                if (na !== nb) return na - nb;
+              }
+              return String(a || '').localeCompare(String(b || ''));
+            };
+            const folderIc = '<svg class="ft-ic ft-ic-dir" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>';
+            const fileIc = '<svg class="ft-ic ft-ic-file" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>';
 
-        <!-- NGUYÊN TẮC 1: TRA CỨU THEO NỘI DUNG BÀI HỌC -->
-        ${showLessons && res.lessons.length ? `
-          <section class="sr-section">
-            <div class="sr-sec-head">
-              <span class="sr-sec-num">1</span>
-              <h2>Tra cứu theo nội dung bài học</h2>
-            </div>
-            <div class="sr-lesson-grid">
-              ${res.lessons.map(l => `
-                <a class="sr-lesson-card" href="${l.href}">
-                  <span class="tag tag-blue">${esc(l.label)}</span>
-                  <strong>${esc(l.title)}</strong>
-                  <small>${esc(l.sub)}</small>
-                </a>
-              `).join('')}
-            </div>
-          </section>` : ''}
+            // Left pane: Classic Folder Tree (natural chapter/section numeric order)
+            const partOrder = new Map((ML.parts || []).map((p, idx) => [p.id, idx]));
+            const partMap = new Map();
+            res.lessons.forEach(item => {
+              const lObj = lessonById[item.lessonId];
+              const pId = item.part || (lObj ? lObj.part : 'other');
+              const pObj = partById[pId] || { id: pId, code: 'Học phần', title: 'Kiến thức chung' };
+              if (!partMap.has(pId)) partMap.set(pId, { part: pObj, lessons: new Map(), hasTitle: false, order: partOrder.get(pId) ?? 999 });
+              const pEntry = partMap.get(pId);
+              if (item.matchTier === 'title') pEntry.hasTitle = true;
+              const lid = item.lessonId || item.href;
+              if (!pEntry.lessons.has(lid)) {
+                pEntry.lessons.set(lid, {
+                  lesson: lObj || { id: lid, num: item.label, title: item.title },
+                  sections: []
+                });
+              }
+              const lEntry = pEntry.lessons.get(lid);
+              if (item.kind !== 'lesson') lEntry.sections.push(item);
+            });
+            const sortedParts = [...partMap.values()].sort((a, b) => {
+              if (a.hasTitle !== b.hasTitle) return a.hasTitle ? -1 : 1;
+              return a.order - b.order;
+            });
 
-        <!-- NGUYÊN TẮC 2: TRA CỨU THEO PHÂN LOẠI KIẾN THỨC -->
-        ${(showConcept && res.concepts.length) || (showProperty && res.properties.length) || (showExercise && res.exercises.length) ? `
-          <section class="sr-section">
-            <div class="sr-sec-head">
-              <span class="sr-sec-num">2</span>
-              <h2>Tra cứu theo phân loại kiến thức</h2>
-            </div>
+            const treeHtml = sortedParts.map(({ part, lessons }) => {
+              const pTitle = part.code && part.title && part.code !== part.title
+                ? `${part.code} · ${part.title}`
+                : (part.title || part.code || 'Học phần');
+              const sortedLessons = [...lessons.values()].sort((a, b) => cmpNum(a.lesson.num, b.lesson.num));
+              const lessonLis = sortedLessons.map(({ lesson, sections }) => {
+                const sortedSecs = [...sections].sort((a, b) => cmpNum(a.label, b.label));
+                return `
+                <li class="ft-node">
+                  <div class="ft-row">
+                    <button type="button" class="ft-link ft-dir-link" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="">
+                      ${sortedSecs.length ? folderIc : fileIc}
+                      <span class="ft-code">${esc(lesson.num || '')}</span>
+                      <span class="ft-name">${hlText(lesson.title || '')}</span>
+                    </button>
+                  </div>
+                  ${sortedSecs.length ? `
+                    <ul class="ft-list">
+                      ${sortedSecs.map(sec => {
+                        const secMatch = String(sec.href || '').match(/sec=([^&]+)/);
+                        const secParam = secMatch ? secMatch[1] : '';
+                        return `
+                          <li class="ft-node">
+                            <div class="ft-row">
+                              <button type="button" class="ft-link ft-file-link" data-sr-preview-lesson="${esc(lesson.id)}" data-sr-preview-sec="${esc(secParam)}">
+                                ${fileIc}
+                                <span class="ft-code">${esc(sec.label)}</span>
+                                <span class="ft-name">${hlText(sec.title)}</span>
+                              </button>
+                            </div>
+                          </li>`;
+                      }).join('')}
+                    </ul>` : ''}
+                </li>`;
+              }).join('');
 
-            ${showConcept && res.concepts.length ? `
-              <h3 class="sr-sub-title">• Khái niệm</h3>
-              <div class="sr-card-list">${res.concepts.map(renderKnowledgeCard).join('')}</div>` : ''}
+              return `
+                <li class="ft-node">
+                  <details class="ft-det" open>
+                    <summary class="ft-row ft-sum">
+                      ${folderIc}
+                      <strong class="ft-part-name">${esc(pTitle)}</strong>
+                    </summary>
+                    <ul class="ft-list">${lessonLis}</ul>
+                  </details>
+                </li>`;
+            }).join('');
 
-            ${showProperty && res.properties.length ? `
-              <h3 class="sr-sub-title">• Tính chất</h3>
-              <div class="sr-card-list">${res.properties.map(renderKnowledgeCard).join('')}</div>` : ''}
+            const hasKnowledge = (showConcept && res.concepts.length) || (showProperty && res.properties.length) || (showExercise && res.exercises.length);
+            const hasRelated = showRelated && (prereqs.length || related.length);
 
-            ${showExercise && res.exercises.length ? `
-              <h3 class="sr-sub-title">• Dạng bài tập + Phương pháp giải</h3>
-              <div class="sr-card-list">${res.exercises.map(renderKnowledgeCard).join('')}</div>` : ''}
-          </section>` : ''}
+            const defaultRightHtml = `
+              ${hasKnowledge ? `
+                <section class="sr-section" style="margin-top:0">
+                  <div class="sr-sec-head">
+                    <span class="sr-sec-num">1</span>
+                    <h2>Phân loại kiến thức</h2>
+                  </div>
 
-        <!-- NGUYÊN TẮC 3: TRA CỨU THEO KIẾN THỨC LIÊN QUAN -->
-        ${showRelated && (prereqs.length || related.length) ? `
-          <section class="sr-section">
-            <div class="sr-sec-head">
-              <span class="sr-sec-num">3</span>
-              <h2>Tra cứu theo kiến thức liên quan</h2>
-            </div>
-            <div class="sr-rel-flow">
-              ${prereqs.length ? `
-                <div class="sr-rel-col">
-                  <div class="sr-rel-col-head">Kiến thức tiên quyết (Nên học trước)</div>
-                  ${prereqs.map(t => `
-                    <a class="sr-rel-node" href="#/lesson/${t.lessonId}">
-                      <strong>${esc(t.title)}</strong>
-                      <span>Mở bài học →</span>
-                    </a>
-                  `).join('')}
+                  ${showConcept && res.concepts.length ? `
+                    <h3 class="sr-sub-title">• Khái niệm</h3>
+                    <div class="sr-card-list">${res.concepts.map(renderKnowledgeCard).join('')}</div>` : ''}
+
+                  ${showProperty && res.properties.length ? `
+                    <h3 class="sr-sub-title">• Tính chất</h3>
+                    <div class="sr-card-list">${res.properties.map(renderKnowledgeCard).join('')}</div>` : ''}
+
+                  ${showExercise && res.exercises.length ? `
+                    <h3 class="sr-sub-title">• Dạng bài tập + Phương pháp giải</h3>
+                    <div class="sr-card-list">${res.exercises.map(renderKnowledgeCard).join('')}</div>` : ''}
+                </section>` : ''}
+
+              ${hasRelated ? `
+                <section class="sr-section" style="${hasKnowledge ? '' : 'margin-top:0'}">
+                  <div class="sr-sec-head">
+                    <span class="sr-sec-num">${hasKnowledge ? '2' : '1'}</span>
+                    <h2>Kiến thức liên quan</h2>
+                  </div>
+                  <div class="sr-rel-flow">
+                    ${prereqs.length ? `
+                      <div class="sr-rel-col">
+                        <div class="sr-rel-col-head">Kiến thức tiên quyết (Nên học trước)</div>
+                        ${prereqs.map(t => `
+                          <button type="button" class="sr-rel-node sr-rel-btn" data-sr-preview-lesson="${esc(t.lessonId)}" data-sr-preview-sec="">
+                            <strong>${esc(t.title)}</strong>
+                            <span>Xem nội dung →</span>
+                          </button>
+                        `).join('')}
+                      </div>` : ''}
+
+                    ${res.matchedTopics.length ? `
+                      <div class="sr-rel-col sr-rel-center">
+                        <div class="sr-rel-col-head">Chủ đề đang tra cứu</div>
+                        ${res.matchedTopics.map(t => `
+                          <button type="button" class="sr-rel-node sr-rel-btn is-center" data-sr-preview-lesson="${esc(t.lessonId)}" data-sr-preview-sec="">
+                            <strong>${esc(t.title)}</strong>
+                            <span>Xem bài chính →</span>
+                          </button>
+                        `).join('')}
+                      </div>` : ''}
+
+                    ${related.length ? `
+                      <div class="sr-rel-col">
+                        <div class="sr-rel-col-head">Kiến thức liên quan &amp; Mở rộng</div>
+                        ${related.map(t => `
+                          <button type="button" class="sr-rel-node sr-rel-btn" data-sr-preview-lesson="${esc(t.lessonId)}" data-sr-preview-sec="">
+                            <strong>${esc(t.title)}</strong>
+                            <span>Xem tiếp →</span>
+                          </button>
+                        `).join('')}
+                      </div>` : ''}
+                  </div>
+                </section>` : ''}
+
+              ${!hasKnowledge && !hasRelated ? `
+                <div class="ml-panel" style="text-align:center;padding:36px 20px;color:var(--muted)">
+                  Chọn một bài học hoặc mục con ở cây thư mục bên trái để xem nội dung chi tiết ngay tại đây.
                 </div>` : ''}
+            `;
 
-              ${res.matchedTopics.length ? `
-                <div class="sr-rel-col sr-rel-center">
-                  <div class="sr-rel-col-head">Chủ đề đang tra cứu</div>
-                  ${res.matchedTopics.map(t => `
-                    <a class="sr-rel-node is-center" href="#/lesson/${t.lessonId}">
-                      <strong>${esc(t.title)}</strong>
-                      <span>Đi tới bài chính →</span>
-                    </a>
-                  `).join('')}
-                </div>` : ''}
+            let savedTreeW = '';
+            try {
+              const w = parseInt(localStorage.getItem('ml_sr_tree_w') || '', 10);
+              if (w >= 220 && w <= 760) savedTreeW = `--sr-left-w:${w}px`;
+            } catch {}
 
-              ${related.length ? `
-                <div class="sr-rel-col">
-                  <div class="sr-rel-col-head">Kiến thức liên quan &amp; Mở rộng</div>
-                  ${related.map(t => `
-                    <a class="sr-rel-node" href="#/lesson/${t.lessonId}">
-                      <strong>${esc(t.title)}</strong>
-                      <span>Khám phá tiếp →</span>
-                    </a>
-                  `).join('')}
-                </div>` : ''}
-            </div>
-          </section>` : ''}
+            return `
+              <div class="sr-split-shell" id="srSplitShell" style="${savedTreeW}">
+                <aside class="sr-split-left">
+                  <div class="sr-split-head">
+                    <strong>Cây thư mục bài học</strong>
+                    <span>${res.lessons.length} mục</span>
+                  </div>
+                  <div class="ft-box sr-ft-pane" id="srFolderTree">
+                    ${res.lessons.length
+                      ? `<ul class="ft-list ft-root-list">${treeHtml}</ul>`
+                      : `<div class="lm-empty">Không có bài học nào khớp từ khóa.</div>`}
+                  </div>
+                </aside>
+                <div class="sr-split-resizer" id="srSplitResizer" title="Kéo để chỉnh kích thước khung cây thư mục (nhấp đúp để đặt lại)" role="separator" aria-orientation="vertical"></div>
+                <section class="sr-split-right" id="srRightPane">
+                  ${defaultRightHtml}
+                </section>
+              </div>`;
+          })()}
       </div>
     `;
+
+    // Bind live preview in the right pane when clicking any item in the left folder tree
+    const rightPane = document.getElementById('srRightPane');
+    const folderTree = document.getElementById('srFolderTree');
+    const defaultRightSaved = rightPane ? rightPane.innerHTML : '';
+
+    const openPreviewInRightPane = (lessonId, targetSec) => {
+      if (!rightPane) return;
+      const lesson = lessonById[lessonId];
+      if (!lesson) return;
+      if (folderTree) {
+        folderTree.querySelectorAll('.ft-link.is-active').forEach(el => el.classList.remove('is-active'));
+        const activeBtn = folderTree.querySelector(`[data-sr-preview-lesson="${CSS.escape(lessonId)}"][data-sr-preview-sec="${CSS.escape(targetSec || '')}"]`)
+          || folderTree.querySelector(`[data-sr-preview-lesson="${CSS.escape(lessonId)}"]`);
+        if (activeBtn) activeBtn.classList.add('is-active');
+      }
+
+      const paintLesson = () => {
+        const isEnNow = getLang() === 'en';
+        const L = (vi, en) => (isEnNow && en) ? en : vi;
+        const secs = getActiveSections(lesson);
+        const partObj = partById[lesson.part] || { code: '', title: '' };
+        const fullHref = `#/lesson/${lesson.id}${targetSec ? `?sec=${encodeURIComponent(targetSec)}` : ''}`;
+
+        const secsHtml = secs.map((s, si) => `
+          <section class="sec-block sr-pv-sec" id="sr-pv-sec-${si}">
+            ${s.num.endsWith('.0') ? '' : `<h2><span class="sec-num">${esc(s.num)}</span><span>${renderTitleText(L(s.title, s.titleEn))}</span></h2>`}
+            ${renderBlocks(s.blocks)}
+            ${(s.subsections || []).map((ss, ssi) => `
+              <div class="subsec-block sr-pv-subsec" id="sr-pv-sec-${si}-${ssi}">
+                <h3><span class="sec-num">${esc(ss.num)}</span><span>${renderTitleText(L(ss.title, ss.titleEn))}</span></h3>
+                ${renderBlocks(ss.blocks)}
+              </div>
+            `).join('')}
+          </section>`).join('');
+
+        rightPane.innerHTML = `
+          <div class="sr-pv-wrap">
+            <div class="sr-pv-bar">
+              <button type="button" class="btn btn-ghost btn-sm" id="btnSrBackClass">← Phân loại kiến thức</button>
+              <a class="btn btn-primary btn-sm" href="${fullHref}">Mở toàn trang ↗</a>
+            </div>
+            <div class="sr-pv-head">
+              ${partObj.title ? `<span class="sr-pv-crumb">${esc(partObj.code ? `${partObj.code} · ` : '')}${esc(L(partObj.title, partObj.titleEn))}</span>` : ''}
+              <h2 class="sr-pv-title">${esc(lesson.num)} ${esc(L(lesson.title, lesson.titleEn))}</h2>
+            </div>
+            <div class="sr-pv-body lesson-article">${secsHtml}</div>
+          </div>`;
+
+        window.MLJupyter?.mountNotebook(rightPane);
+        window.MLVisualizers?.mountAll(rightPane);
+        if (window.MLVizV2) window.MLVizV2.mountAll(rightPane);
+
+        document.getElementById('btnSrBackClass')?.addEventListener('click', () => {
+          rightPane.innerHTML = defaultRightSaved;
+          if (folderTree) folderTree.querySelectorAll('.ft-link.is-active').forEach(el => el.classList.remove('is-active'));
+          bindPreviewButtons(rightPane);
+        });
+
+        if (targetSec) {
+          const pvTarget = rightPane.querySelector(`#sr-pv-${targetSec}`);
+          if (pvTarget) {
+            pvTarget.classList.add('sr-pv-highlight');
+            pvTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        } else {
+          rightPane.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+
+      if (window.MLFullManifest && window.MLFullManifest[lesson.id] && !lesson._fullMerged) {
+        rightPane.innerHTML = `<div class="ml-panel" style="text-align:center;padding:36px 20px;color:var(--muted)">Đang tải nội dung bài học...</div>`;
+        ensureFullLessonLoaded(lesson, paintLesson);
+      } else {
+        paintLesson();
+      }
+    };
+
+    const bindPreviewButtons = root => {
+      if (!root) return;
+      root.querySelectorAll('[data-sr-preview-lesson]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPreviewInRightPane(btn.dataset.srPreviewLesson, btn.dataset.srPreviewSec || '');
+        });
+      });
+    };
+    bindPreviewButtons(app);
+
+    // Draggable splitter to resize the left Folder Tree pane
+    const splitShell = document.getElementById('srSplitShell');
+    const resizer = document.getElementById('srSplitResizer');
+    if (splitShell && resizer) {
+      let dragging = false;
+      const setWidth = clientX => {
+        const rect = splitShell.getBoundingClientRect();
+        const maxW = Math.min(760, Math.round(rect.width * 0.65));
+        const w = Math.max(220, Math.min(maxW, Math.round(clientX - rect.left)));
+        splitShell.style.setProperty('--sr-left-w', `${w}px`);
+        try { localStorage.setItem('ml_sr_tree_w', String(w)); } catch {}
+      };
+      resizer.addEventListener('pointerdown', e => {
+        dragging = true;
+        resizer.classList.add('is-dragging');
+        resizer.setPointerCapture(e.pointerId);
+        document.body.style.userSelect = 'none';
+      });
+      resizer.addEventListener('pointermove', e => {
+        if (!dragging) return;
+        setWidth(e.clientX);
+      });
+      const endDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        resizer.classList.remove('is-dragging');
+        document.body.style.userSelect = '';
+      };
+      resizer.addEventListener('pointerup', endDrag);
+      resizer.addEventListener('pointercancel', endDrag);
+      resizer.addEventListener('dblclick', () => {
+        splitShell.style.removeProperty('--sr-left-w');
+        try { localStorage.removeItem('ml_sr_tree_w'); } catch {}
+      });
+    }
 
     const histBar = document.getElementById('srHistBar');
     if (histBar) {
@@ -2623,7 +2859,9 @@
         if (window.LensaUI) {
           window.LensaUI.mountWorkspace(app, {
             slug: parts[1] || '',
-            tab: params.get('tab') || 'explainers',
+            tab: params.get('tab') || (parts[1] ? 'explainers' : 'tracks'),
+            track: params.get('track') || '',
+            path: params.get('path') || '',
             game: params.get('game') || ''
           });
         }

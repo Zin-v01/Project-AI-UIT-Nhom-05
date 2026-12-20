@@ -15,6 +15,7 @@
 | 1 | Đồng Phú Vinh | `26210109` | CS106.G11.CN2.TTNT | Nhóm trưởng |
 | 2 | Lê Hoàng Lâm | `26210042` | CS106.G11.CN2.TTNT | Thành viên |
 | 3 | Nguyễn Thanh Toàn | `26210091` | CS106.G11.CN2.TTNT | Thành viên |
+| 4 | Nguyễn Đình Nhật | `26210056` | CS106.G11.CN2.TTNT | Thành viên |
 
 ---
 
