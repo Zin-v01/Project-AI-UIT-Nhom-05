@@ -1840,10 +1840,14 @@
         exercise: { lbl: 'Dạng bài tập + Phương pháp giải', cls: 'sr-b-ex' }
       };
       const bm = badgeMap[item.type];
+      const isSuggested = item.matchType === 'suggested';
       return `
-        <div class="sr-card">
+        <div class="sr-card${isSuggested ? ' is-suggested' : ''}">
           <div class="sr-card-top">
-            <span class="sr-badge ${bm.cls}">${bm.lbl}</span>
+            <div class="sr-card-badges">
+              <span class="sr-badge ${bm.cls}">${bm.lbl}</span>
+              ${isSuggested ? `<span class="sr-badge sr-b-suggest" title="${esc(item.topicTitle || '')}">Đề xuất liên quan${item.suggestReason ? ` · ${esc(item.suggestReason)}` : ''}</span>` : ''}
+            </div>
             ${l ? `<a class="sr-lesson-ref" href="#/lesson/${l.id}">${esc(l.num)}. ${esc(l.title)} →</a>` : ''}
           </div>
           <h3>${esc(item.title)}</h3>
@@ -1855,6 +1859,28 @@
               <div style="margin-top:6px"><strong>Phương pháp giải:</strong></div>
               <ol class="sr-ex-steps">${(item.method || []).map(st => `<li>${esc(st)}</li>`).join('')}</ol>
             </div>` : ''}
+          ${(item.tags && item.tags.length) ? `
+            <div class="sr-card-tags">
+              ${item.tags.slice(0, 6).map(tg => `<a class="sr-tag-chip" href="#/search?q=${encodeURIComponent(tg)}"># ${esc(tg)}</a>`).join('')}
+            </div>` : ''}
+        </div>`;
+    };
+
+    const renderKnowledgeGroup = (items, groupKey) => {
+      if (!items.length) return '';
+      const limit = tab === 'all' ? 4 : items.length;
+      const visible = items.slice(0, limit);
+      const hidden = items.slice(limit);
+      return `
+        <div class="sr-card-list" data-sr-kgroup="${groupKey}">
+          ${visible.map(renderKnowledgeCard).join('')}
+          ${hidden.length ? `
+            <div class="sr-more-wrap" data-sr-more-wrap="${groupKey}" hidden>
+              ${hidden.map(renderKnowledgeCard).join('')}
+            </div>
+            <button type="button" class="sr-more-btn" data-sr-more-btn="${groupKey}" data-count="${hidden.length}">
+              Xem thêm ${hidden.length} kiến thức đề xuất liên quan ↓
+            </button>` : ''}
         </div>`;
     };
 
@@ -1902,7 +1928,7 @@
           <div class="ml-panel">
             <p style="margin:0 0 10px;color:var(--text-soft)">Không tìm thấy kết quả cho "<strong>${esc(query)}</strong>". Thử các từ khóa phổ biến:</p>
             <div class="home-quick-search">
-              ${['CNN', 'Transformer', 'RNN', 'Deep Learning', 'Linear Regression', 'Sigmoid', 'Overfitting', 'SVM', 'PCA', 'GAN'].map(kw =>
+              ${['Hệ thống học sâu', 'Xử lý ảnh', 'Xử lý ngôn ngữ', 'Chống học vẹt', 'Tạo ảnh', 'CNN', 'Transformer', 'Linear Regression', 'SVM', 'PCA'].map(kw =>
                 `<a class="qs-chip" href="#/search?q=${encodeURIComponent(kw)}">${kw}</a>`
               ).join('')}
             </div>
@@ -2008,25 +2034,79 @@
             const hasKnowledge = (showConcept && res.concepts.length) || (showProperty && res.properties.length) || (showExercise && res.exercises.length);
             const hasRelated = showRelated && (prereqs.length || related.length);
 
+            const discoveryHtml = (res.matchedDomain || (res.suggestedTopics && res.suggestedTopics.length >= 2)) ? (() => {
+              const dom = res.matchedDomain;
+              const topicsToShow = (res.suggestedTopics || []).slice(0, 6);
+              const qChips = (res.suggestedQueries || []).slice(0, 7);
+              return `
+                <section class="sr-discovery-box">
+                  <div class="sr-disc-head">
+                    <span class="sr-disc-badge">✦ Gợi ý khám phá kiến thức</span>
+                    <h3>${esc(dom ? dom.title : `Bản đồ kiến thức liên quan đến "${query}"`)}</h3>
+                  </div>
+                  ${dom && dom.summary ? `<p class="sr-disc-desc">${esc(dom.summary)}</p>` : `
+                    <p class="sr-disc-desc">Bạn không cần biết trước tên thuật toán chuyên ngành — dưới đây là các nhánh kiến thức cốt lõi và mở rộng liên quan để bạn tìm hiểu sâu hơn:</p>`}
+                  ${topicsToShow.length ? `
+                    <div class="sr-disc-grid">
+                      ${topicsToShow.map(st => {
+                        const shortKw = (() => {
+                          const m = st.title.match(/\(([^)]+)\)/);
+                          return m ? m[1] : st.title.split(' và ')[0];
+                        })();
+                        return `
+                          <div class="sr-disc-card">
+                            <a class="sr-disc-card-main" href="#/search?q=${encodeURIComponent(shortKw)}">
+                              <strong>${esc(st.title)}</strong>
+                              ${st.role ? `<span>${esc(st.role)}</span>` : ''}
+                            </a>
+                            ${st.lessonId ? `<a class="sr-disc-lesson-link" href="#/lesson/${esc(st.lessonId)}" title="Mở bài học gốc">Bài học →</a>` : ''}
+                          </div>`;
+                      }).join('')}
+                    </div>` : ''}
+                  ${qChips.length ? `
+                    <div class="sr-disc-chips">
+                      <span>Tìm hiểu sâu hơn:</span>
+                      ${qChips.map(qStr => `<a class="qs-chip" href="#/search?q=${encodeURIComponent(qStr)}">${esc(qStr)}</a>`).join('')}
+                    </div>` : ''}
+                </section>`;
+            })() : '';
+
+            const renderCluster = (key, title, subtitle, items) => {
+              if (!items.length) return '';
+              return `
+                <div class="sr-cluster-box sr-cluster-${key}" id="srCluster-${key}">
+                  <div class="sr-cluster-head">
+                    <div class="sr-cluster-title-wrap">
+                      <span class="sr-cluster-dot"></span>
+                      <h3 class="sr-cluster-title">${title}</h3>
+                      <span class="sr-cluster-count">${items.length}</span>
+                    </div>
+                    <span class="sr-cluster-sub">${subtitle}</span>
+                  </div>
+                  ${renderKnowledgeGroup(items, key)}
+                </div>`;
+            };
+
             const defaultRightHtml = `
+              ${discoveryHtml}
               ${hasKnowledge ? `
                 <section class="sr-section" style="margin-top:0">
-                  <div class="sr-sec-head">
-                    <span class="sr-sec-num">1</span>
-                    <h2>Phân loại kiến thức</h2>
+                  <div class="sr-sec-head sr-sec-head-split">
+                    <div class="sr-sec-head-left">
+                      <span class="sr-sec-num">1</span>
+                      <h2>Phân loại kiến thức</h2>
+                    </div>
+                    ${res.lessons.length ? `
+                      <button type="button" class="sr-open-tree-inline" data-sr-open-tree-inline>
+                        📁 Xem cây thư mục bài học (${res.lessons.length} mục)
+                      </button>` : ''}
                   </div>
 
-                  ${showConcept && res.concepts.length ? `
-                    <h3 class="sr-sub-title">• Khái niệm</h3>
-                    <div class="sr-card-list">${res.concepts.map(renderKnowledgeCard).join('')}</div>` : ''}
-
-                  ${showProperty && res.properties.length ? `
-                    <h3 class="sr-sub-title">• Tính chất</h3>
-                    <div class="sr-card-list">${res.properties.map(renderKnowledgeCard).join('')}</div>` : ''}
-
-                  ${showExercise && res.exercises.length ? `
-                    <h3 class="sr-sub-title">• Dạng bài tập + Phương pháp giải</h3>
-                    <div class="sr-card-list">${res.exercises.map(renderKnowledgeCard).join('')}</div>` : ''}
+                  <div class="sr-clusters-wrap">
+                    ${showConcept ? renderCluster('concept', 'Khái niệm', 'Định nghĩa nền tảng & mô hình cốt lõi', res.concepts) : ''}
+                    ${showProperty ? renderCluster('property', 'Tính chất', 'Đặc điểm, ưu nhược điểm & cơ chế hoạt động', res.properties) : ''}
+                    ${showExercise ? renderCluster('exercise', 'Dạng bài tập & Phương pháp giải', 'Bài toán tiêu biểu & các bước giải chi tiết', res.exercises) : ''}
+                  </div>
                 </section>` : ''}
 
               ${hasRelated ? `
@@ -2084,6 +2164,10 @@
               if (w >= 220 && w <= 760) savedTreeW = `--sr-left-w:${w}px`;
               treeHidden = localStorage.getItem('ml_sr_tree_hidden') === '1';
             } catch {}
+            // Truy vấn chung chung / phổ quát: mặc định ẩn cây thư mục để tập trung phân cụm Khái niệm · Tính chất · Bài tập (người dùng tự mở khi cần)
+            if (res.isBroadQuery && hasKnowledge) {
+              treeHidden = true;
+            }
 
             return `
               <div class="sr-split-shell${treeHidden ? ' tree-hidden' : ''}" id="srSplitShell" style="${savedTreeW}">
@@ -2132,16 +2216,40 @@
     };
     bindPreviewButtons(app);
 
+    // Toggle "Xem thêm kiến thức đề xuất liên quan" in Phân loại kiến thức
+    app.querySelectorAll('[data-sr-more-btn]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.srMoreBtn;
+        const wrap = app.querySelector(`[data-sr-more-wrap="${key}"]`);
+        if (!wrap) return;
+        const expanded = !wrap.hidden;
+        wrap.hidden = expanded;
+        const cnt = btn.dataset.count || '';
+        btn.textContent = expanded
+          ? `Xem thêm ${cnt} kiến thức đề xuất liên quan ↓`
+          : 'Thu gọn bớt ↑';
+      });
+    });
+
     // Toggle hide/show left Folder Tree pane
     const splitShell = document.getElementById('srSplitShell');
     const resizer = document.getElementById('srSplitResizer');
-    document.getElementById('btnSrHideTree')?.addEventListener('click', () => {
-      splitShell?.classList.add('tree-hidden');
-      try { localStorage.setItem('ml_sr_tree_hidden', '1'); } catch {}
-    });
-    document.getElementById('btnSrShowTree')?.addEventListener('click', () => {
+    const openTree = () => {
       splitShell?.classList.remove('tree-hidden');
-      try { localStorage.removeItem('ml_sr_tree_hidden'); } catch {}
+      if (!res.isBroadQuery) {
+        try { localStorage.removeItem('ml_sr_tree_hidden'); } catch {}
+      }
+    };
+    const hideTree = () => {
+      splitShell?.classList.add('tree-hidden');
+      if (!res.isBroadQuery) {
+        try { localStorage.setItem('ml_sr_tree_hidden', '1'); } catch {}
+      }
+    };
+    document.getElementById('btnSrHideTree')?.addEventListener('click', hideTree);
+    document.getElementById('btnSrShowTree')?.addEventListener('click', openTree);
+    app.querySelectorAll('[data-sr-open-tree-inline]').forEach(btn => {
+      btn.addEventListener('click', openTree);
     });
     // Draggable splitter to resize the left Folder Tree pane
     if (splitShell && resizer) {
